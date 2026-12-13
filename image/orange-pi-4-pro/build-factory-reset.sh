@@ -18,7 +18,7 @@ if [[ ! $build_version =~ ^([a-zA-Z0-9][a-zA-Z0-9.-]{0,31})$ ]]; then
     exit 2
 fi
 case "$build_version" in
-    caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta1)
+    caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta2)
         test -n "$runtime"
         ;;
 esac
@@ -41,7 +41,7 @@ if fingerprint != manifest["binarySha256"]:
 if manifest["touchLatencyPatchSha256"] != (profile / "touch-latency.sha256").read_text().strip():
     raise SystemExit("FrameOS runtime touch patch did not match")
 print(f"FACTORY_TOUCH_RUNTIME_SHA256={fingerprint}")
-if sys.argv[3] in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+if sys.argv[3] in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
     expected = (profile / "evdev-hotplug.sha256").read_text().strip()
     if not manifest["verifiedAarch64Evdev"] or manifest["evdevHotplugPatchSha256"] != expected:
         raise SystemExit("Pointer driver patch did not match")
@@ -99,7 +99,7 @@ mount -t ext4 -o loop recovery.ext4 "$recovery"
 # The pinned development base includes Windows pip entry points containing
 # the host interpreter path. Overwrite their data before freeing the extents
 # so neither the installed system nor the recovery copy ships it.
-if [[ "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+if [[ "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
     python3 -I -B - "$system" <<'PY'
 import os
 from pathlib import Path
@@ -211,7 +211,7 @@ bash -n "$system/usr/local/libexec/steveos-owner-setup"
 for module in app.py weather.py; do
     install -m 0644 "$profile/ssmp-$module" "$system/srv/frameos/steve5150/app/steve5150/$module"
 done
-if [[ "$build_version" == caribou-beta-1.3 || "$build_version" == caribou-beta-1.5 || "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+if [[ "$build_version" == caribou-beta-1.3 || "$build_version" == caribou-beta-1.5 || "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
     install -m 0644 "$profile/ssmp-support.py" "$system/srv/frameos/steve5150/app/steve5150/support.py"
 fi
 printf '\nSTEVE5150_CLOCK_LOCALTIME=/etc/localtime\n' >> "$system/etc/steveos/ssmp.env"
@@ -222,7 +222,7 @@ if [ -n "$runtime" ]; then
     install -m 0755 "$runtime/frameos" "$target/frameos"
     install -m 0644 "$runtime/BUILD.json" "$target/BUILD.json"
 fi
-if [[ "$build_version" == caribou-beta-1.5 || "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+if [[ "$build_version" == caribou-beta-1.5 || "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
     install -m 0755 "$runtime/evdev.so" "$target/drivers/evdev.so"
     install -m 0644 "$profile/caribou-calendar.py" "$system/usr/local/libexec/caribou-calendar.py"
     install -d -m 0755 "$system/var/lib/steveos-pointer"
@@ -244,24 +244,24 @@ menu["polish"](scenes)
 menu["add_power_options"](scenes)
 menu["add_wizard"](scenes)
 version = sys.argv[3]
-if version in {"caribou-beta-1.3", "caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+if version in {"caribou-beta-1.3", "caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
     menu["add_settings"](scenes, startup_screen=True, native_controls=True,
-                         csmp_tile=version in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"})
+                         csmp_tile=version in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"})
 else:
     menu["add_settings"](scenes, startup_screen=version == "caribou-beta-1.2")
 menu["add_main_menu_feedback"](scenes)
-if version in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+if version in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
     overlay = Path(sys.argv[2]).parent / "caribou/widget-overlay.js"
-    menu["add_weather_detail"](scenes, overlay.read_text(encoding="utf-8") if version in {"caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"} else None)
+    menu["add_weather_detail"](scenes, overlay.read_text(encoding="utf-8") if version in {"caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"} else None)
 scene_path.write_text(json.dumps(scenes) + "\n")
 PY
 case "$build_version" in
-    caribou-beta-1.0|caribou-beta-1.1|caribou-beta-1.2|caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta1)
+    caribou-beta-1.0|caribou-beta-1.1|caribou-beta-1.2|caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta2)
         python3 -I -B "$profile/caribou-beta.py" "$system" "$boot" "$profile/caribou" \
             --version "Caribou Beta v${build_version#caribou-beta-}"
         ;;
 esac
-if [[ "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+if [[ "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
     install -m 0644 "$profile/integrations/db.py" "$system/srv/frameos/steve5150/app/steve5150/db.py"
     if [ -f "$profile/owner-identity/restore-ssh-identity.py" ]; then
         identity_lib=$system/usr/local/libexec
@@ -281,7 +281,7 @@ if [[ "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1
         staging_dev_null=$system/dev/null
     fi
     install -m 0644 "$profile/caribou-backup-menu.py" "$system/usr/local/libexec/caribou-backup-menu.py"
-    if [[ "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    if [[ "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
         units=$system/etc/systemd/system
         install -d -m 0755 "$system/usr/local/libexec/caribou-restore"
         install -m 0644 "$profile"/restore/*.py "$system/usr/local/libexec/caribou-restore/"
@@ -293,7 +293,7 @@ if [[ "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1
         install -d -m 0755 "$units/steveos-menu-power@.service.d"
         printf '[Service]\nStateDirectory=caribou-restore\nStateDirectoryMode=0700\n' > "$units/steveos-menu-power@.service.d/55-caribou-restore.conf"
     fi
-    if [[ "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    if [[ "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
         # Both services are started only by the local menu. Missing quote recordings
         # use the synthesized flourish and never require a user data directory.
         helpers=$profile/helpers
@@ -329,7 +329,7 @@ assert bell["choose"](bell["CLIPS"], "") == (bell["flourish"](), None)
 print("FACTORY_LOCAL_HELPERS_CHECK=PASS")
 PY
     fi
-    if [[ "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    if [[ "$build_version" == caribou-beta-2.0.0-Beta2 ]]; then
         # Stage the runtime before the reset seed is captured. The service
         # generates private state on the device after owner setup.
         test ! -e "$system/var/lib/caribou-matter"
@@ -340,6 +340,9 @@ PY
         test ! -e "$system/var/lib/caribou-matter"
         grep -Fq "id:'louextras'" "$system/opt/caribou-matter/current/service.js"
         grep -Fq 'Pair Actions' "$system/usr/local/libexec/steveos-first-run.py"
+        grep -Fq 'settings-matter-key' "$system/usr/local/libexec/steveos-first-run.py"
+        grep -Fq 'settings-matter-key' "$system/usr/local/libexec/steveos-menu-power.py"
+        grep -Fq 'deviceNames' "$system/opt/caribou-matter/current/service.js"
         printf 'FACTORY_ACTION_HUB=PASS\n'
         printf 'FACTORY_MATTER=PASS\n'
     fi
@@ -416,7 +419,7 @@ install -m 0644 "$profile/factory-reset-recovery.service" "$recovery/etc/systemd
 install -d -m 0755 "$recovery/etc/systemd/system/steve-factory-recovery.target.requires"
 recovery_brand=SteveOS
 case "$build_version" in
-    caribou-beta-1.1|caribou-beta-1.2|caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta1) recovery_brand=Caribou ;;
+    caribou-beta-1.1|caribou-beta-1.2|caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta2) recovery_brand=Caribou ;;
 esac
 cat > "$recovery/etc/systemd/system/steve-factory-recovery.target" <<UNIT
 [Unit]

@@ -633,6 +633,110 @@ def matter_request(action):
     return {"state": "waiting"}
 
 
+MATTER_TARGETS = {"screen": "Screen", "weather": "Weather", "calendar": "Calendar",
+                  "cowbell": "Cowbell", "extras": "Action Hub"}
+
+
+def matter_name_rows(state):
+    if state["step"] == "matter-names":
+        return [*((32, 251 + j*76, 342, 62, title, key)
+                  for j, (key, title) in enumerate(MATTER_TARGETS.items())),
+                (32, 685, 366, 72, "Back to Smart Home", "back")]
+    upper, symbols = state.get("matterUpper"), state.get("matterSymbols")
+    rows = CALENDAR_SYMBOLS if symbols else KEYS if upper else tuple(row.lower() for row in KEYS)
+    return [
+        *((32 + col * 122, 363 + row * 65, 112, 55, key, key)
+          for row, keys in enumerate(rows) for col, key in enumerate(keys)),
+        (32, 685, 150, 72, "Cancel", "back"),
+        (194, 685, 158, 72, "Letters" if symbols else "Symbols", "symbols"),
+        (364, 685, 120, 72, "abc" if upper else "ABC", "shift"),
+        (496, 685, 128, 72, "Clear", "clear"),
+        (636, 685, 199, 72, "Backspace", "delete"),
+        (847, 685, 145, 72, "Space", " "),
+        (1004, 685, 244, 72, "Save Name", "save"),
+    ]
+
+
+def matter_names_page(state, coordinates=None, keyboard=None):
+    editing = state["step"] == "matter-edit"
+    rows = matter_name_rows(state)
+    option = text = None
+    if coordinates is not None:
+        x, y = coordinates
+        option = next((key for a, b, w, h, _, key in rows if a <= x < a+w and b <= y < b+h), None)
+    elif keyboard:
+        if editing and "text" in keyboard:
+            text = keyboard["text"]
+        elif editing and keyboard.get("key") in {"Backspace", "Clear"}:
+            option = "delete" if keyboard["key"] == "Backspace" else "clear"
+        else:
+            controls = [row for row in rows if not editing or row[-1] in {"back", "save"}]
+            option = keyboard_choice(state, controls, keyboard, "save" if editing else "screen")
+    if option or text is not None:
+        state.pop("focusAction", None)
+        state["message"] = ""
+    if not editing and option == "back":
+        state.pop("matterLabels", None)
+        state.update(step="smart-home")
+        write(SETTINGS_DRAFT, state)
+        return smart_home(state)
+    if not editing and option in MATTER_TARGETS:
+        state.update(step="matter-edit", matterTarget=option, matterName=state["matterLabels"][option])
+    elif editing:
+        if option == "save":
+            key = state["matterTarget"]
+            import unicodedata
+            name = unicodedata.normalize("NFC", " ".join(state["matterName"].split()))
+            if not name:
+                state["message"] = "Enter a name before saving."
+            else:
+                result = matter_request("rename:" + json.dumps({"key": key, "name": name}))
+                labels = result.get("labels") or {}
+                if result.get("nameError"):
+                    state["message"] = result["nameError"]
+                elif labels.get(key) != name:
+                    state["message"] = "Could not confirm the change. Check the name and try again."
+                else:
+                    state.update(matterLabels=labels, message="Name saved. Check the device name in your smart home app.")
+                    option = "back"
+        if option == "back":
+            for field in ("matterUpper", "matterSymbols", "matterName", "matterTarget"):
+                state.pop(field, None)
+            state.update(step="matter-names")
+        elif option == "shift":
+            state.update(matterUpper=not state.get("matterUpper"), matterSymbols=False)
+        elif option == "symbols":
+            state["matterSymbols"] = not state.get("matterSymbols")
+        elif option == "clear":
+            state["matterName"] = ""
+        elif option == "delete":
+            state["matterName"] = state["matterName"][:-1]
+        elif text is not None or (option and len(option) == 1):
+            value = state["matterName"] + (text if text is not None else option)
+            if not value.isprintable():
+                state["message"] = "Use printable characters only."
+            elif len(value.encode("utf-8")) > 32:
+                state["message"] = "Matter names can use up to 32 bytes. Try a shorter name."
+            else:
+                state["matterName"] = value
+    if coordinates is not None or keyboard:
+        write(SETTINGS_DRAFT, state)
+    rows = matter_name_rows(state)
+    page = dict(step=state["step"], stayOpen=True, keyboardFocus=keyboard_focus(state, rows),
+                message=state.get("message", ""),
+                buttons=[[*box, label, action == "save", False] for *box, label, action in rows])
+    if state["step"] == "matter-edit":
+        page.update(title="Smart Home  ·  " + MATTER_TARGETS[state["matterTarget"]],
+                    description="Choose a short, distinct name you can say out loud.",
+                    matterName=state["matterName"], nameBytes=len(state["matterName"].encode("utf-8")))
+    else:
+        page.update(title="Smart Home  ·  Device Names",
+                    description="Tap a control to rename it. Google Home and Alexa may keep their own names.",
+                    lines=[[408, 291 + j*76, state["matterLabels"][key], 836]
+                           for j, key in enumerate(MATTER_TARGETS)])
+    return page
+
+
 def smart_home(state, coordinates=None):
     # Resolve taps against the controls last drawn. Keep the invitation out of the draft.
     previous = state.get("matterState")
@@ -640,12 +744,22 @@ def smart_home(state, coordinates=None):
     action = "view" if previous == "pairing" else "status"
     if coordinates is not None:
         x, y = coordinates
+        if previous in {"ready", "paired", "paused"} and 904 <= x < 1220 and 268 <= y < 333:
+            response = matter_request("names")
+            labels = response.get("labels")
+            if (not response.get("nameError") and isinstance(labels, dict)
+                    and all(isinstance(labels.get(key), str) for key in MATTER_TARGETS)):
+                state.update(step="matter-names", matterLabels=labels, message="")
+                state.pop("focusAction", None)
+                write(SETTINGS_DRAFT, state)
+                return matter_names_page(state)
+            action = "names-unavailable"
         if 685 <= y < 757:
             if 32 <= x < 398:
                 if previous == "pairing":
                     matter_request("cancel")
                 return None
-            if previous == "paired" and 457 <= x < 823:
+            if previous == "paired" and not state.get("extraPaired") and 457 <= x < 823:
                 action = "extras"
             if 882 <= x < 1248:
                 action = actions.get(previous, "status")
@@ -653,7 +767,12 @@ def smart_home(state, coordinates=None):
             for j, name in enumerate(("weather", "calendar", "cowbell")):
                 if 60 + j*392 <= x < 428 + j*392:
                     action = ("deny:" if name in state.get("matterActions", []) else "allow:") + name
-    result = matter_request(action)
+    unavailable = action == "names-unavailable"
+    result = matter_request("status" if unavailable else action)
+    extra_paired = bool(result.get("extraPaired"))
+    if extra_paired != state.get("extraPaired", False):
+        state["extraPaired"] = extra_paired
+        write(SETTINGS_DRAFT, state)
     allowed = result.get("actions", [])
     if allowed != state.get("matterActions", []):
         state["matterActions"] = allowed
@@ -692,7 +811,11 @@ def smart_home(state, coordinates=None):
         for j, name in enumerate(("Weather", "Calendar", "Cowbell")):
             active = name.lower() in allowed
             buttons.append([60+j*392,560,368,72,name + (" · On" if active else " · Off"),active,False])
+    if mode in {"ready", "paired", "paused"}:
+        buttons.append([904, 268, 316, 65, "Device Names", False, False])
     heading, *notes = details[mode]
+    if unavailable:
+        notes[0] = "Device names are unavailable. Try again shortly."
     lines = [[60, 412 + 54*j, note, 720 if mode == "pairing" else 1152] for j, note in enumerate(notes)]
     page = dict(step="smart-home", title="Smart Home", description="Matter  ·  Screen power",
                 matterState=mode, matterHeading=heading, controllers=names, buttons=buttons,
@@ -1105,6 +1228,8 @@ def settings_request(action, coordinates=None, *, keyboard=None):
             return controls_response(state, opening="status")
         return {"_scene": MENU_SCENE}
     state = read(SETTINGS_DRAFT, None) or current_settings()
+    if action == "settings-matter-key" and state["step"] not in {"matter-names", "matter-edit"}:
+        return {}
     if action == "settings-calendar-key":
         if state["step"] not in CALENDAR_STEPS:
             return {}
@@ -1141,6 +1266,8 @@ def settings_request(action, coordinates=None, *, keyboard=None):
                 matter_request("cancel")
             SETTINGS_DRAFT.unlink(missing_ok=True)
             return {"_scene": SLIDESHOW if state["step"] in CALENDAR_STEPS else MENU_SCENE}
+    if state["step"] in {"matter-names", "matter-edit"}:
+        return matter_names_page(state, coordinates, keyboard)
     if state["step"] == "smart-home":
         page = smart_home(state, coordinates)
         if page is not None:

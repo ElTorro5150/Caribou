@@ -8,7 +8,7 @@ import {createScreen,startScreen} from './screen.js';
 import {ServerNode} from '@matter/main';
 import {randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {addActions,configure,enabled} from './actions.js';
+import {addActions,configure,deviceNames,enabled} from './actions.js';
 import {panel} from './panel.js';
 
 export function ecosystems(fabrics) {
@@ -23,6 +23,19 @@ export function pairingView(codes, seconds) {
   const {size,data}=qr.create(codes.qrPairingCode).modules;
   return {seconds,code:codes.manualPairingCode,
     matrix:Array.from({length:size},(_,i)=>Array.from(data.slice(i*size,(i+1)*size)))};
+}
+
+export async function createExtras(dir,device,serial){
+  const node=await ServerNode.create({id:'louextras',commissioning:{enabled:false},network:{port:5554},
+    productDescription:{name:'Lou Extras',deviceType:14},
+    basicInformation:{vendorName:'Caribou Lab',vendorId:0xfff1,productName:'Lou Extras',
+      productId:0x8000,serialNumber:serial,nodeLabel:'Lou Extras'}});
+  try{
+    return {node,sync:await addActions(node,dir,device,serial,'extras')};
+  }catch(e){
+    await node.close();
+    throw e;
+  }
 }
 
 export async function serve({dir,socket,device,windowMs=300000}){
@@ -54,12 +67,8 @@ export async function serve({dir,socket,device,windowMs=300000}){
         if(!existsSync(extraSerial)) writeFileSync(extraSerial,randomBytes(12).toString('hex'),{flag:'wx',mode:0o600});
         const serial=readFileSync(extraSerial,'ascii');
         if(!/^[a-f0-9]{24}$/.test(serial)) throw Error('Invalid serial');
-        const node=await ServerNode.create({id:'louextras',commissioning:{enabled:false},network:{port:5554},
-          productDescription:{name:'Lou Extras',deviceType:14},
-          basicInformation:{vendorName:'Caribou Lab',vendorId:0xfff1,productName:'Lou Extras',
-            productId:0x8000,serialNumber:serial,nodeLabel:'Lou Extras'}});
-        extras={node};
-        extras.sync=await addActions(node,dir,device,serial);
+        extras=await createExtras(dir,device,serial);
+        const {node}=extras;
         if(!node.state.commissioning.commissioned&&!request){
           retryAt=Infinity;
           return closeExtras();
@@ -125,7 +134,8 @@ export async function serve({dir,socket,device,windowMs=300000}){
   }
   async function command(op){
     if(stopped) throw Error();
-    if(op.includes(':')) configure(dir,op);
+    const naming=op==='names' || op.startsWith('rename:');
+    if(!naming && op.includes(':')) configure(dir,op);
     if(op==='pause'){
       writeFileSync(pausedFile,'paused\n',{mode:0o600,flush:true});
       paused=true;
@@ -150,17 +160,18 @@ export async function serve({dir,socket,device,windowMs=300000}){
       inspect();
       if(!paired) await close();
     }
-    if(active) await tick();
+    if(active && !naming) await tick();
     const state=paused?'paused':failed?'waiting':paired?'paired':invitation?'pairing':'ready';
     const result={state,actions:enabled(dir),controllers:paused?[]:names};
+    if(naming) Object.assign(result,await deviceNames(dir,op,{screen:active?.node,extras:extras?.node}));
     if(invitation && (op==='pair' || op==='view')){
       result.invite=pairingView(invitation,Math.max(1,Math.ceil((deadline-performance.now())/1000)));
     }
     if(extras?.node.state.commissioning.commissioned) result.extraPaired=true;
-    if(extraInvite && ['extras','view','status'].includes(op)){
+    if(extraInvite && (naming || ['extras','view','status'].includes(op))){
       result.state='pairing';
       result.extras=true;
-      if(op!=='status')result.invite=pairingView(extraInvite,Math.max(1,Math.ceil((extraDeadline-performance.now())/1000)));
+      if(op==='view'||op==='extras')result.invite=pairingView(extraInvite,Math.max(1,Math.ceil((extraDeadline-performance.now())/1000)));
     }
     return result;
   }
@@ -168,14 +179,17 @@ export async function serve({dir,socket,device,windowMs=300000}){
     conn.on('error',()=>{});
     conn.setTimeout(4500,()=>conn.destroy());
     let line='';
-    conn.setEncoding('ascii');
+    // Only printable ASCII on the wire. JSON escapes carry non-ASCII text.
+    conn.setEncoding('latin1');
     conn.on('data',chunk=>{
       line+=chunk;
-      if(line.length>16) return conn.destroy();
+      if(line.length>512) return conn.destroy();
       if(!line.includes('\n')) return;
       conn.pause();
+      if(!/^[ -~]+\r?\n$/.test(line)) return conn.destroy();
       const op=line.trim();
-      if(!/^(allow|deny):(weather|calendar|cowbell)$/.test(op) && !['status','extras','view','pair','cancel','pause','resume'].includes(op)) return conn.destroy();
+      if(!op.startsWith('rename:') && !/^(allow|deny):(weather|calendar|cowbell)$/.test(op) &&
+          !['status','names','extras','view','pair','cancel','pause','resume'].includes(op)) return conn.destroy();
       serial(()=>command(op)).then(data=>conn.end(JSON.stringify(data)+'\n'),
         ()=>conn.end('{"state":"waiting","controllers":[]}\n'));
     });

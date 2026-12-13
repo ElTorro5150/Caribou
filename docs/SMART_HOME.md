@@ -8,6 +8,16 @@ The experimental accessory uses a development Matter identity. Pairing acceptanc
 4. For Alexa, open Lou in Google Home, choose **Settings → Linked Matter apps & services → Link apps & services → Use pairing code**. In Alexa select **Devices → + → Add Device → Matter → Yes → Try Numeric Code Instead**. Paste the new temporary code. Keep the original pairing.
 5. Try “Alexa, turn off Lou” and “Hey Google, turn on Lou”. Repeat the test in reverse after a reboot. **Pause Matter** retains pairing. In-place service updates preserve the owner directory. Reimaging or resetting requires pairing again.
 
+## Choose distinct names
+
+In **Settings → Smart Home → Device Names**, tap **Screen**, **Weather**, **Calendar**, **Cowbell**, or **Action Hub**. Tap **Clear** to replace the current name, enter the new one and select **Save Name**. A physical keyboard works too. Enter saves and Escape cancels when typing. The action hub is the separate bridge used by some Alexa setups.
+
+If a speaker asks “Which Lou?”, reserve **Lou** for screen power and try **Forecast**, **Agenda**, **More Cowbell**, and **Frame Hub** for the other entries. Test “Hey Google, turn on Forecast” and “Hey Google, turn off Forecast” while the slideshow is awake. Substitute the exact names in your app throughout this guide.
+
+The frame rejects blank or duplicate names and shows the 32-byte limit as you type. Some characters use more than one byte. Changes apply to the frame's Matter labels and persist across restarts. An existing Google Home or Alexa nickname may still take precedence. Rename the corresponding tile in that app if needed. Keep the current pairing. Editing names leaves action permissions unchanged.
+
+![Device Names menu showing the default Matter labels](device-names.svg)
+
 ## Additional actions
 
 Under **Settings → Smart Home**, enable only the actions you want. Calendar may reveal personal appointments to anyone nearby. The actions require an awake display and respect setup and editing screens. Try them from the slideshow. Weather and calendar track the active view. Turning one off returns to photos only if that view is open. Cowbell is momentary.

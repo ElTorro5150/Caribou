@@ -808,6 +808,12 @@ export function get(app) {
     const side=scale*(s.calendarMatrix.length+8);
     body+=drawQR(s.calendarMatrix,Math.round(1060-side/2),Math.round(447-side/2),scale);
   }
+  if(s.step==="matter-edit") {
+    body+='<rect x="32" y="252" width="1216" height="78" rx="15" fill="#111d33" stroke="#7baadd" stroke-width="2"/>'+
+      fitText(54,301,965,31,s.matterName ? s.matterName.replaceAll(" ", "\u00a0") : "Enter a name",
+              s.matterName?"#f8fafc":"#92a5bd")+
+      text(1224,300,22,s.nameBytes+" / 32 bytes","#92dfc9","end");
+  }
   if(s.step==="access-mode") body+=accessField(s);
   if(s.step==="calendar-connect")
     body+='<rect x="32" y="325" width="1216" height="43" rx="12" fill="#111d33" stroke="#344b67" stroke-width="2"/>';
@@ -1249,7 +1255,13 @@ def add_settings(scenes, *, startup_screen=False, native_controls=False, csmp_ti
             link("csmp-dispatch", "menu-csmp-if", "menu-csmp-go", "field/thenNode"),
         ])
     configure_main_menu_tiles(menu)
-    settings = local_scene(SETTINGS_SCENE, "SteveOS Settings", SETTINGS_VIEW, tap=SETTINGS_TAP, open_action=SETTINGS_OPEN)
+    settings = local_scene(SETTINGS_SCENE, "SteveOS Settings", SETTINGS_VIEW,
+                           tap=SETTINGS_TAP, open_action=SETTINGS_OPEN,
+                           keyboard=SETUP_KEY.replace('"setup-key"', '"settings-matter-key"'))
+    accept = next(node["data"] for node in settings["nodes"] if node["id"] == "accept-key")
+    accept["codeJS"] = ('["matter-names","matter-edit"].includes('
+                        '(state.steveLocalResponse || state.steveLocalView || {}).step) && '
+                        + accept["codeJS"])
     if startup_screen:
         add_startup_preview(settings)
     wifi = wifi_scene(SETTINGS_WIFI, "Settings Wi-Fi", SETTINGS_SCENE)

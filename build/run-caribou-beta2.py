@@ -34,8 +34,9 @@ FILES = (
     "build-touch-menu.py",
     "install-terminal.py",
 )
+MATTER_RELEASE = "caribou-beta-2.0.0-Beta2"
 NATIVE_CONTROLS_RELEASE = "caribou-beta-1.3"
-INTEGRATIONS_RELEASES = ("caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-2.0.0-Beta1")
+INTEGRATIONS_RELEASES = ("caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", MATTER_RELEASE)
 POINTER_RELEASES = ("caribou-beta-1.5", *INTEGRATIONS_RELEASES)
 NATIVE_CONTROLS_RELEASES = (NATIVE_CONTROLS_RELEASE, *POINTER_RELEASES)
 TOUCH_RELEASES = ("caribou-beta-1.2", *NATIVE_CONTROLS_RELEASES)
@@ -80,7 +81,7 @@ def make_inputs(artwork=None, revision=None):
                 assets[name + ".py"] = source.read_bytes().replace(b"\r\n", b"\n")
         if revision in INTEGRATIONS_RELEASES:
             assets.update(brand["web_fragments"](PROFILE.parents[1] / "steve5150", brand["PAIRING_FRAGMENTS"]))
-        if revision == "caribou-beta-2.0.0-Beta1":
+        if revision == MATTER_RELEASE:
             web = PROFILE.parents[1] / "steve5150"
             for name, relative in (
                 ("storage_status.py", "storage_status.py"),
@@ -162,7 +163,7 @@ def make_inputs(artwork=None, revision=None):
         )
         for name, path in recovery_files:
             inputs[f"network/{name}"] = path.read_bytes().replace(b"\r\n", b"\n")
-    if revision in {"caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-2.0.0-Beta1"}:
+    if revision in {"caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", MATTER_RELEASE}:
         for directory, names in ((PROFILE, ("restore-ssh-identity.py", "caribou-identity-enrollment.py")),
                                  (PROFILE.parent, ("identity_recovery.py", "bootstrap_config.py", "firstboot_files.py"))):
             for name in names:
@@ -171,7 +172,7 @@ def make_inputs(artwork=None, revision=None):
                      PROFILE.parents[1] / "backup-management/bundle.py",
                      PROFILE.parents[1] / "backup-management/restore_transaction.py"):
             inputs["restore/" + path.name] = path.read_bytes().replace(b"\r\n", b"\n")
-    if revision == "caribou-beta-2.0.0-Beta1":
+    if revision == MATTER_RELEASE:
         release = ROOT / "Inputs/CaribouMatter18/release"
         spec = runpy.run_path(str(PROFILE.parents[1]/"matter/install.py"))
         for n in (*spec["CODE"],spec["UNIT"],"install.py","modules.tgz",spec["NODE"],"matter.json"):
@@ -203,7 +204,7 @@ def main():
     args = parser.parse_args()
     if not 0 < args.card_bytes < 10**18 or args.card_bytes % 512:
         parser.error("Expected a positive SD capacity in 512-byte sectors, supplied in bytes")
-    if args.verify_existing_image and (args.revision not in {NATIVE_CONTROLS_RELEASE, 'caribou-beta-1.7', 'caribou-beta-1.7.1', 'caribou-beta-1.7.2', 'caribou-beta-1.7.3', 'caribou-beta-2.0.0-Beta1'} or args.artwork):
+    if args.verify_existing_image and (args.revision not in {NATIVE_CONTROLS_RELEASE, 'caribou-beta-1.7', 'caribou-beta-1.7.1', 'caribou-beta-1.7.2', 'caribou-beta-1.7.3', MATTER_RELEASE} or args.artwork):
         parser.error("Image verification reuses the assembled Caribou profile and artwork")
     if not args.verify_existing_image and (args.revision in CARIBOU_RELEASES) != bool(args.artwork):
         parser.error("The Caribou beta requires its verified artwork archive")
@@ -245,7 +246,7 @@ def main():
         inputs = (PROFILE / "test-factory-reset.py").read_bytes().replace(b"\r\n", b"\n")
     else:
         inputs = make_inputs(args.artwork, args.revision)
-    work_slot = args.revision + ("-hub" if args.revision == "caribou-beta-2.0.0-Beta1" else "")
+    work_slot = args.revision + ("-hub" if args.revision == MATTER_RELEASE else "")
     if (args.artwork or args.verify_existing_image) and args.card_bytes != 126437294080:
         work_slot += {32010928128: "-32gb", 63864569856: "-64gb"}.get(args.card_bytes, f"-{args.card_bytes}b")
 

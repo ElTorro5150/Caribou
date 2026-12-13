@@ -47,7 +47,7 @@ WIFI_DIR = Path("/run/steveos-wifi-picker")
 DRAFT = WIFI_DIR / "draft.json"
 PROFILES = Path("/etc/NetworkManager/system-connections")
 SETUP_CONTROL = "/usr/local/libexec/steveos-first-run.py"
-KEYBOARD_ACTIONS = {"setup-key", "wifi-setup-key", "settings-calendar-key", "settings-access-key"}
+KEYBOARD_ACTIONS = {"setup-key", "wifi-setup-key", "settings-calendar-key", "settings-access-key", "settings-matter-key"}
 KEYS = (
     ("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"),
     ("!@#$%^&*()", "-_=+[]{}\\|", ";:'\",.<>/?", "`~"),
@@ -589,7 +589,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Unexpected setup query")
                 setup = setup or runpy.run_path(SETUP_CONTROL)
                 with picker_lock():
-                    if action in {"settings-calendar-key", "settings-access-key"}:
+                    if action in {"settings-calendar-key", "settings-access-key", "settings-matter-key"}:
                         response = setup["settings_request"](action, keyboard=keyboard)
                     elif keyboard is not None:
                         response = setup["request"](action, keyboard=keyboard)

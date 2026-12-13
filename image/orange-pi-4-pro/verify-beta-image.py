@@ -1,4 +1,4 @@
-"""Offline, read-only verification of the Orange Pi Caribou Beta 2.0.0-Beta1 SD image.
+"""Offline, read-only verification of the Orange Pi Caribou Beta 2.0.0-Beta2 SD image.
 
 Python 3.11+ on a 64-bit host. No mount, temporary files or image executables.
 Checks allocated paths and known application state, not erased blocks.
@@ -233,8 +233,8 @@ def check_privacy(fs, is_system):
 
 
 def check_web(fs):
-    require(fs.content("etc/steveos/build-version").strip() == b"Caribou Beta v2.0.0-Beta1",
-            "Expected Caribou Beta v2.0.0-Beta1")
+    require(fs.content("etc/steveos/build-version").strip() == b"Caribou Beta v2.0.0-Beta2",
+            "Expected Caribou Beta v2.0.0-Beta2")
     icon = fs.content(WEB + "static/caribou-icon.png")
     require(hashlib.sha256(icon).hexdigest() == ICON_SHA256, "Caribou PNG hash mismatch")
     index = fs.content(WEB + "templates/index.html")
@@ -281,8 +281,14 @@ def verify(path):
         print("OFFLINE_RECOVERY_MATCH=PASS", flush=True)
         check_web(system)
         require("etc/systemd/system/multi-user.target.wants/caribou-matter.service" in system.paths,"Startup link missing")
-        require(b"allow-cowbell" in system.content("usr/local/libexec/steveos-menu-power.py"),"Voice handler missing")
-        require(b"matterActions" in system.content("usr/local/libexec/steveos-first-run.py"),"Settings missing")
+        power = system.content("usr/local/libexec/steveos-menu-power.py")
+        settings = system.content("usr/local/libexec/steveos-first-run.py")
+        require(b"allow-cowbell" in power, "Voice handler missing")
+        require(b"matterActions" in settings, "Settings missing")
+        require(b"settings-matter-key" in power and b"settings-matter-key" in settings,
+                "Device naming controls missing")
+        require(b"settings-matter-key" in system.content("opt/steveos/frameos-smoke/scenes.json"),
+                "Device name keyboard missing")
         print("OFFLINE_MATTER=PASS")
         print("OFFLINE_CARIBOU_ICON=PASS", flush=True)
 

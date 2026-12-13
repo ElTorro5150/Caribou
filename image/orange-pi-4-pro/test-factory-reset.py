@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 PROFILE = Path(__file__).resolve().parent
-POINTER_VERSIONS = ("Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1")
+POINTER_VERSIONS = ("Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2")
 NATIVE_CONTROLS_VERSIONS = ("Caribou Beta v1.3", *POINTER_VERSIONS)
 CARIBOU_PANEL_VERSIONS = ("Caribou Beta v1.1", "Caribou Beta v1.2", *NATIVE_CONTROLS_VERSIONS)
 STOCK = {"01.png", "02.png"}
@@ -56,7 +56,7 @@ def photo_hashes(store):
 
 
 def lost_owner_state(root, photo_store, build_version=None):
-    if build_version == "caribou-beta-2.0.0-Beta1":
+    if build_version == "caribou-beta-2.0.0-Beta2":
         assert not list((root / "srv/frameos/steve5150/app/arm64-runtime/bin").glob("*.exe"))
     for name in OWNER_FILES:
         assert not (root / name).exists(), name
@@ -77,11 +77,16 @@ def lost_owner_state(root, photo_store, build_version=None):
     for name in ("init.bash", "highlight.py", "blesh/ble.sh"):
         assert (root / "usr/share/caribou-terminal" / name).is_file(), name
     version = (root / "etc/steveos/build-version").read_text().strip()
-    if version == "Caribou Beta v2.0.0-Beta1":
+    if version == "Caribou Beta v2.0.0-Beta2":
         units = root / "etc/systemd/system"
         runtime = root / "opt/caribou-matter/current"
         assert (runtime / "node").is_file() and (runtime / "service.js").is_file()
         assert b"louextras" in (runtime / "service.js").read_bytes()
+        for name in ("actions.js", "service.js"):
+            installed = (runtime / name).read_bytes()
+            assert b"deviceNames" in installed and installed == (PROFILE / "matter" / name).read_bytes(), name
+        for name in ("steveos-first-run.py", "steveos-menu-power.py"):
+            assert b"settings-matter-key" in (root / "usr/local/libexec" / name).read_bytes(), name
         assert b"voice-calendar-ready" in (runtime / "actions.js").read_bytes()
         assert b"voice-calendar-ready" in (root / "usr/local/libexec/steveos-menu-power.py").read_bytes()
         assert (units / "multi-user.target.wants/caribou-matter.service").resolve(strict=True) == units / "caribou-matter.service"
@@ -171,7 +176,7 @@ def lost_owner_state(root, photo_store, build_version=None):
         overlay = next(scene["apps"]["steveWeatherOverlay"]["sources"]["app.js"] for scene in scenes
                        if "steveWeatherOverlay" in scene.get("apps", {}))
         assert overlay.encode() == profile["brand_text"]((PROFILE / "caribou/widget-overlay.js").read_bytes(), version)
-        if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1"}:
+        if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
             assert (web / "storage_status.py").read_bytes() == (PROFILE / "caribou/storage_status.py").read_bytes()
             index = (web / "templates/index.html").read_bytes()
             integrations = (web / "templates/integrations.html").read_bytes()
@@ -198,7 +203,7 @@ def lost_owner_state(root, photo_store, build_version=None):
         previews = art / "touch-previews"
         for path in (PROFILE / "caribou/touch-previews").iterdir():
             assert (previews / path.name).read_bytes() == path.read_bytes(), path.name
-    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1"}:
+    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
         assert "CARIBOU_INTEGRATIONS=1" in env
         assert (web / "calendar_connections.py").is_file()
         assert (web / "voice_switch.py").is_file()
@@ -247,6 +252,10 @@ def verify_wizard_render_sources(root):
     assert home_nodes["menu-settings-go"]["data"]["config"]["sceneId"] == menu["SETTINGS_SCENE"]
     assert all(edge["source"] in home_nodes and edge["target"] in home_nodes for edge in home["edges"])
     settings = by_id[menu["SETTINGS_SCENE"]]
+    if version == "Caribou Beta v2.0.0-Beta2":
+        assert "settings-matter-key" in settings["apps"]["steveLocalKey"]["sources"]["app.js"]
+        assert any(node["id"] == "accept-key" and "matter-edit" in node["data"]["codeJS"]
+                   for node in settings["nodes"]), "Missing device name keyboard handler"
     assert ("steveStartupPreview" in settings["apps"]) == (version in CARIBOU_PANEL_VERSIONS[1:])
     settings_nodes = {node["id"] for node in settings["nodes"]}
     for identifier in ("photo-panel-preview-image", "remote-panel-preview-image"):
@@ -347,11 +356,11 @@ def test_choice(image, parent, choice, card_bytes=None, build_version=None):
                     command("systemd-analyze", f"--root={root}", "--man=no", "verify",
                             "factory-reset-request@keep.service", "factory-reset-request@delete.service",
                             "steveos-owner-setup.service", "steveos-menu-power.socket")
-                if choice == "keep" and build_version in {"caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+                if choice == "keep" and build_version in {"caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
                     verify_owner_restore(root, directory)
-                if choice == "keep" and build_version in {"caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+                if choice == "keep" and build_version in {"caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
                     verify_home_access(root)
-                if choice == "keep" and build_version in {"caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+                if choice == "keep" and build_version in {"caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
                     verify_enrollment_restore(root, directory)
                 for name in sorted(OWNER_FILES):
                     file = root / name
@@ -360,7 +369,7 @@ def test_choice(image, parent, choice, card_bytes=None, build_version=None):
                 speed_dir = root / "var/lib/steveos-pointer"
                 if speed_dir.is_dir():
                     (speed_dir / "speed").write_text("4")
-                if build_version in {"caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+                if build_version in {"caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
                     for secret in ("calendar.json", "voice-key.json"):
                         (root / "var/lib/steveos-ssmp" / secret).write_text("owner-private fixture\n")
                 replace_password(root / "etc/shadow")

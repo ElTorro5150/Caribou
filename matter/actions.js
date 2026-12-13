@@ -4,11 +4,81 @@ import {AggregatorEndpoint} from '@matter/main/endpoints/aggregator';
 import {OnOffPlugInUnitDevice} from '@matter/main/devices/on-off-plug-in-unit';
 import {BridgedDeviceBasicInformationServer} from '@matter/main/behaviors/bridged-device-basic-information';
 import {OnOffServer} from '@matter/main/behaviors/on-off';
-import {createHash} from 'node:crypto';
-import {readFileSync,existsSync,writeFileSync,rmSync} from 'node:fs';
+import {createHash,randomUUID} from 'node:crypto';
+import {readFileSync,existsSync,writeFileSync,rmSync,renameSync,lstatSync} from 'node:fs';
 import {join} from 'node:path';
 
 export const labels={weather:'Lou Weather',calendar:'Lou Calendar',cowbell:'More Cowbell'};
+const defaults={screen:'Caribou Screen',...labels,extras:'Lou Extras'};
+
+// The Matter limit is measured in UTF-8 bytes. Keep names separate from
+// endpoint IDs, serials, product names, permission files and commissioning.
+function cleanName(value){
+  if(typeof value!=='string' || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)) return;
+  const name=value.trim().normalize('NFC');
+  if(name && Buffer.byteLength(name)<=32) return name;
+}
+function unique(names){
+  const folded=Object.values(names).map(n=>n.normalize('NFKC').toUpperCase().replace(/\s/gu,''));
+  return new Set(folded).size===folded.length;
+}
+function overrides(dir){
+  const file=join(dir,'labels.json');
+  const stat=lstatSync(file,{throwIfNoEntry:false});
+  if(!stat) return {};
+  if(!stat.isFile() || stat.size>2048) throw Error('Invalid label file');
+  const saved=JSON.parse(readFileSync(file,'utf8'));
+  if(!saved || typeof saved!=='object' || Array.isArray(saved) ||
+     !Object.entries(saved).every(([k,v])=>Object.hasOwn(defaults,k) && cleanName(v)===v) ||
+     !unique({...defaults,...saved})) throw Error('Invalid labels');
+  return saved;
+}
+function target(node,key){
+  if(Object.hasOwn(labels,key)){
+    return [node.parts.get('lou-actions').parts.get(key),'bridgedDeviceBasicInformation'];
+  }
+  return [node,'basicInformation'];
+}
+
+// The service serializes these requests with pause/resume and node startup.
+// Stage the file first. Restore each previous label if either bridge refuses.
+export async function deviceNames(dir,op,nodes){
+  let saved;
+  try{saved=overrides(dir)}catch{return {labels:defaults,nameError:'Cannot read saved names.'}}
+  const current={...defaults,...saved};
+  const fail=nameError=>({labels:current,nameError});
+  if(op==='names') return {labels:current};
+  let data;
+  try{data=JSON.parse(op.slice('rename:'.length))}catch{return fail('Invalid name request.')}
+  const key=data?.key;
+  if(typeof key!=='string' || !Object.hasOwn(defaults,key) || Object.keys(data).length!==2){
+    return fail('Choose a valid device.');
+  }
+  const name=cleanName(data.name);
+  if(!name) return fail('Use 1 to 32 UTF-8 bytes of text.');
+  const next={...current,[key]:name};
+  if(!unique(next)) return fail('That name is already in use.');
+  const temp=join(dir,'.labels-'+randomUUID());
+  const undo=[];
+  try{
+    writeFileSync(temp,JSON.stringify({...saved,[key]:name})+'\n',{flag:'wx',mode:0o600,flush:true});
+    for(const [root,node] of Object.entries(nodes)){
+      if(!node || (root!==key && !Object.hasOwn(labels,key))) continue;
+      const [ep,cluster]=target(node,key);
+      const before=ep.state[cluster].nodeLabel;
+      if(before===name) continue;
+      await ep.set({[cluster]:{nodeLabel:name}});
+      undo.push(()=>ep.set({[cluster]:{nodeLabel:before}}));
+    }
+    renameSync(temp,join(dir,'labels.json'));
+    return {labels:next};
+  }catch{
+    await Promise.allSettled(undo.map(restore=>restore()));
+    try{rmSync(temp,{force:true})}catch{}
+    return fail('Could not save name. Try again.');
+  }
+}
+
 const slide='7a78b1af-7446-4c63-9ac2-1a07a52d5c72';
 const scenes={weather:'51505150-5150-4515-8515-574541544852',calendar:'51505150-5150-4515-8515-43414c454e44'};
 export function enabled(dir){
@@ -59,7 +129,7 @@ async function displayed(device){
   observations.set(device,{time:performance.now(),id});
   return id;
 }
-export async function addActions(node,dir,device,serial){
+export async function addActions(node,dir,device,serial,root='screen'){
   const bridge=await node.add(new Endpoint(AggregatorEndpoint,{id:'lou-actions'}));
   const buttons=[];
   for(const [k,name] of Object.entries(labels)){
@@ -93,6 +163,15 @@ export async function addActions(node,dir,device,serial){
     const ep=await bridge.add(new Endpoint(OnOffPlugInUnitDevice.with(Trigger,BridgedDeviceBasicInformationServer),
       {id:k,onOff:{onOff:false},bridgedDeviceBasicInformation:{nodeLabel:name,productName:name,uniqueId,reachable:true}}));
     buttons.push({ep,k});
+  }
+  // Reapply explicit local choices after Matter restores its own state.
+  // Leave untouched labels alone, including names assigned by a controller.
+  let saved;
+  try{saved=overrides(dir)}catch{saved={}}
+  for(const [key,nodeLabel] of Object.entries(saved)){
+    if(key!==root && !Object.hasOwn(labels,key)) continue;
+    const [ep,cluster]=target(node,key);
+    if(ep.state[cluster].nodeLabel!==nodeLabel) await ep.set({[cluster]:{nodeLabel}});
   }
   return async()=>{
     const allowed=enabled(dir);

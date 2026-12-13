@@ -11,7 +11,7 @@ from zipfile import ZipFile
 VERSION = "Caribou Beta v1.0"
 NEXT_VERSION = "Caribou Beta v1.1"
 TOUCH_VERSION = "Caribou Beta v1.2"
-NATIVE_CONTROLS_VERSIONS = ("Caribou Beta v1.3", "Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1")
+NATIVE_CONTROLS_VERSIONS = ("Caribou Beta v1.3", "Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2")
 TOUCH_VERSIONS = (TOUCH_VERSION, *NATIVE_CONTROLS_VERSIONS)
 CURRENT_PANEL_VERSIONS = (NEXT_VERSION, *TOUCH_VERSIONS)
 NATIVE_CONTROL_LEAVES = ("photos-menu", "support-menu", "remote-menu")
@@ -265,7 +265,7 @@ def stage(root, boot, payload, version=VERSION):
     shutil.copyfile(payload / "caribou-icon.png", app / "static/caribou-icon.png")
     assert (art / "paper-fjord.png").is_file(), "Missing retained Paper Fjord fallback"
     shutil.copyfile(payload / "startup_splash.py", app / "startup_splash.py")
-    if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1"}:
+    if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
         shutil.copyfile(payload / "storage_status.py", app / "storage_status.py")
         # Keep the header, controls and styles together, including rules outside the fragments.
         for src, target in (("panel-index.html", "templates/index.html"),
@@ -282,7 +282,7 @@ def stage(root, boot, payload, version=VERSION):
         stage_web_fragments(app, payload, CHOOSER_FRAGMENTS)
     if version in TOUCH_VERSIONS:
         stage_touch_controls(root, app, payload, version)
-    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1"}:
+    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
         stage_web_fragments(app, payload, PAIRING_FRAGMENTS)
         (root / "etc/caribou/frame-time-zone").write_text("enabled\n", encoding="ascii")
     for file in (
@@ -301,7 +301,7 @@ def stage(root, boot, payload, version=VERSION):
     html = html.replace(b"filename='steve-icon.svg'", b"filename='caribou-icon.png'")
     html = html.replace(b"filename='steve-icon-180.png'", b"filename='caribou-icon.png'")
     html = html.replace(b'type="image/svg+xml"', b'type="image/png"')
-    if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta1"}:
+    if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
         # Refresh cached CSMP clients when the weather form gains its new checkbox.
         html = version_weather_script(html)
         html = html.replace(b"filename='steve5150.css')", b"filename='steve5150.css', v='caribou-icon-1')")

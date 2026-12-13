@@ -129,10 +129,25 @@ try{
     const hub=await send('extras');
     assert.ok(hub.extras && hub.invite?.code.length===11);
     assert.equal((await send('status')).invite,undefined);
+    assert.equal((await send('names')).invite,undefined);
     assert.equal((await send('cancel')).state,'paired');
     const retry=await send('extras');
     const third=await b.peers.commission({pairingCode:retry.invite.code,timeout:Seconds(15)});
     assert.equal((await send('status')).extraPaired,true);
+    const earlier=await send('names');
+    const labels={screen:'Photo Frame',extras:'Action Hub',weather:'Forecast',calendar:'Agenda',cowbell:'Bell'};
+    for(const [key,name] of Object.entries(labels)){
+      const reply=await send('rename:'+JSON.stringify({key,name}));
+      assert.equal(reply.nameError,undefined);
+      assert.equal(reply.labels[key],name);
+      assert.equal(reply.state,'paired');
+      assert.equal(reply.extraPaired,true);
+      assert.deepEqual(reply.controllers,earlier.controllers);
+      assert.deepEqual(reply.actions,earlier.actions);
+      assert.equal(reply.invite,undefined);
+    }
+    await power(first,false);
+    await power(first,true);
     const testBridge=async()=>{
       const before=hits.length;
       await third.parts.get(1).parts.get(3).act(agent=>agent.get(OnOffClient).on());
@@ -150,9 +165,10 @@ try{
     await stop();
     stop=await serve({dir,socket,device});
     assert.equal((await send('status')).extraPaired,true);
+    assert.deepEqual((await send('names')).labels,labels);
     await power(first,true);
     await testBridge();
-    console.log('PASS: bridge-only pairing, cancellation, pause, resume and restart');
+    console.log('PASS: bridge-only pairing, cancellation, renaming, pause, resume and restart');
     await third.decommission();
     await first.decommission();
     await wait(2500);
@@ -169,6 +185,7 @@ try{
     assert.equal(request.state,'pairing');
     assert.ok(request.invite.code.length===11 && request.invite.matrix.length>20);
     assert.equal((await send('status')).invite,undefined);
+    assert.equal((await send('names')).invite,undefined);
     assert.equal((await send('cancel')).state,'ready');
     console.log('PASS: explicit pairing only, private QR and cancellation');
   }finally{await stop()}
