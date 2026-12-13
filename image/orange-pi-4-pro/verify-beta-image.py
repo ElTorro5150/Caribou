@@ -206,6 +206,7 @@ DENY_NAMES = {
 def check_privacy(fs, is_system):
     for path, number in fs.paths.items():
         require(not path.startswith(("var/lib/caribou-matter","home/steve/caribou-matter-lab","run/caribou-matter","var/backups/caribou")), "Matter or backup owner state in image")
+        require(not path.startswith("srv/frameos/steve5150/app/arm64-runtime/bin/"), "Unexpected host launcher")
         name = path.rsplit("/", 1)[-1].lower()
         require(name not in DENY_NAMES and not name.startswith(("ssh_host_", "ssmp.sqlite", "tailscaled.state"))
                 and not name.endswith((".key", ".p7m", ".pfx", ".p12", ".nmconnection"))

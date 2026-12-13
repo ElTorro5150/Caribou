@@ -96,6 +96,37 @@ mkfs.ext4 -q -m 0 -L STEVE_RECOVERY recovery.ext4
 mount -t ext4 -o loop system.ext4 "$system"
 mount -t ext4 -o loop boot.ext4 "$boot"
 mount -t ext4 -o loop recovery.ext4 "$recovery"
+# The pinned development base includes Windows pip entry points containing
+# the host interpreter path. Overwrite their data before freeing the extents
+# so neither the installed system nor the recovery copy ships it.
+if [[ "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    python3 -I -B - "$system" <<'PY'
+import os
+from pathlib import Path
+import stat
+import sys
+root = Path(sys.argv[1]).resolve(strict=True)
+folder = root / "srv/frameos/steve5150/app/arm64-runtime/bin"
+if folder.resolve(strict=True) != folder:
+    raise SystemExit("Unexpected runtime directory")
+expected = {"cbor2.exe", "cffi-gen-src.exe", "flask.exe", "gunicorn.exe", "gunicornc.exe"}
+if {p.name for p in folder.iterdir()} != expected:
+    raise SystemExit("Runtime entry points changed. Review the new base.")
+for name in sorted(expected):
+    path = folder / name
+    with open(path, "r+b", opener=lambda p, flags: os.open(p, flags | os.O_NOFOLLOW)) as fp:
+        entry = os.fstat(fp.fileno())
+        if (not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1
+                or not 0 < entry.st_size < 2**20 or fp.read(2) != b"MZ"):
+            raise SystemExit("Unexpected Windows launcher")
+        fp.seek(0)
+        fp.write(bytes(entry.st_size))
+        fp.flush()
+        os.fsync(fp.fileno())
+    path.unlink()
+print("FACTORY_LAUNCHER_CLEANUP=PASS")
+PY
+fi
 
 install -d -m 0755 "$boot/boot"
 cp -a -- "$system/boot/." "$boot/boot/"

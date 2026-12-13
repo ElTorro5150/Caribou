@@ -39,3 +39,7 @@ Use the pinned ARM64 Node 24.24.0 archive. An optional third argument accepts on
 Run tests/test-caribou-matter-menu.py from the repository with Python. Run multi-admin.js as an unprivileged user in an isolated Linux network namespace containing only loopback and a multicast-enabled dummy lab0 with IPv4 and IPv6. It uses disposable simulated controllers and a simulated screen. It checks subscriptions, restart, removal, pause, delayed display startup and cancellation. Never use live owner data for these tests.
 
 On a disposable 2.0.0-Beta1 image, verify both reset paths with test-factory-reset.py. For hardware acceptance, reboot the paired frame, check for the original device in Google Home and test both power commands without reopening pairing.
+
+## Upgrade regression test
+
+Run `sh test-upgrade.sh` as an unprivileged test user in a private Linux network namespace with only loopback and a dummy interface called lab0, both up. Assign a private IPv4 and IPv6 address to lab0. Install the locked dependencies first. The test commissions two simulated controllers against a power-only variant, restarts the server with the same temporary credentials and checks that both peers can still operate power and trigger the new calendar switch. It does not use a real account, physical display or existing pairing data. Commercial controllers may handle endpoint changes differently.

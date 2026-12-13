@@ -54,6 +54,8 @@ def photo_hashes(store):
 
 
 def lost_owner_state(root, photo_store, build_version=None):
+    if build_version == "caribou-beta-2.0.0-Beta1":
+        assert not list((root / "srv/frameos/steve5150/app/arm64-runtime/bin").glob("*.exe"))
     for name in OWNER_FILES:
         assert not (root / name).exists(), name
     owner = next(line.split(":") for line in (root / "etc/shadow").read_text().splitlines()
