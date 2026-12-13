@@ -13,7 +13,7 @@ For Google Home, see the [test integration requirements](https://developers.home
 
 ## Share with another controller
 
-Keep the first controller paired. In Google Home, open the device settings, then **Linked Matter apps & services → Link apps & services → Use pairing code**. Use the fresh temporary code to add the Matter device in the second app. See the [Google sharing guide](https://support.google.com/googlehome/answer/13127223?hl=en) and [Echo compatibility](https://developer.amazon.com/docs/alexaplus/smarthome/matter-support). Test both directions and check both apps after a touch wake. Two simulated controllers passed this protocol test. Google Home and Alexa both controlled display power on hardware after reboot. Discovery of the additional endpoints is experimental.
+Keep the first controller paired. In Google Home, open the device settings, then **Linked Matter apps & services → Link apps & services → Use pairing code**. Use the fresh temporary code to add the Matter device in the second app. See the [Google sharing guide](https://support.google.com/googlehome/answer/13127223?hl=en) and [Echo compatibility](https://developer.amazon.com/docs/alexaplus/smarthome/matter-support). Test both directions and check both apps after a touch wake. Two simulated controllers passed this protocol test. Google Home and Alexa both controlled display power on hardware after reboot. If Alexa only sees the screen plug, use **Pair Actions** in Smart Home. The optional Lou Extras aggregator uses its own identity on UDP 5554. Its three bridged plugs use the same permissions as the original screen node. Pause stops both. See [the field test instructions](../docs/SMART_HOME.md).
 
 ## Lifecycle and updates
 

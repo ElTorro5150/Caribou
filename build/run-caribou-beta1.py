@@ -245,7 +245,7 @@ def main():
         inputs = (PROFILE / "test-factory-reset.py").read_bytes().replace(b"\r\n", b"\n")
     else:
         inputs = make_inputs(args.artwork, args.revision)
-    work_slot = args.revision + ("-clean" if args.revision == "caribou-beta-2.0.0-Beta1" else "")
+    work_slot = args.revision + ("-hub" if args.revision == "caribou-beta-2.0.0-Beta1" else "")
     if (args.artwork or args.verify_existing_image) and args.card_bytes != 126437294080:
         work_slot += {32010928128: "-32gb", 63864569856: "-64gb"}.get(args.card_bytes, f"-{args.card_bytes}b")
 

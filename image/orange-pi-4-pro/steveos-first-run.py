@@ -645,6 +645,8 @@ def smart_home(state, coordinates=None):
                 if previous == "pairing":
                     matter_request("cancel")
                 return None
+            if previous == "paired" and 457 <= x < 823:
+                action = "extras"
             if 882 <= x < 1248:
                 action = actions.get(previous, "status")
         if previous == "paired" and 560 <= y < 632:
@@ -677,7 +679,16 @@ def smart_home(state, coordinates=None):
         "pairing": ("Add this frame", "Scan the code in Google Home or Alexa.", "Keep this screen open while pairing."),
         "waiting": ("Waiting for the frame", "Checking the display and Matter service. This page refreshes automatically."),
     }
+    if result.get("extras"):
+        details["pairing"] = ("Add action hub", "Scan this code in Alexa to add the three controls.",
+                              "Keep this screen open while pairing.")
     if mode == "paired":
+        if not result.get("extraPaired"):
+            buttons.append([457,685,366,72,"Pair Actions",False,False])
+        details["paired"] = ("Connected controllers",
+            "Share screen power through your existing smart home app.",
+            "Action hub connected." if result.get("extraPaired") else "Missing controls in Alexa? Choose Pair Actions to connect the hub.",
+            "Calendar can reveal private events. Enable only the controls you need.")
         for j, name in enumerate(("Weather", "Calendar", "Cowbell")):
             active = name.lower() in allowed
             buttons.append([60+j*392,560,368,72,name + (" · On" if active else " · Off"),active,False])

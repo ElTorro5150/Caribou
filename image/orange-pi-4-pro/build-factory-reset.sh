@@ -338,6 +338,9 @@ PY
         test -x "$system/opt/caribou-matter/current/node"
         test -f "$system/etc/systemd/system/multi-user.target.wants/caribou-matter.service"
         test ! -e "$system/var/lib/caribou-matter"
+        grep -Fq "id:'louextras'" "$system/opt/caribou-matter/current/service.js"
+        grep -Fq 'Pair Actions' "$system/usr/local/libexec/steveos-first-run.py"
+        printf 'FACTORY_ACTION_HUB=PASS\n'
         printf 'FACTORY_MATTER=PASS\n'
     fi
     python3 -I -B "$profile/network/stage-caribou-network.py" "$system" "$profile/network"

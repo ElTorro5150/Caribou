@@ -15,6 +15,11 @@ def fixture(folder):
     history = []
     def fake(action):
         history.append(action)
+        if action=="extras":
+            return dict(state, state="pairing", extras=True,
+                        invite={"matrix":[[1]*25 for _ in range(25)],"seconds":120,"code":"00000000000"})
+        if action=="cancel" and state["state"]=="paired":
+            return state
         if action.startswith(("allow:", "deny:")):
             command, name = action.split(":")
             flags = set(state.get("actions", []))
@@ -39,6 +44,13 @@ def fixture(folder):
     assert tap(pairing,"Cancel Pairing")["matterState"]=="ready"
     state.update(state="paired",controllers=["Google Home"])
     paired=request("settings-status")
+    actions=tap(paired,"Pair Actions")
+    assert actions["matterMatrix"] and "00000000000" not in draft.read_text()
+    assert actions["matterHeading"]=="Add action hub"
+    paired=tap(actions,"Cancel Pairing")
+    state.update(extraPaired=True)
+    connected=request("settings-status")
+    assert all(btn[4]!="Pair Actions" for btn in connected["buttons"])
     changes=[]
     page=paired
     for label in ("Weather", "Calendar", "Cowbell"):
@@ -51,8 +63,8 @@ def fixture(folder):
     paused=tap(page,"Pause Matter")
     assert tap(paused,"Resume Matter")["matterState"]=="paired"
     assert tap(paired,"Back to Settings")["step"]=="settings"
-    assert history==["status","pair","cancel","status",*changes,"deny:calendar","pause","resume"]
-    return [home,ready,pairing,paired,paused]
+    assert history==["status","pair","cancel","status","extras","cancel","status",*changes,"deny:calendar","pause","resume"]
+    return [home,ready,pairing,paired,paused,actions,connected]
 
 
 RENDER = r"""

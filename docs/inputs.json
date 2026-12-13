@@ -54,5 +54,13 @@
   "Inputs/CaribouCalendarWheels/x_wr_timezone-2.0.1-py3-none-any.whl": {
     "sha256": "e74a53b9f4f7def8138455c240e65e47c224778bce3c024fcd6da2cbe91ca038",
     "bytes": 11102
+  },
+  "Inputs/CaribouMatter18/release/modules.tgz": {
+    "sha256": "427fcb141806e35cee8222fa57319d0376dd02aef33160eb67f7dcbad7bbd4d9",
+    "bytes": 14377810
+  },
+  "Inputs/CaribouMatter18/release/matter.json": {
+    "sha256": "1159be7f53f277ee7eaa8ffda7a2b931e07e5a5334f1f7a9a37bc79b14f359db",
+    "bytes": 675
   }
 }

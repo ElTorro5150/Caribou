@@ -18,6 +18,8 @@ STOCK = {"01.png", "02.png"}
 FIXTURE_PHOTOS = {"Summer.jpg": b"factory fixture JPG", "trip/café.heic": b"factory fixture HEIC"}
 OWNER_FILES = {
     "var/lib/caribou-matter/serial",
+    "var/lib/caribou-matter/extras-serial",
+    "var/lib/caribou-matter/louextras/fabrics.fabrics",
     "var/lib/caribou-matter/caribou/fabrics.fabrics",
     "etc/NetworkManager/system-connections/reset-fixture.nmconnection",
     "etc/ssh/ssh_host_ed25519_key",

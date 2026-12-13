@@ -5,7 +5,10 @@ import {join} from 'node:path';
 import {performance} from 'node:perf_hooks';
 import qr from 'qrcode';
 import {createScreen,startScreen} from './screen.js';
-import {configure,enabled} from './actions.js';
+import {ServerNode} from '@matter/main';
+import {randomBytes} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {addActions,configure,enabled} from './actions.js';
 import {panel} from './panel.js';
 
 export function ecosystems(fabrics) {
@@ -33,7 +36,52 @@ export async function serve({dir,socket,device,windowMs=300000}){
     queue=result.catch(()=>{});
     return result;
   }
+  // Some controllers stop at the first plug. Give those controllers a
+  // bridge-only node with its own identity, sharing only the opt-in flags.
+  let extras, extraInvite, extraDeadline=0, retryAt=0;
+  const extraSerial=join(dir,'extras-serial');
+  async function closeExtras(){
+    extraInvite=undefined;
+    const current=extras;
+    extras=undefined;
+    if(current) await current.node.close();
+  }
+  async function bridge(request=false){
+    if(!paired || paused || stopped) return closeExtras();
+    if(!extras && !request && (!existsSync(extraSerial)||performance.now()<retryAt)) return;
+    try{
+      if(!extras){
+        if(!existsSync(extraSerial)) writeFileSync(extraSerial,randomBytes(12).toString('hex'),{flag:'wx',mode:0o600});
+        const serial=readFileSync(extraSerial,'ascii');
+        if(!/^[a-f0-9]{24}$/.test(serial)) throw Error('Invalid serial');
+        const node=await ServerNode.create({id:'louextras',commissioning:{enabled:false},network:{port:5554},
+          productDescription:{name:'Lou Extras',deviceType:14},
+          basicInformation:{vendorName:'Caribou Lab',vendorId:0xfff1,productName:'Lou Extras',
+            productId:0x8000,serialNumber:serial,nodeLabel:'Lou Extras'}});
+        extras={node};
+        extras.sync=await addActions(node,dir,device,serial);
+        if(!node.state.commissioning.commissioned&&!request){
+          retryAt=Infinity;
+          return closeExtras();
+        }
+        extraInvite=await startScreen(node,request);
+        retryAt=0;
+        if(extraInvite) extraDeadline=performance.now()+windowMs;
+      }
+      if(extras.node.state.commissioning.commissioned) extraInvite=undefined;
+      else if(!extraInvite || performance.now()>=extraDeadline){
+        retryAt=Infinity;
+        return closeExtras();
+      }
+      await extras.sync();
+    }catch{
+      retryAt=performance.now()+30000;
+      await closeExtras();
+      if(request) throw Error('Bridge unavailable');
+    }
+  }
   async function close(){
+    await closeExtras();
     invitation=undefined;
     if(active){
       await active.node.close();
@@ -72,6 +120,7 @@ export async function serve({dir,socket,device,windowMs=300000}){
     inspect();
     if(!paired && (!invitation || performance.now()>=deadline)) return close();
     await active.sync();
+    await bridge();
     failed=false;
   }
   async function command(op){
@@ -88,6 +137,13 @@ export async function serve({dir,socket,device,windowMs=300000}){
       initialized=false;
       await open();
       initialized=true;
+    }else if(op==='extras' && paired && active && !paused){
+      await bridge(true);
+    }else if(op==='cancel' && extraInvite){
+      if(!extras.node.state.commissioning.commissioned){
+        retryAt=Infinity;
+        await closeExtras();
+      }
     }else if(op==='pair' && !paused && !active){
       await open(true);
     }else if(op==='cancel' && active && invitation){
@@ -99,6 +155,12 @@ export async function serve({dir,socket,device,windowMs=300000}){
     const result={state,actions:enabled(dir),controllers:paused?[]:names};
     if(invitation && (op==='pair' || op==='view')){
       result.invite=pairingView(invitation,Math.max(1,Math.ceil((deadline-performance.now())/1000)));
+    }
+    if(extras?.node.state.commissioning.commissioned) result.extraPaired=true;
+    if(extraInvite && ['extras','view','status'].includes(op)){
+      result.state='pairing';
+      result.extras=true;
+      if(op!=='status')result.invite=pairingView(extraInvite,Math.max(1,Math.ceil((extraDeadline-performance.now())/1000)));
     }
     return result;
   }
@@ -113,7 +175,7 @@ export async function serve({dir,socket,device,windowMs=300000}){
       if(!line.includes('\n')) return;
       conn.pause();
       const op=line.trim();
-      if(!/^(allow|deny):(weather|calendar|cowbell)$/.test(op) && !['status','view','pair','cancel','pause','resume'].includes(op)) return conn.destroy();
+      if(!/^(allow|deny):(weather|calendar|cowbell)$/.test(op) && !['status','extras','view','pair','cancel','pause','resume'].includes(op)) return conn.destroy();
       serial(()=>command(op)).then(data=>conn.end(JSON.stringify(data)+'\n'),
         ()=>conn.end('{"state":"waiting","controllers":[]}\n'));
     });

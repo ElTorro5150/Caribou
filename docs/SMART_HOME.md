@@ -20,6 +20,15 @@ Under **Settings → Smart Home**, enable only the actions you want. Calendar ma
 
 These names are suggestions to controllers. Check the app for assigned names. If the app exposes each switch, turn it on to test it, then create a household routine using your preferred phrase. Close weather or calendar on the frame to return to photos. No voice command runs shutdown, reboot or reset.
 
-Existing controllers may cache a device's original capabilities. Check for additional devices and refresh discovery before considering any change to a working pairing. On the development frame, Google Home discovered all three controls on an existing pairing. “Hey Google, turn on Lou Weather” and “Hey Google, turn on Lou Calendar” opened the corresponding views. A separate voice command to return to the slideshow is a follow-up. For now, use **Close** on the frame. Alexa screen power passed the reboot test. Alexa did not discover or launch Calendar during the upgrade test. The calendar, weather and bell are parts of the same Matter accessory. They do not have individual pairing codes. Do not remove a working screen pairing to look for them. Use the frame controls if the voice assistant does not list those devices.
+Existing controllers may cache a device's original capabilities. Check for additional devices and refresh discovery before considering any change to a working pairing. On the development frame, Google Home discovered all three controls on an existing pairing. “Hey Google, turn on Lou Weather” and “Hey Google, turn on Lou Calendar” opened the corresponding views. A separate voice command to return to the slideshow is a follow-up. For now, use **Close** on the frame. Alexa screen power passed the reboot test. Alexa initially found only the screen plug. Leave that pairing intact.
+
+## If Alexa sees only one plug
+
+1. On the frame, open **Settings → Smart Home** and select **Pair Actions**. This opens a separate five-minute invitation for a hub that contains only the three action switches.
+2. Open Alexa, add a Matter device and scan the new code. The test Echo discovered **Caribou Lab Hub** and three devices. The screen and the action hub have separate identities. No individual action needs its own pairing code.
+3. Enable the actions you want on the frame. Test each switch in the Alexa app while the slideshow is awake. The physical test passed for all three switches. A calendar can reveal private information to people near the display.
+4. If Alexa answers a weather or calendar question instead of pressing a switch, give it a distinct name and use “turn on” with that name. Voice recognition varies by household. Use an Alexa routine for a custom phrase.
+
+The optional hub uses UDP 5554. It shares the action permissions and pause switch with the main Matter service. It stores its own pairing on the frame. If you only use Google Home and already see all three switches, skip this step.
 
 [Google sharing instructions](https://support.google.com/googlehome/answer/13127223?hl=en) · [Amazon pairing instructions](https://digprjsurvey.amazon.com/csad/help/node/THb8haIG2r14WuNOCU) · [Supported Echo models](https://developer.amazon.com/en-US/docs/alexa/smarthome/matter-support.html)
