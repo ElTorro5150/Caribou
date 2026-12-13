@@ -26,7 +26,18 @@ Existing controllers may cache a device's original capabilities. Check for addit
 
 1. On the frame, open **Settings → Smart Home** and select **Pair Actions**. This opens a separate five-minute invitation for a hub that contains only the three action switches.
 2. Open Alexa, add a Matter device and scan the new code. The test Echo discovered **Caribou Lab Hub** and three devices. The screen and the action hub have separate identities. No individual action needs its own pairing code.
-3. Enable the actions you want on the frame. Test each switch in the Alexa app while the slideshow is awake. The physical test passed for all three switches. “Alexa, turn on Lou Weather” and “Alexa, turn on Lou Calendar” worked by voice. A calendar can reveal private information to people near the display.
+3. Enable the actions you want on the frame. Test each switch in the Alexa app while the slideshow is awake. The physical test passed for all three switches. The following commands worked with the assigned device names on an Echo Dot.
+
+   | Say | What happens |
+   | --- | --- |
+   | Alexa, turn on Lou Weather | Opens the five-day forecast |
+   | Alexa, turn off Lou Weather | Returns from the forecast to the slideshow |
+   | Alexa, turn on Lou Calendar | Opens the agenda |
+   | Alexa, turn on More Cowbell | Plays the sound, including while the agenda is open |
+   | Alexa, turn off Lou Calendar | Returns from the agenda to the slideshow |
+
+   The screen switch may initially be called **First plug**. Turn off the display on the frame and wake it by touch. Confirm the same app tile follows those changes before renaming it.
+ A calendar can reveal private information to people near the display.
 4. If Alexa answers a weather or calendar question instead of pressing a switch, give it a distinct name and use “turn on” with that name. Voice recognition varies by household. Use an Alexa routine for a custom phrase.
 
 The optional hub uses UDP 5554. It shares the action permissions and pause switch with the main Matter service. It stores its own pairing on the frame. If you only use Google Home and already see all three switches, skip this step.

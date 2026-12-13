@@ -1,0 +1,525 @@
+Package	Version	Architecture	Source	CopyrightPathPresent
+adduser	3.152	all	adduser	True
+adwaita-icon-theme	48.1-1	all	adwaita-icon-theme	True
+apparmor	4.1.0-1	arm64	apparmor	True
+apt	3.0.4	arm64	apt	True
+apt-listchanges	4.8	all	apt-listchanges	True
+apt-utils	3.0.4	arm64	apt	True
+at-spi2-common	2.56.2-1+deb13u2	all	at-spi2-core	True
+avahi-daemon	0.8-16	arm64	avahi	True
+base-files	13.8+deb13u7	arm64	base-files	True
+base-passwd	3.6.7	arm64	base-passwd	True
+bash	5.2.37-2+b10	arm64	bash (5.2.37-2)	True
+bash-completion	1:2.16.0-7	all	bash-completion	True
+bind9-host	1:9.20.30-1~deb13u1	arm64	bind9	True
+bind9-libs	1:9.20.30-1~deb13u1	arm64	bind9	True
+bsdextrautils	2.41.5-0+deb13u1	arm64	util-linux	True
+bsdutils	1:2.41.5-0+deb13u1	arm64	util-linux (2.41.5-0+deb13u1)	True
+ca-certificates	20250419+deb13u1	all	ca-certificates	True
+caddy	2.6.2-12+deb13u1	arm64	caddy	True
+chromium	156.0.8078.114-1~deb13u1	arm64	chromium	True
+chromium-common	156.0.8078.114-1~deb13u1	arm64	chromium	True
+chromium-sandbox	156.0.8078.114-1~deb13u1	arm64	chromium	True
+cloud-guest-utils	0.33-1	all	cloud-utils	True
+cloud-image-utils	0.33-1	all	cloud-utils	True
+cloud-init	25.1.4-1+deb13u1	all	cloud-init	True
+cloud-initramfs-growroot	0.18.debian14	all	cloud-initramfs-tools	True
+cloud-utils	0.33-1	all	cloud-utils	True
+coreutils	9.7-3	arm64	coreutils	True
+cpio	2.15+dfsg-2	arm64	cpio	True
+curl	8.14.1-2+deb13u7	arm64	curl	True
+dash	0.5.12-12	arm64	dash	True
+dbus	1.16.2-2	arm64	dbus	True
+dbus-bin	1.16.2-2	arm64	dbus	True
+dbus-daemon	1.16.2-2	arm64	dbus	True
+dbus-session-bus-common	1.16.2-2	all	dbus	True
+dbus-system-bus-common	1.16.2-2	all	dbus	True
+dbus-user-session	1.16.2-2	arm64	dbus	True
+dconf-gsettings-backend	0.40.0-5	arm64	dconf	True
+dconf-service	0.40.0-5	arm64	dconf	True
+debconf	1.5.91	all	debconf	True
+debian-archive-keyring	2025.1	all	debian-archive-keyring	True
+debianutils	5.23.2	arm64	debianutils	True
+dhcpcd-base	1:10.1.0-11+deb13u4	arm64	dhcpcd	True
+diffutils	1:3.10-4	arm64	diffutils	True
+distro-info-data	0.66+deb13u2	all	distro-info-data	True
+dmsetup	2:1.02.205-2	arm64	lvm2 (2.03.31-2)	True
+dnsmasq-base	2.91-1+deb13u2	arm64	dnsmasq	True
+dosfstools	4.2-1.2	arm64	dosfstools	True
+dpkg	1.22.22	arm64	dpkg	True
+dracut-install	106-6	arm64	dracut	True
+e2fsprogs	1.47.2-3+b12	arm64	e2fsprogs (1.47.2-3)	True
+eject	2.41.5-0+deb13u1	arm64	util-linux	True
+ethtool	1:6.14.2-1	arm64	ethtool	True
+fdisk	2.41.5-0+deb13u1	arm64	util-linux	True
+file	1:5.46-5	arm64	file	True
+findutils	4.10.0-3	arm64	findutils	True
+fontconfig	2.15.0-2.3	arm64	fontconfig	True
+fontconfig-config	2.15.0-2.3	arm64	fontconfig	True
+fonts-dejavu-core	2.37-8	all	fonts-dejavu	True
+fonts-dejavu-mono	2.37-8	all	fonts-dejavu	True
+gcc-14-base	14.2.0-19	arm64	gcc-14	True
+gdisk	1.0.10-2+b1	arm64	gdisk (1.0.10-2)	True
+genisoimage	9:1.1.11-4	arm64	cdrkit	True
+gettext-base	0.23.1-2	arm64	gettext	True
+gir1.2-girepository-2.0	1.84.0-1	arm64	gobject-introspection	True
+gir1.2-glib-2.0	2.84.4-3~deb13u5	arm64	glib2.0	True
+grep	3.11-4+b1	arm64	grep (3.11-4)	True
+groff-base	1.23.0-9	arm64	groff	True
+grub-cloud-arm64	0.1.1	arm64	grub-cloud	True
+grub-common	2.12-9+deb13u2	arm64	grub2	True
+grub-efi-arm64-bin	2.12-9+deb13u2	arm64	grub2	True
+grub-efi-arm64-signed	1+2.12+9+deb13u2	arm64	grub-efi-arm64-signed	True
+grub-efi-arm64-unsigned	2.12-9+deb13u2	arm64	grub2	False
+grub2-common	2.12-9+deb13u2	arm64	grub2	False
+gtk-update-icon-cache	4.18.6+ds-2	arm64	gtk4	True
+gzip	1.13-1+deb13u1	arm64	gzip	True
+hicolor-icon-theme	0.18-2	all	hicolor-icon-theme	True
+hostname	3.25	arm64	hostname	True
+init	1.69~deb13u1	arm64	init-system-helpers	True
+init-system-helpers	1.69~deb13u1	all	init-system-helpers	True
+initramfs-tools	0.148.4	all	initramfs-tools	True
+initramfs-tools-bin	0.148.4	arm64	initramfs-tools	True
+initramfs-tools-core	0.148.4	all	initramfs-tools	True
+iproute2	6.15.0-1	arm64	iproute2	True
+iptables	1.8.11-2	arm64	iptables	True
+iputils-ping	3:20240905-3	arm64	iputils	True
+keyboard-configuration	1.242~deb13u1	all	console-setup	True
+klibc-utils	2.0.14-1	arm64	klibc	False
+kmod	34.2-2	arm64	kmod	False
+less	668-1	arm64	less	True
+libacl1	2.3.2-2+b1	arm64	acl (2.3.2-2)	True
+libadwaita-1-0	1.7.6-1~deb13u1	arm64	libadwaita-1	True
+libaio1t64	0.3.113-8+b1	arm64	libaio (0.3.113-8)	True
+libapparmor1	4.1.0-1	arm64	apparmor	True
+libappstream5	1.0.5-1	arm64	appstream	True
+libapt-pkg7.0	3.0.4	arm64	apt	True
+libasound2-data	1.2.14-1+deb13u1	all	alsa-lib	True
+libasound2t64	1.2.14-1+deb13u1	arm64	alsa-lib	True
+libasyncns0	0.8-6+b5	arm64	libasyncns (0.8-6)	True
+libatk-bridge2.0-0t64	2.56.2-1+deb13u2	arm64	at-spi2-core	True
+libatk1.0-0t64	2.56.2-1+deb13u2	arm64	at-spi2-core	True
+libatomic1	14.2.0-19	arm64	gcc-14	False
+libatspi2.0-0t64	2.56.2-1+deb13u2	arm64	at-spi2-core	True
+libattr1	1:2.5.2-3	arm64	attr	True
+libaudit-common	1:4.0.2-2+deb13u1	all	audit	True
+libaudit1	1:4.0.2-2+deb13u1	arm64	audit	True
+libavahi-client3	0.8-16	arm64	avahi	True
+libavahi-common-data	0.8-16	arm64	avahi	True
+libavahi-common3	0.8-16	arm64	avahi	True
+libavahi-core7	0.8-16	arm64	avahi	True
+libblkid1	2.41.5-0+deb13u1	arm64	util-linux	True
+libbluetooth3	5.82-1.1	arm64	bluez	True
+libbpf1	1:1.5.0-3	arm64	libbpf (1.5.0-3)	True
+libbrotli1	1.1.0-2+deb13u1	arm64	brotli	True
+libbsd0	0.12.2-2	arm64	libbsd	True
+libbz2-1.0	1.0.8-6	arm64	bzip2	True
+libc-bin	2.41-12+deb13u4	arm64	glibc	True
+libc-l10n	2.41-12+deb13u4	all	glibc	True
+libc6	2.41-12+deb13u4	arm64	glibc	True
+libcairo-gobject2	1.18.4-1+b1	arm64	cairo (1.18.4-1)	True
+libcairo-script-interpreter2	1.18.4-1+b1	arm64	cairo (1.18.4-1)	True
+libcairo2	1.18.4-1+b1	arm64	cairo (1.18.4-1)	True
+libcap-ng0	0.8.5-4+b1	arm64	libcap-ng (0.8.5-4)	True
+libcap2	1:2.75-10+deb13u1+b3	arm64	libcap2 (1:2.75-10+deb13u1)	True
+libcap2-bin	1:2.75-10+deb13u1+b3	arm64	libcap2 (1:2.75-10+deb13u1)	True
+libcbor0.10	0.10.2-2	arm64	libcbor	True
+libcloudproviders0	0.3.6-2	arm64	libcloudproviders	True
+libcolord2	1.4.7-3	arm64	colord	True
+libcom-err2	1.47.2-3+b12	arm64	e2fsprogs (1.47.2-3)	True
+libcrypt1	1:4.4.38-1	arm64	libxcrypt	True
+libcups2t64	2.4.10-3+deb13u2	arm64	cups	True
+libcurl3t64-gnutls	8.14.1-2+deb13u7	arm64	curl	True
+libcurl4t64	8.14.1-2+deb13u7	arm64	curl	True
+libdaemon0	0.14-7.1+b3	arm64	libdaemon (0.14-7.1)	True
+libdatrie1	0.2.13-3+b1	arm64	libdatrie (0.2.13-3)	True
+libdav1d7	1.5.1-1	arm64	dav1d	True
+libdb5.3t64	5.3.28+dfsg2-9	arm64	db5.3	True
+libdbus-1-3	1.16.2-2	arm64	dbus	True
+libdconf1	0.40.0-5	arm64	dconf	True
+libdebconfclient0	0.280	arm64	cdebconf	True
+libdeflate0	1.23-2	arm64	libdeflate	True
+libdevmapper1.02.1	2:1.02.205-2	arm64	lvm2 (2.03.31-2)	True
+libdouble-conversion3	3.3.1-1	arm64	double-conversion	True
+libdrm-amdgpu1	2.4.124-2	arm64	libdrm	True
+libdrm-common	2.4.124-2	all	libdrm	True
+libdrm2	2.4.124-2	arm64	libdrm	True
+libduktape207	2.7.0-2+b2	arm64	duktape (2.7.0-2)	True
+libedit2	3.1-20250104-1	arm64	libedit	True
+libefiboot1t64	38-3.1+b1	arm64	efivar (38-3.1)	True
+libefivar1t64	38-3.1+b1	arm64	efivar (38-3.1)	True
+libegl-mesa0	25.0.7-2+deb13u1	arm64	mesa	True
+libegl1	1.7.0-1+b2	arm64	libglvnd (1.7.0-1)	True
+libelf1t64	0.192-4	arm64	elfutils	True
+libepoxy0	1.5.10-2	arm64	libepoxy	True
+libevdev2	1.13.4+dfsg-1	arm64	libevdev	True
+libexpat1	2.9.0-1~deb13u1	arm64	expat	True
+libext2fs2t64	1.47.2-3+b12	arm64	e2fsprogs (1.47.2-3)	True
+libfakekey0	0.3+git20170516-3	arm64	libfakekey	True
+libfdisk1	2.41.5-0+deb13u1	arm64	util-linux	True
+libffi8	3.4.8-2	arm64	libffi	True
+libfido2-1	1.15.0-1+b1	arm64	libfido2 (1.15.0-1)	True
+libflac14	1.5.0+ds-2	arm64	flac	True
+libfontconfig1	2.15.0-2.3	arm64	fontconfig	True
+libfontenc1	1:1.1.8-1+b2	arm64	libfontenc (1:1.1.8-1)	True
+libfreetype6	2.13.3+dfsg-1+deb13u1	arm64	freetype	True
+libfribidi0	1.0.16-1	arm64	fribidi	True
+libfstrm0	0.6.1-1+b3	arm64	fstrm (0.6.1-1)	True
+libfuse3-4	3.17.2-3	arm64	fuse3	True
+libgbm1	25.0.7-2+deb13u1	arm64	mesa	True
+libgcc-s1	14.2.0-19	arm64	gcc-14	False
+libgdbm6t64	1.24-2	arm64	gdbm	True
+libgdk-pixbuf-2.0-0	2.42.12+dfsg-4+deb13u1	arm64	gdk-pixbuf	True
+libgdk-pixbuf2.0-common	2.42.12+dfsg-4+deb13u1	all	gdk-pixbuf	True
+libgirepository-1.0-1	1.84.0-1	arm64	gobject-introspection	True
+libgl1	1.7.0-1+b2	arm64	libglvnd (1.7.0-1)	True
+libgl1-mesa-dri	25.0.7-2+deb13u1	arm64	mesa	True
+libgles2	1.7.0-1+b2	arm64	libglvnd (1.7.0-1)	True
+libglib2.0-0t64	2.84.4-3~deb13u5	arm64	glib2.0	True
+libglvnd0	1.7.0-1+b2	arm64	libglvnd (1.7.0-1)	True
+libglx-mesa0	25.0.7-2+deb13u1	arm64	mesa	True
+libglx0	1.7.0-1+b2	arm64	libglvnd (1.7.0-1)	True
+libgmp10	2:6.3.0+dfsg-3	arm64	gmp	True
+libgnutls30t64	3.8.9-3+deb13u4	arm64	gnutls28	True
+libgpm2	1.20.7-11+b2	arm64	gpm (1.20.7-11)	True
+libgraphene-1.0-0	1.10.8-5	arm64	graphene	True
+libgraphite2-3	1.3.14-2+deb13u1	arm64	graphite2	True
+libgssapi-krb5-2	1.21.3-5+deb13u1	arm64	krb5	True
+libgtk-3-0t64	3.24.49-3	arm64	gtk+3.0	True
+libgtk-3-common	3.24.49-3	all	gtk+3.0	True
+libgtk-4-1	4.18.6+ds-2	arm64	gtk4	True
+libgtk-4-common	4.18.6+ds-2	all	gtk4	True
+libgudev-1.0-0	238-6	arm64	libgudev	True
+libharfbuzz-subset0	10.2.0-1+deb13u1	arm64	harfbuzz	True
+libharfbuzz0b	10.2.0-1+deb13u1	arm64	harfbuzz	True
+libhogweed6t64	3.10.1-1	arm64	nettle	True
+libice6	2:1.1.1-1	arm64	libice	True
+libidn2-0	2.3.8-2	arm64	libidn2	True
+libinput-bin	1.28.1-1+deb13u1	arm64	libinput	True
+libinput10	1.28.1-1+deb13u1	arm64	libinput	True
+libip4tc2	1.8.11-2	arm64	iptables	True
+libip6tc2	1.8.11-2	arm64	iptables	True
+libjansson4	2.14-2+b3	arm64	jansson (2.14-2)	True
+libjbig0	2.1-6.1+b2	arm64	jbigkit (2.1-6.1)	True
+libjemalloc2	5.3.0-3	arm64	jemalloc	True
+libjpeg62-turbo	1:2.1.5-4	arm64	libjpeg-turbo	True
+libjson-c5	0.18+ds-1	arm64	json-c	True
+libk5crypto3	1.21.3-5+deb13u1	arm64	krb5	True
+libkeyutils1	1.6.3-6	arm64	keyutils	True
+libklibc	2.0.14-1	arm64	klibc	True
+libkmod2	34.2-2	arm64	kmod	True
+libkrb5-3	1.21.3-5+deb13u1	arm64	krb5	True
+libkrb5support0	1.21.3-5+deb13u1	arm64	krb5	True
+liblastlog2-2	2.41.5-0+deb13u1	arm64	util-linux	True
+liblcms2-2	2.16-2+deb13u2	arm64	lcms2	True
+libldap2	2.6.10+dfsg-1	arm64	openldap	True
+liblerc4	4.0.0+ds-5	arm64	lerc	True
+libllvm19	1:19.1.7-3+b1	arm64	llvm-toolchain-19 (1:19.1.7-3)	True
+liblmdb0	0.9.31-1+b2	arm64	lmdb (0.9.31-1)	True
+liblocale-gettext-perl	1.07-7+b1	arm64	liblocale-gettext-perl (1.07-7)	True
+liblz4-1	1.10.0-4	arm64	lz4	True
+liblzma5	5.8.1-1+deb13u2	arm64	xz-utils	True
+liblzo2-2	2.10-3+b1	arm64	lzo2 (2.10-3)	True
+libmagic-mgc	1:5.46-5	arm64	file	True
+libmagic1t64	1:5.46-5	arm64	file	True
+libmatchbox1	1.12+git20170224-3	arm64	libmatchbox	True
+libmaxminddb0	1.12.2-1	arm64	libmaxminddb	True
+libmd0	1.1.0-2+b1	arm64	libmd (1.1.0-2)	True
+libminizip1t64	1:1.3.dfsg+really1.3.1-1+deb13u1	arm64	zlib	True
+libmm-glib0	1.24.0-1+deb13u1	arm64	modemmanager	True
+libmnl0	1.0.5-3	arm64	libmnl	True
+libmount1	2.41.5-0+deb13u1	arm64	util-linux	True
+libmp3lame0	3.100-6+b3	arm64	lame (3.100-6)	True
+libmpg123-0t64	1.32.10-1+deb13u1	arm64	mpg123	True
+libmtdev1t64	1.1.7-1	arm64	mtdev	True
+libncursesw6	6.5+20250216-2	arm64	ncurses	False
+libndp0	1.9-1+b1	arm64	libndp (1.9-1)	True
+libnetfilter-conntrack3	1.1.0-1	arm64	libnetfilter-conntrack	True
+libnetplan1	1.1.2-7	arm64	netplan.io	True
+libnettle8t64	3.10.1-1	arm64	nettle	True
+libnewt0.52	0.52.25-1	arm64	newt	True
+libnfnetlink0	1.0.2-3	arm64	libnfnetlink	True
+libnftables1	1.1.3-1	arm64	nftables	True
+libnftnl11	1.2.9-1	arm64	libnftnl	True
+libnghttp2-14	1.64.0-1.1+deb13u1	arm64	nghttp2	True
+libnghttp3-9	1.8.0-1	arm64	nghttp3	True
+libngtcp2-16	1.11.0-1+deb13u1	arm64	ngtcp2	True
+libngtcp2-crypto-gnutls8	1.11.0-1+deb13u1	arm64	ngtcp2	True
+libnl-3-200	3.7.0-2	arm64	libnl3	True
+libnl-genl-3-200	3.7.0-2	arm64	libnl3	True
+libnl-route-3-200	3.7.0-2	arm64	libnl3	True
+libnm0	1.52.1-1	arm64	network-manager	True
+libnspr4	2:4.36-1	arm64	nspr	True
+libnss-myhostname	257.13-1~deb13u1	arm64	systemd	True
+libnss-resolve	257.13-1~deb13u1	arm64	systemd	True
+libnss3	2:3.110-1+deb13u5	arm64	nss	True
+libnss3-tools	2:3.110-1+deb13u5	arm64	nss	True
+libnuma1	2.0.19-1	arm64	numactl	True
+libogg0	1.3.5-3+b2	arm64	libogg (1.3.5-3)	True
+libopenh264-8	2.6.0+dfsg-2	arm64	openh264	True
+libopenjp2-7	2.5.3-2.1~deb13u2	arm64	openjpeg2	True
+libopus0	1.5.2-2	arm64	opus	True
+libp11-kit0	0.25.5-3	arm64	p11-kit	True
+libpam-modules	1.7.0-5	arm64	pam	True
+libpam-modules-bin	1.7.0-5	arm64	pam	True
+libpam-runtime	1.7.0-5	all	pam	True
+libpam-systemd	257.13-1~deb13u1	arm64	systemd	True
+libpam0g	1.7.0-5	arm64	pam	True
+libpango-1.0-0	1.56.3-1	arm64	pango1.0	True
+libpangocairo-1.0-0	1.56.3-1	arm64	pango1.0	True
+libpangoft2-1.0-0	1.56.3-1	arm64	pango1.0	True
+libpangoxft-1.0-0	1.56.3-1	arm64	pango1.0	True
+libpcap0.8t64	1.10.5-2	arm64	libpcap	True
+libpci3	1:3.13.0-2	arm64	pciutils	True
+libpciaccess0	0.17-3+b3	arm64	libpciaccess (0.17-3)	True
+libpcre2-8-0	10.46-1~deb13u3	arm64	pcre2	True
+libpcsclite1	2.3.3-1	arm64	pcsc-lite	True
+libpipeline1	1.5.8-1	arm64	libpipeline	True
+libpixman-1-0	0.44.0-3	arm64	pixman	True
+libpng16-16t64	1.6.48-1+deb13u6	arm64	libpng1.6	True
+libpolkit-agent-1-0	126-2	arm64	policykit-1	True
+libpolkit-gobject-1-0	126-2	arm64	policykit-1	True
+libpopt0	1.19+dfsg-2	arm64	popt	True
+libproc2-0	2:4.0.4-9	arm64	procps	True
+libprotobuf-c1	1.5.1-1	arm64	protobuf-c	True
+libpsl5t64	0.21.2-1.1+b1	arm64	libpsl (0.21.2-1.1)	True
+libpulse0	17.0+dfsg1-2+b1	arm64	pulseaudio (17.0+dfsg1-2)	True
+libpython3-stdlib	3.13.5-1	arm64	python3-defaults	True
+libpython3.13-minimal	3.13.5-2+deb13u5	arm64	python3.13	True
+libpython3.13-stdlib	3.13.5-2+deb13u5	arm64	python3.13	False
+libreadline8t64	8.2-6	arm64	readline	True
+librtmp1	2.4+20151223.gitfa8646d.1-2+b5	arm64	rtmpdump (2.4+20151223.gitfa8646d.1-2)	True
+libsasl2-2	2.1.28+dfsg1-9	arm64	cyrus-sasl2	True
+libsasl2-modules-db	2.1.28+dfsg1-9	arm64	cyrus-sasl2	True
+libseccomp2	2.6.0-2	arm64	libseccomp	True
+libselinux1	3.8.1-1	arm64	libselinux	True
+libsemanage-common	3.8.1-1	all	libsemanage	True
+libsemanage2	3.8.1-1	arm64	libsemanage	True
+libsensors-config	1:3.6.2-2	all	lm-sensors	True
+libsensors5	1:3.6.2-2	arm64	lm-sensors	True
+libsepol2	3.8.1-1	arm64	libsepol	True
+libsharpyuv0	1.5.0-0.1	arm64	libwebp	True
+libslang2	2.3.3-5+b2	arm64	slang2 (2.3.3-5)	True
+libsm6	2:1.2.6-1	arm64	libsm	True
+libsmartcols1	2.41.5-0+deb13u1	arm64	util-linux	True
+libsndfile1	1.2.2-2+deb13u1	arm64	libsndfile	True
+libsodium23	1.0.18-1+deb13u1	arm64	libsodium	True
+libsqlite3-0	3.46.1-7+deb13u2	arm64	sqlite3	True
+libss2	1.47.2-3+b12	arm64	e2fsprogs (1.47.2-3)	True
+libssh2-1t64	1.11.1-1+deb13u2	arm64	libssh2	True
+libssl3t64	3.5.7-1~deb13u3	arm64	openssl	True
+libstartup-notification0	0.12-8	arm64	startup-notification	True
+libstdc++6	14.2.0-19	arm64	gcc-14	False
+libstemmer0d	2.2.0-4+b2	arm64	snowball (2.2.0-4)	True
+libsystemd-shared	257.13-1~deb13u1	arm64	systemd	True
+libsystemd0	257.13-1~deb13u1	arm64	systemd	True
+libtasn1-6	4.20.0-2+deb13u1	arm64	libtasn1-6	True
+libteamdctl0	1.31-1+b2	arm64	libteam (1.31-1)	True
+libtext-charwidth-perl	0.04-11+b4	arm64	libtext-charwidth-perl (0.04-11)	True
+libtext-wrapi18n-perl	0.06-10	all	libtext-wrapi18n-perl	True
+libthai-data	0.1.29-2	all	libthai	True
+libthai0	0.1.29-2+b1	arm64	libthai (0.1.29-2)	True
+libtiff6	4.7.0-3+deb13u3	arm64	tiff	True
+libtinfo6	6.5+20250216-2	arm64	ncurses	True
+libtirpc-common	1.3.6+ds-1	all	libtirpc	True
+libtirpc3t64	1.3.6+ds-1	arm64	libtirpc	True
+libuchardet0	0.0.8-1+b2	arm64	uchardet (0.0.8-1)	True
+libudev1	257.13-1~deb13u1	arm64	systemd	True
+libunistring5	1.3-2	arm64	libunistring	True
+libunwind8	1.8.1-0.1	arm64	libunwind	True
+liburcu8t64	0.15.2-2	arm64	liburcu	True
+liburing2	2.9-1	arm64	liburing	True
+libuuid1	2.41.5-0+deb13u1	arm64	util-linux	True
+libuv1t64	1.50.0-2	arm64	libuv1	True
+libvorbis0a	1.3.7-3	arm64	libvorbis	True
+libvorbisenc2	1.3.7-3	arm64	libvorbis	True
+libvulkan1	1.4.309.0-1	arm64	vulkan-loader	True
+libwacom-common	2.14.0-1	all	libwacom	True
+libwacom9	2.14.0-1	arm64	libwacom	True
+libwayland-client0	1.23.1-3	arm64	wayland	True
+libwayland-cursor0	1.23.1-3	arm64	wayland	True
+libwayland-egl1	1.23.1-3	arm64	wayland	True
+libwayland-server0	1.23.1-3	arm64	wayland	True
+libwebp7	1.5.0-0.1	arm64	libwebp	True
+libwrap0	7.6.q-36	arm64	tcp-wrappers	True
+libwtmpdb0	0.73.0-3+deb13u1	arm64	wtmpdb	True
+libx11-6	2:1.8.12-1	arm64	libx11	True
+libx11-data	2:1.8.12-1	all	libx11	True
+libx11-xcb1	2:1.8.12-1	arm64	libx11	True
+libxau6	1:1.0.11-1	arm64	libxau	True
+libxaw7	2:1.0.16-1	arm64	libxaw	True
+libxcb-dri3-0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-glx0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-present0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-randr0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-render0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-shape0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-shm0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-sync1	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb-util1	0.4.1-1	arm64	xcb-util	True
+libxcb-xfixes0	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcb1	1.17.0-2+b1	arm64	libxcb (1.17.0-2)	True
+libxcomposite1	1:0.4.6-1	arm64	libxcomposite	True
+libxcursor1	1:1.2.3-1	arm64	libxcursor	True
+libxcvt0	0.1.3-1	arm64	libxcvt	True
+libxdamage1	1:1.1.6-1+b2	arm64	libxdamage (1:1.1.6-1)	True
+libxdmcp6	1:1.1.5-1	arm64	libxdmcp	True
+libxext6	2:1.3.4-1+b3	arm64	libxext (2:1.3.4-1)	True
+libxfixes3	1:6.0.0-2+b4	arm64	libxfixes (1:6.0.0-2)	True
+libxfont2	1:2.0.6-1+deb13u1	arm64	libxfont	True
+libxft2	2.3.6-1+b4	arm64	xft (2.3.6-1)	True
+libxi6	2:1.8.2-1	arm64	libxi	True
+libxinerama1	2:1.1.4-3+b4	arm64	libxinerama (2:1.1.4-3)	True
+libxkbcommon0	1.7.0-2	arm64	libxkbcommon	True
+libxkbfile1	1:1.1.0-1+b4	arm64	libxkbfile (1:1.1.0-1)	True
+libxml2	2.12.7+dfsg+really2.9.14-2.1+deb13u3	arm64	libxml2	True
+libxmlb2	0.3.22-1	arm64	libxmlb	True
+libxmu6	2:1.1.3-3+b4	arm64	libxmu (2:1.1.3-3)	True
+libxmuu1	2:1.1.3-3+b4	arm64	libxmu (2:1.1.3-3)	True
+libxnvctrl0	535.171.04-1+b2	arm64	libxnvctrl (535.171.04-1)	True
+libxpm4	1:3.5.17-1+deb13u1	arm64	libxpm	True
+libxrandr2	2:1.5.4-1+b3	arm64	libxrandr (2:1.5.4-1)	True
+libxrender1	1:0.9.12-1	arm64	libxrender	True
+libxshmfence1	1.3.3-1	arm64	libxshmfence	True
+libxt6t64	1:1.2.1-1.2+b2	arm64	libxt (1:1.2.1-1.2)	True
+libxtables12	1.8.11-2	arm64	iptables	True
+libxtst6	2:1.2.5-1	arm64	libxtst	True
+libxv1	2:1.0.11-1.1+b3	arm64	libxv (2:1.0.11-1.1)	True
+libxxf86dga1	2:1.1.5-1+b3	arm64	libxxf86dga (2:1.1.5-1)	True
+libxxf86vm1	1:1.1.4-1+b4	arm64	libxxf86vm (1:1.1.4-1)	True
+libxxhash0	0.8.3-2	arm64	xxhash	True
+libyaml-0-2	0.2.5-2	arm64	libyaml	True
+libz3-4	4.13.3-1	arm64	z3	True
+libzstd1	1.5.7+dfsg-1	arm64	libzstd	True
+linux-base	4.12.1	all	linux-base	True
+linux-image-6.12.117+deb13-cloud-arm64	6.12.117-1	arm64	linux-signed-arm64 (6.12.117+1)	True
+linux-image-cloud-arm64	6.12.117-1	arm64	linux-signed-arm64 (6.12.117+1)	False
+linux-sysctl-defaults	4.12.1	all	linux-base	True
+locales	2.41-12+deb13u4	all	glibc	True
+login	1:4.16.0-2+really2.41.5-0+deb13u1	arm64	util-linux (2.41.5-0+deb13u1)	True
+login.defs	1:4.17.4-2	all	shadow	True
+logsave	1.47.2-3+b12	arm64	e2fsprogs (1.47.2-3)	True
+lsb-release	12.1-1	all	lsb-release-minimal	True
+man-db	2.13.1-1	arm64	man-db	True
+manpages	6.9.1-1	all	manpages	True
+matchbox-keyboard	0.2+git20160713-1.1+b2	arm64	matchbox-keyboard (0.2+git20160713-1.1)	True
+matchbox-window-manager	1.2.2+git20200512-2	arm64	matchbox-window-manager	True
+mawk	1.3.4.20250131-1	arm64	mawk	True
+media-types	13.0.0	all	media-types	True
+mesa-libgallium	25.0.7-2+deb13u1	arm64	mesa	True
+mokutil	0.7.2-1	arm64	mokutil	True
+mount	2.41.5-0+deb13u1	arm64	util-linux	True
+nano	8.4-1+deb13u1	arm64	nano	True
+ncurses-base	6.5+20250216-2	all	ncurses	True
+ncurses-bin	6.5+20250216-2	arm64	ncurses	True
+netbase	6.5	all	netbase	True
+netcat-openbsd	1.229-1	arm64	netcat-openbsd	True
+netplan-generator	1.1.2-7	arm64	netplan.io	True
+netplan.io	1.1.2-7	arm64	netplan.io	True
+network-manager	1.52.1-1	arm64	network-manager	True
+nftables	1.1.3-1	arm64	nftables	True
+openssh-client	1:10.0p1-7+deb13u4	arm64	openssh	True
+openssh-server	1:10.0p1-7+deb13u4	arm64	openssh	False
+openssh-sftp-server	1:10.0p1-7+deb13u4	arm64	openssh	False
+openssl	3.5.7-1~deb13u3	arm64	openssl	True
+openssl-provider-legacy	3.5.7-1~deb13u3	arm64	openssl	True
+passwd	1:4.17.4-2	arm64	shadow	True
+pci.ids	0.0~2025.06.09-1	all	pci.ids	True
+pciutils	1:3.13.0-2	arm64	pciutils	True
+perl-base	5.40.1-6+deb13u1	arm64	perl	True
+polkitd	126-2	arm64	policykit-1	True
+procps	2:4.0.4-9	arm64	procps	True
+psmisc	23.7-2	arm64	psmisc	True
+python-apt-common	3.0.0	all	python-apt	True
+python3	3.13.5-1	arm64	python3-defaults	True
+python3-apt	3.0.0	arm64	python-apt	True
+python3-attr	25.3.0-1	all	python-attrs	True
+python3-bcrypt	4.2.0-2.1+b1	arm64	python-bcrypt (4.2.0-2.1)	True
+python3-blinker	1.9.0-1	all	blinker	True
+python3-certifi	2025.1.31+ds-1	all	python-certifi	True
+python3-cffi-backend	1.17.1-3	arm64	python-cffi	True
+python3-chardet	5.2.0+dfsg-2	all	chardet	True
+python3-charset-normalizer	3.4.2-1	arm64	python-charset-normalizer	True
+python3-configobj	5.0.9-1	all	configobj	True
+python3-cryptography	43.0.0-3+deb13u1	arm64	python-cryptography	True
+python3-dbus	1.4.0-1	arm64	dbus-python	True
+python3-debconf	1.5.91	all	debconf	False
+python3-debian	1.0.1	all	python-debian	True
+python3-debianbts	4.1.1	all	python-debianbts	True
+python3-distro	1.9.0-1	all	python-distro	True
+python3-distro-info	1.13	all	distro-info	True
+python3-gi	3.50.0-4+b1	arm64	pygobject (3.50.0-4)	True
+python3-idna	3.10-1+deb13u1	all	python-idna	True
+python3-jinja2	3.1.6-1	all	jinja2	True
+python3-json-pointer	2.4-3	all	python-json-pointer	True
+python3-jsonpatch	1.32-5	all	python-json-patch	True
+python3-jsonschema	4.19.2-6	all	python-jsonschema	True
+python3-jsonschema-specifications	2023.12.1-2	all	python-jsonschema-specifications	True
+python3-jwt	2.10.1-2+deb13u1	all	pyjwt	True
+python3-markupsafe	2.1.5-1+b4	arm64	markupsafe (2.1.5-1)	True
+python3-minimal	3.13.5-1	arm64	python3-defaults	True
+python3-netplan	1.1.2-7	arm64	netplan.io	True
+python3-oauthlib	3.2.2-3	all	python-oauthlib	True
+python3-referencing	0.36.2-1	all	referencing	True
+python3-reportbug	13.2.0	all	reportbug	True
+python3-requests	2.32.3+dfsg-5+deb13u1	all	requests	True
+python3-rpds-py	0.21.0-2+b1	arm64	rpds-py (0.21.0-2)	True
+python3-urllib3	2.3.0-3+deb13u2	all	python-urllib3	True
+python3-yaml	6.0.2-1+b2	arm64	pyyaml (6.0.2-1)	True
+python3.13	3.13.5-2+deb13u5	arm64	python3.13	True
+python3.13-minimal	3.13.5-2+deb13u5	arm64	python3.13	True
+qemu-utils	1:10.0.13+ds-0+deb13u1	arm64	qemu	True
+readline-common	8.2-6	all	readline	True
+reportbug	13.2.0	all	reportbug	True
+runit-helper	2.16.4	all	dh-runit	True
+screen	4.9.1-3	arm64	screen	True
+sed	4.9-2+deb13u1	arm64	sed	True
+sensible-utils	0.0.25	all	sensible-utils	True
+sgml-base	1.31+nmu1	all	sgml-base	True
+shared-mime-info	2.4-5+b2	arm64	shared-mime-info (2.4-5)	True
+shim-helpers-arm64-signed	1+16.1+2~deb13u1	arm64	shim-helpers-arm64-signed	True
+shim-signed	1.51~1+deb13u1+16.1-2~deb13u1	arm64	shim-signed (1.51~1+deb13u1)	True
+shim-signed-common	1.51~1+deb13u1+16.1-2~deb13u1	all	shim-signed (1.51~1+deb13u1)	True
+shim-unsigned	16.1-2~deb13u1	arm64	shim	True
+socat	1.8.0.3-1+deb13u1	arm64	socat	True
+sqv	1.3.0-3+b2	arm64	rust-sequoia-sqv (1.3.0-3)	True
+ssh-import-id	5.10-3	all	ssh-import-id	True
+sudo	1.9.16p2-3+deb13u2	arm64	sudo	True
+systemd	257.13-1~deb13u1	arm64	systemd	True
+systemd-resolved	257.13-1~deb13u1	arm64	systemd	True
+systemd-sysv	257.13-1~deb13u1	arm64	systemd	True
+systemd-timesyncd	257.13-1~deb13u1	arm64	systemd	True
+sysvinit-utils	3.14-4	arm64	sysvinit	True
+tailscale	1.104.2	arm64	tailscale	False
+tar	1.35+dfsg-3.1	arm64	tar	True
+tcpdump	4.99.5-2	arm64	tcpdump	True
+traceroute	1:2.1.6-1	arm64	traceroute	True
+tzdata	2026f-0+deb13u1	all	tzdata	True
+ucf	3.0052	all	ucf	True
+udev	257.13-1~deb13u1	arm64	systemd	True
+unattended-upgrades	2.12	all	unattended-upgrades	True
+util-linux	2.41.5-0+deb13u1	arm64	util-linux	True
+uuid-runtime	2.41.5-0+deb13u1	arm64	util-linux	True
+vim	2:9.1.1230-2+deb13u2	arm64	vim	True
+vim-common	2:9.1.1230-2+deb13u2	all	vim	True
+vim-runtime	2:9.1.1230-2+deb13u2	all	vim	True
+vim-tiny	2:9.1.1230-2+deb13u2	arm64	vim	True
+wget	1.25.0-2	arm64	wget	True
+whiptail	0.52.25-1	arm64	newt	True
+wpasupplicant	2:2.10-24	arm64	wpa	True
+x11-common	1:7.7+24+deb13u1	all	xorg	True
+x11-utils	7.7+7	arm64	x11-utils	True
+x11-xkb-utils	7.7+9	arm64	x11-xkb-utils	True
+xauth	1:1.1.2-1.1	arm64	xauth	True
+xdg-utils	1.2.1-2	all	xdg-utils	True
+xkb-data	2.42-1	all	xkeyboard-config	True
+xml-core	0.19	all	xml-core	True
+xserver-common	2:21.1.16-1.3+deb13u4	all	xorg-server	True
+xserver-xorg-core	2:21.1.16-1.3+deb13u4	arm64	xorg-server	True
+xserver-xorg-input-libinput	1.5.0-1	arm64	xserver-xorg-input-libinput	True
+xserver-xorg-video-fbdev	1:0.5.0-2+b2	arm64	xserver-xorg-video-fbdev (1:0.5.0-2)	True
+xz-utils	5.8.1-1+deb13u2	arm64	xz-utils	True
+zenity	4.1.90-1	arm64	zenity	True
+zenity-common	4.1.90-1	all	zenity	True
+zlib1g	1:1.3.dfsg+really1.3.1-1+deb13u1	arm64	zlib	True
+zstd	1.5.7+dfsg-1	arm64	libzstd	True

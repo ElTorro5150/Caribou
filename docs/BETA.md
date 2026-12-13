@@ -7,7 +7,7 @@ This candidate targets Orange Pi 4 Pro A733 with HDMI and USB input. Start with 
 ## Changes since the 1.7 series
 
 * Native Matter screen power, controller status, pause and resume, and private first-time setup codes. Google Home and Alexa controlled the same development frame and retained power control after reboot.
-* Optional weather, calendar and cowbell actions. They default to off. Google Home opened weather and calendar by voice. Alexa discovered a separate action hub and operated all three controls in its app. Voice naming depends on the controller. The public build uses a synthesized sound.
+* Optional weather, calendar and cowbell actions. They default to off. Google Home opened weather and calendar by voice. An Echo Dot discovered a separate action hub. Alexa app and voice tests passed for all three actions, including closing the weather and calendar views by voice. Voice naming depends on the controller. The public build uses a synthesized sound.
 * Wi-Fi signal display with configurable styles, per-drive status, owner setup by touch, keyboard and mouse support, phone pairing and photo uploads.
 * Capacity-aware SD reset checks. The tested layout needs at least 16,336,814,080 bytes. Use a 32 GB or larger card.
 
@@ -23,3 +23,12 @@ For a first boot, check the splash, password prompt, network connection, time zo
 * Voice actions require an awake slideshow, forecast or calendar agenda. Setup and calendar editing remain protected.
 * The local HTTPS issuer must be trusted before passkeys can work. A fresh installation generates new identities.
 * A public binary needs source and redistribution review for bundled components. Check the current GitHub release for binary availability.
+
+## Candidate verification on December 13, 2026
+
+The 16,336,814,080-byte SD candidate has SHA-256 `56d44f65c01e33b06eeecfb9c84fc552c44c08e65ac78de48908be17019bbed6`. This identifies the tested file even while binary distribution is pending.
+
+* All 20 selected regression suites passed. The two-controller test covered pairing, removal, screen power, startup, pause, resume and the optional action hub. The controller upgrade test used an isolated network.
+* The image builder passed both reset modes on disposable copies, owner enrollment, interrupted restore rollback, network and HEIC checks, touchscreen runtime, Wi-Fi signal, icon, Matter startup and the separate action hub. The reset tests used both the minimum layout and a simulated 63,864,569,856-byte card.
+* The stored recovery root matched the active system partition byte for byte. Independent checks confirmed no preconfigured owner state. The three-volume archive unpacked to the exact image.
+* The [package list](packages.tsv) covers the dpkg database. Its last column checks direct copyright paths. Following documentation symlinks resolves 523 of 524 packages. The [Tailscale notice](../build/LICENSE.tailscale) is provided separately. The [board inventory](board-components.tsv) compares selected files with the Orange Pi 4 Pro 1.0.8 Bookworm desktop donor. All 200 checked boot files and 450 firmware files matched. Differences in the vendor kernel module tree were the additional HID and TUN modules and eight generated indexes. This comparison does not establish source equivalence or redistribution rights.
