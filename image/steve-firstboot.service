@@ -1,0 +1,20 @@
+[Unit]
+Description=Private first-boot setup for a fresh family frame
+After=local-fs.target systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+Before=NetworkManager.service ssh.service avahi-daemon.service frameos.service steve5150-app.service steve5150-caddy.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -EsB /usr/lib/steve-firstboot/firstboot_consumer.py
+RemainAfterExit=yes
+TimeoutStartSec=120
+UMask=0077
+RuntimeDirectory=steve-setup
+RuntimeDirectoryMode=0700
+PrivateMounts=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

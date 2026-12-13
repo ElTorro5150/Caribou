@@ -1,0 +1,58 @@
+{
+  "Inputs/Caribou_Artwork-boot_splash_icon.zip": {
+    "sha256": "c5e12e83129605c42d6c306a58bbd90f058a43ac1f8b9f19f7ff712df715b1d9",
+    "bytes": 97811374
+  },
+  "Inputs/frameos-source.tar": {
+    "sha256": "c05fec26c979dc0dc404fc76e8a83408556ee84513729a80181a3f16045defbc",
+    "bytes": 174233600
+  },
+  "Inputs/CaribouHeifArm64/bundle.zip": {
+    "sha256": "3fa293af52e24e5d9616476a5c244df4621bb8c73d79ead4ae9030b07551a67d",
+    "bytes": 1505910
+  },
+  "Inputs/HeifConverterFixV1/fixture.heic": {
+    "sha256": "a01e6994f1f7f4338c0b8f8a5b9d303207e1d2873190313b03e8690a360c77be",
+    "bytes": 497
+  },
+  "Inputs/OPi-SSMP/upload-wifi-runtime.tar.gz": {
+    "sha256": "5909eccfb8159ecda603fd963680107f9ee2dfa332a30576377b79c4d7d21515",
+    "bytes": 1061373
+  },
+  "Inputs/CaribouTailnet/tailscale-runtime.tar.gz": {
+    "sha256": "45fd6c8ccf7ff8f8e5bb486214954df64be269c782077e4f6705e66e6f84d110",
+    "bytes": 37248758
+  },
+  "Inputs/CaribouMatter18/node-linux-arm64-24.24.0.tgz": {
+    "sha256": "0d3ea9c292fb3bb66eac4ab36ae3faf70f195c352874fff273b9cbaa8f91cdf8",
+    "bytes": 52795338
+  },
+  "Inputs/CaribouCalendarWheels/click-8.5.1-py3-none-any.whl": {
+    "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+    "bytes": 126163
+  },
+  "Inputs/CaribouCalendarWheels/icalendar-7.3.3-py3-none-any.whl": {
+    "sha256": "8bc797aab033668a20228951b8106f01cdc5f4ceb44f48df9f3a303c5ad4a278",
+    "bytes": 542336
+  },
+  "Inputs/CaribouCalendarWheels/python_dateutil-4.0.0-py3-none-any.whl": {
+    "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+    "bytes": 92853
+  },
+  "Inputs/CaribouCalendarWheels/recurring_ical_events-3.10.0-py3-none-any.whl": {
+    "sha256": "29117524e521d6ab1e6ad38596758b0b14d2c0759e19fe00e2a95f09c7dcc311",
+    "bytes": 256537
+  },
+  "Inputs/CaribouCalendarWheels/typing_extensions-4.16.0-py3-none-any.whl": {
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "bytes": 45571
+  },
+  "Inputs/CaribouCalendarWheels/tzdata-2026.6-py2.py3-none-any.whl": {
+    "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+    "bytes": 348210
+  },
+  "Inputs/CaribouCalendarWheels/x_wr_timezone-2.0.1-py3-none-any.whl": {
+    "sha256": "e74a53b9f4f7def8138455c240e65e47c224778bce3c024fcd6da2cbe91ca038",
+    "bytes": 11102
+  }
+}

@@ -1,0 +1,108 @@
+--- a/frameos/src/drivers/evdev/evdev.nim
++++ b/frameos/src/drivers/evdev/evdev.nim
+@@ -11,7 +11,7 @@
+ ## (`inputSettings.grabKeyboard`, default on) turns that off.
+ 
+ import json, posix, strformat, strutils, os, options, times
+-import std/inotify
++import std/[inotify, monotimes]
+ 
+ import ./libevdev
+ import ./linuxInput
+@@ -27,6 +27,7 @@
+   evdev: ptr libevdev
+   fd: cint
+   grabbed: bool
++  xHalf, yHalf: int64
+   translator: DeviceTranslator
+ 
+ type ThreadArgs = (int, int, bool)
+@@ -144,7 +145,29 @@
+   closeDevice(openDevices[index])
+   openDevices.delete(index)
+ 
+-proc readDevice(state: var DevState, translated: var seq[DriverInputEvent]): bool =
++const PointerSpeedPath = "/var/lib/steveos-pointer/speed"
++const DefaultPointerGain = 4 # Half steps, so this is 2x.
++const PointerSpeedRefreshNs = 250_000_000'i64
++
++proc mouseGain(): int =
++  try:
++    let gain = parseFloat(readFile(PointerSpeedPath).strip())
++    if gain >= 1.0 and gain <= 4.5:
++      let doubled = gain * 2
++      if doubled == doubled.int.float:
++        return doubled.int
++  except IOError, ValueError:
++    discard
++  DefaultPointerGain
++
++proc scaleRelative(delta: cint, gain: int, remainder: var int64): cint =
++  # Carry half a pixel forward so repeated small motions scale evenly in either direction.
++  let total = delta.int64 * gain + remainder
++  let whole = total div 2
++  remainder = total - whole * 2
++  clamp(whole, -8192'i64, 8192'i64).cint
++
++proc readDevice(state: var DevState, translated: var seq[DriverInputEvent], gain: int): bool =
+   ## Everything the device has for us. False when the device is gone.
+   while true:
+     var ev: input_event
+@@ -165,7 +188,10 @@
+       return false
+     translated.setLen(0)
+     let outcome = translate(state.translator, ev.ev_type.int, ev.code.int, ev.value.int, translated)
+-    for event in translated:
++    for event in translated.mitems:
++      if event.kind == dikPointerRel.cint and event.pointerType == dptMouse.cint:
++        event.x = scaleRelative(event.x, gain, state.xHalf)
++        event.y = scaleRelative(event.y, gain, state.yHalf)
+       sendInputEvent(event)
+     if outcome == trUnknownType:
+       # Once per device and type. This used to be a line per event, and EV_REL
+@@ -186,6 +212,8 @@
+   # New devices are opened a moment after they appear; the paths wait here.
+   var pendingPaths: seq[(string, float)] = @[]
+   var inotifyFd: cint = -1
++  var gain = mouseGain()
++  var lastGainCheck = getMonoTime().ticks
+   try:
+     for device in walkPattern("/dev/input/event*"):
+       addDevice(openDevices, device, nextDeviceId, grabKeyboards)
+@@ -222,6 +250,16 @@
+       else:
+         os.sleep(timeout.int)
+ 
++      let nowTicks = getMonoTime().ticks
++      if nowTicks - lastGainCheck >= PointerSpeedRefreshNs:
++        let updatedGain = mouseGain()
++        if updatedGain != gain:
++          gain = updatedGain
++          for device in openDevices.mitems:
++            device.xHalf = 0
++            device.yHalf = 0
++        lastGainCheck = nowTicks
++
+       var deadDevices: seq[int] = @[]
+       for index in 0 ..< openDevices.len:
+         let ready = (fds[index].revents and (POLLIN or POLLHUP or POLLERR)) != 0
+@@ -230,7 +268,7 @@
+         if (fds[index].revents and (POLLHUP or POLLERR)) != 0 and (fds[index].revents and POLLIN) == 0:
+           deadDevices.add(index)
+           continue
+-        if not readDevice(openDevices[index], translated):
++        if not readDevice(openDevices[index], translated, gain):
+           deadDevices.add(index)
+       for removeIndex in countdown(deadDevices.len - 1, 0):
+         removeDevice(openDevices, deadDevices[removeIndex], "device gone, closing")
+@@ -267,7 +305,9 @@
+         var still: seq[(string, float)] = @[]
+         for pending in pendingPaths:
+           if now - pending[1] >= HotplugSettleMs / 1000:
+-            if fileExists(pending[0]):
++            # Linux input nodes are character devices, so fileExists rejects them.
++            var node: Stat
++            if stat(pending[0], node) == 0 and S_ISCHR(node.st_mode):
+               addDevice(openDevices, pending[0], nextDeviceId, grabKeyboards)
+           else:
+             still.add(pending)

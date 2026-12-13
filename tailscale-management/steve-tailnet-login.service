@@ -1,0 +1,25 @@
+[Unit]
+Description=Steve owner Tailscale sign-in
+After=tailscaled.service steve-firstboot.service steve-backup-recover.service
+Requires=tailscaled.service
+ConditionPathExists=/run/steve-provisioned
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-tailnet/login.py
+RuntimeMaxSec=10min
+TimeoutStartSec=10min
+TimeoutStopSec=30s
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/steve-tailnet-owner
+RestrictAddressFamilies=AF_UNIX

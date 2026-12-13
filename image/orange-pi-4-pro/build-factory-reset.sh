@@ -1,0 +1,423 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run on the Linux builder with the pinned public image as a read-only input.
+profile=$(realpath -- "$(dirname -- "$0")")
+source_image=$(realpath -- "$1")
+workspace=$(realpath -- "$2")
+card_bytes=${3:-126437294080}
+# Optional target size for the build fit check and sparse reset test only.
+if [[ ! $card_bytes =~ ^[1-9][0-9]{0,17}$ ]] || (( card_bytes % 512 )); then
+    printf 'Expected a capacity in bytes, aligned to 512-byte sectors\n' >&2
+    exit 2
+fi
+runtime=${4:-}
+build_version=${5:-development}
+if [[ ! $build_version =~ ^([a-zA-Z0-9][a-zA-Z0-9.-]{0,31})$ ]]; then
+    printf 'Invalid SteveOS build version\n' >&2
+    exit 2
+fi
+case "$build_version" in
+    caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta1)
+        test -n "$runtime"
+        ;;
+esac
+if [ -n "$runtime" ]; then
+    runtime=$(realpath -- "$runtime")
+    test -f "$runtime/frameos"
+    test -f "$runtime/BUILD.json"
+    python3 -I -B - "$runtime" "$profile" "$build_version" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+runtime, profile = map(Path, sys.argv[1:3])
+manifest = json.loads((runtime / "BUILD.json").read_text())
+with (runtime / "frameos").open("rb") as executable:
+    fingerprint = hashlib.file_digest(executable, "sha256").hexdigest()
+if fingerprint != manifest["binarySha256"]:
+    raise SystemExit("FrameOS runtime SHA-256 did not match")
+if manifest["touchLatencyPatchSha256"] != (profile / "touch-latency.sha256").read_text().strip():
+    raise SystemExit("FrameOS runtime touch patch did not match")
+print(f"FACTORY_TOUCH_RUNTIME_SHA256={fingerprint}")
+if sys.argv[3] in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+    expected = (profile / "evdev-hotplug.sha256").read_text().strip()
+    if not manifest["verifiedAarch64Evdev"] or manifest["evdevHotplugPatchSha256"] != expected:
+        raise SystemExit("Pointer driver patch did not match")
+    with (runtime / "evdev.so").open("rb") as driver:
+        digest = hashlib.file_digest(driver, "sha256").hexdigest()
+    if digest != manifest["files"]["evdev.so"]:
+        raise SystemExit("Pointer driver SHA-256 did not match")
+    print(f"FACTORY_POINTER_DRIVER_SHA256={digest}")
+PY
+fi
+test -f "$source_image"
+test -d "$workspace"
+test -z "$(find "$workspace" -mindepth 1 -maxdepth 1 -print -quit)"
+base_sha=475a2a609b01749906573eb3eb599879b0c2d0d5d8ca924d448401dc057b0dff
+printf '%s  %s\n' "$base_sha" "$source_image" | sha256sum -c -
+
+cd -- "$workspace"
+mkdir stage-boot stage-system stage-recovery
+boot=$workspace/stage-boot
+system=$workspace/stage-system
+recovery=$workspace/stage-recovery
+staging_dev_null=
+cleanup() {
+    if [ -n "$staging_dev_null" ]; then rm -f -- "$staging_dev_null"; fi
+    for directory in "$recovery" "$system" "$boot"; do
+        if mountpoint -q "$directory"; then umount -- "$directory"; fi
+    done
+}
+trap cleanup EXIT
+
+# The pinned stock image has one ext4 partition starting at 32 MiB and
+# extending to EOF. The factory image keeps the stock pre-partition bytes.
+dd if="$source_image" of=system.ext4 bs=1M skip=32 conv=sparse status=none
+e2label system.ext4 STEVE_SYSTEM
+truncate -s 192M boot.ext4
+# Match the tested Caribou4 ext4 geometry and features for vendor U-Boot.
+boot_features=none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,flex_bg,sparse_super,large_file,huge_file,dir_nlink,extra_isize
+mkfs.ext4 -q -m 0 -b 4096 -I 256 -O "$boot_features" -L STEVE_BOOT boot.ext4
+python3 -I -B - <<'PY'
+import struct
+
+with open("boot.ext4", "rb") as image:
+    image.seek(1024)
+    superblock = image.read(120)
+assert struct.unpack_from("<I", superblock, 24)[0] == 2  # 4096-byte blocks
+assert struct.unpack_from("<H", superblock, 88)[0] == 256
+assert struct.unpack_from("<III", superblock, 92) == (0x3c, 0x242, 0x6b)
+print("FACTORY_BOOT_FEATURES=PASS")
+PY
+truncate -s 10G recovery.ext4
+mkfs.ext4 -q -m 0 -L STEVE_RECOVERY recovery.ext4
+mount -t ext4 -o loop system.ext4 "$system"
+mount -t ext4 -o loop boot.ext4 "$boot"
+mount -t ext4 -o loop recovery.ext4 "$recovery"
+
+install -d -m 0755 "$boot/boot"
+cp -a -- "$system/boot/." "$boot/boot/"
+mv -- "$boot/boot/boot.scr" stock-boot.scr
+python3 -I -B "$profile/factory-reset-boot.py" stock-boot.scr "$boot/boot/boot.scr" --format script
+rm -- "$system/boot/boot.scr"
+printf 'factory_reset_stage=normal\n' > "$boot/boot/factory-reset.pending"
+
+test ! -e "$system/var/lib/steveos/owner-ready"
+test -f "$system/var/lib/steveos-first-run/pending"
+test ! -s "$system/etc/machine-id"
+test -z "$(find "$system/etc/ssh" -maxdepth 1 -name 'ssh_host_*' -print -quit)"
+test -z "$(find "$system/etc/NetworkManager/system-connections" -maxdepth 1 -type f -print -quit)"
+test ! -e "$system/home/steve/.ssh/authorized_keys"
+test ! -e "$system/usr/local/sbin/steve-maintenance-run"
+
+python3 -I -B "$profile/install-terminal.py" "$system" "$profile/terminal"
+printf 'SteveOS Mk II Alpha · Build %s\n' "$build_version" > "$system/etc/steveos/build-version"
+
+install -d -m 0755 "$system/usr/lib/steve-factory"
+install -m 0644 "$profile/factory-reset-request.py" "$system/usr/lib/steve-factory/"
+install -m 0644 "$profile/factory-reset-request@.service" "$system/etc/systemd/system/"
+printf 'factory-reset-test-v1\n' > "$system/usr/lib/steve-factory/enabled"
+chmod 0444 "$system/usr/lib/steve-factory/enabled"
+install -m 0644 "$profile/factory-reset-media.py" "$system/usr/lib/steve-factory/"
+python3 -I -B - "$profile" "$system" "$card_bytes" <<'PY'
+import json
+from pathlib import Path
+import runpy
+import sys
+
+profile, system = map(Path, sys.argv[1:3])
+layout = runpy.run_path(str(profile / "factory-reset-layout.py"))
+media = runpy.run_path(str(profile / "factory-reset-media.py"))
+sizes = [Path(name + ".ext4").stat().st_size for name in ("boot", "system", "recovery")]
+parts = tuple((start // 512, length // 512) for start, length in layout["plan"](sizes))
+minimum = media["check_profile"](parts) * 512
+if minimum > int(sys.argv[3]):
+    raise SystemExit("The selected SD card is too small for this image")
+manifest = system / "usr/lib/steve-factory/sd-layout.json"
+manifest.write_text(json.dumps(parts) + "\n", encoding="ascii")
+manifest.chmod(0o444)
+print(f"FACTORY_MINIMUM_CARD_BYTES={minimum}")
+PY
+install -m 0644 "$profile/steveos-first-run.py" "$system/usr/local/libexec/"
+install -m 0644 "$profile/steveos-owner-touch.py" "$system/usr/local/libexec/"
+
+# FrameOS discovers USB keyboards and mice through the Linux input subsystem.
+frame_service_dropins=$system/etc/systemd/system/steveos-frameos-smoke.service.d
+install -d -m 0755 "$frame_service_dropins"
+cat > "$frame_service_dropins/45-local-input.conf" <<'UNIT'
+[Service]
+DeviceAllow=char-input r
+UNIT
+
+# Keep fast typing and keyboard autorepeat within the local socket's burst limit.
+menu_socket_dropins=$system/etc/systemd/system/steveos-menu-power.socket.d
+install -d -m 0755 "$menu_socket_dropins"
+cat > "$menu_socket_dropins/45-setup-input.conf" <<'UNIT'
+[Socket]
+TriggerLimitBurst=720
+UNIT
+python3 -I -B - "$system/usr/local/libexec/steveos-owner-setup" <<'PY'
+from pathlib import Path
+import sys
+
+launcher = Path(sys.argv[1])
+source = launcher.read_text()
+start = source.index("printf '%s\\n' 'SteveOS first boot'")
+end = source.index('/usr/bin/install -d -m 0755 /var/lib/steveos', start)
+fallback = source[start:end]
+launcher.write_text(source[:start] + (
+    'if ! PYTHONPATH=/srv/frameos/steve5150/app/arm64-runtime '
+    '/usr/bin/python3 -P -B /usr/local/libexec/steveos-owner-touch.py; then\n'
+    + ''.join('    ' + line for line in fallback.splitlines(keepends=True))
+    + 'fi\n'
+) + source[end:])
+PY
+test -x "$system/usr/sbin/chpasswd"
+test -r "$system/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+bash -n "$system/usr/local/libexec/steveos-owner-setup"
+for module in app.py weather.py; do
+    install -m 0644 "$profile/ssmp-$module" "$system/srv/frameos/steve5150/app/steve5150/$module"
+done
+if [[ "$build_version" == caribou-beta-1.3 || "$build_version" == caribou-beta-1.5 || "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    install -m 0644 "$profile/ssmp-support.py" "$system/srv/frameos/steve5150/app/steve5150/support.py"
+fi
+printf '\nSTEVE5150_CLOCK_LOCALTIME=/etc/localtime\n' >> "$system/etc/steveos/ssmp.env"
+sed 's|SCHEDULE = Path("/etc/steveos/display-schedule.json")|SCHEDULE = Path("/var/lib/steveos-ssmp/display_schedule.json")|' \
+    "$profile/steveos-menu-power.py" > "$system/usr/local/libexec/steveos-menu-power.py"
+if [ -n "$runtime" ]; then
+    target=$system/opt/steveos/frameos-smoke
+    install -m 0755 "$runtime/frameos" "$target/frameos"
+    install -m 0644 "$runtime/BUILD.json" "$target/BUILD.json"
+fi
+if [[ "$build_version" == caribou-beta-1.5 || "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    install -m 0755 "$runtime/evdev.so" "$target/drivers/evdev.so"
+    install -m 0644 "$profile/caribou-calendar.py" "$system/usr/local/libexec/caribou-calendar.py"
+    install -d -m 0755 "$system/var/lib/steveos-pointer"
+    dropin=$system/etc/systemd/system/steveos-menu-power@.service.d
+    install -d -m 0755 "$dropin"
+    printf '[Service]\nReadWritePaths=/var/lib/steveos-pointer\n' > "$dropin/45-pointer-speed.conf"
+fi
+python3 -I -B - "$system" "$profile/build-touch-menu.py" "$build_version" <<'PY'
+import json
+from pathlib import Path
+import runpy
+import sys
+
+root = Path(sys.argv[1])
+menu = runpy.run_path(sys.argv[2])
+scene_path = root / "opt/steveos/frameos-smoke/scenes.json"
+scenes = json.loads(scene_path.read_text())
+menu["polish"](scenes)
+menu["add_power_options"](scenes)
+menu["add_wizard"](scenes)
+version = sys.argv[3]
+if version in {"caribou-beta-1.3", "caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+    menu["add_settings"](scenes, startup_screen=True, native_controls=True,
+                         csmp_tile=version in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"})
+else:
+    menu["add_settings"](scenes, startup_screen=version == "caribou-beta-1.2")
+menu["add_main_menu_feedback"](scenes)
+if version in {"caribou-beta-1.5", "caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"}:
+    overlay = Path(sys.argv[2]).parent / "caribou/widget-overlay.js"
+    menu["add_weather_detail"](scenes, overlay.read_text(encoding="utf-8") if version in {"caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta1"} else None)
+scene_path.write_text(json.dumps(scenes) + "\n")
+PY
+case "$build_version" in
+    caribou-beta-1.0|caribou-beta-1.1|caribou-beta-1.2|caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta1)
+        python3 -I -B "$profile/caribou-beta.py" "$system" "$boot" "$profile/caribou" \
+            --version "Caribou Beta v${build_version#caribou-beta-}"
+        ;;
+esac
+if [[ "$build_version" == caribou-beta-1.6 || "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+    install -m 0644 "$profile/integrations/db.py" "$system/srv/frameos/steve5150/app/steve5150/db.py"
+    if [ -f "$profile/owner-identity/restore-ssh-identity.py" ]; then
+        identity_lib=$system/usr/local/libexec
+        install -d -m 0755 "$identity_lib/caribou-identity"
+        install -m 0644 "$profile/owner-identity/"*.py "$identity_lib/caribou-identity/"
+        install -m 0644 "$profile/owner-identity/restore-ssh-identity.py" "$identity_lib/steveos-restore-ssh-identity.py"
+        dropin=$system/etc/systemd/system/steve5150-app.service.d
+        install -d -m 0755 "$dropin"
+        printf '[Unit]\nRequires=steveos-restore-identity.service\nAfter=steveos-restore-identity.service\n' > "$dropin/52-caribou-owner-identity.conf"
+    fi
+    python3 -I -B "$profile/integrations/stage-caribou-integrations.py" "$system" "$profile"
+    # Package scripts and the upload check both use /dev/null inside the chroot.
+    if [ ! -c "$system/dev/null" ]; then
+        test ! -e "$system/dev/null"
+        test ! -L "$system/dev/null"
+        mknod -m 0666 "$system/dev/null" c 1 3
+        staging_dev_null=$system/dev/null
+    fi
+    install -m 0644 "$profile/caribou-backup-menu.py" "$system/usr/local/libexec/caribou-backup-menu.py"
+    if [[ "$build_version" == caribou-beta-1.7 || "$build_version" == caribou-beta-1.7.1 || "$build_version" == caribou-beta-1.7.2 || "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+        units=$system/etc/systemd/system
+        install -d -m 0755 "$system/usr/local/libexec/caribou-restore"
+        install -m 0644 "$profile"/restore/*.py "$system/usr/local/libexec/caribou-restore/"
+        install -m 0644 "$profile/restore/caribou-restore-backup.service" "$units/"
+        for unit in steve5150-app.service steveos-frameos-smoke.service steve-display-schedule.service; do
+            install -d -m 0755 "$units/$unit.d"
+            printf '[Unit]\nRequires=caribou-restore-backup.service\nAfter=caribou-restore-backup.service\n' > "$units/$unit.d/55-caribou-restore.conf"
+        done
+        install -d -m 0755 "$units/steveos-menu-power@.service.d"
+        printf '[Service]\nStateDirectory=caribou-restore\nStateDirectoryMode=0700\n' > "$units/steveos-menu-power@.service.d/55-caribou-restore.conf"
+    fi
+    if [[ "$build_version" == caribou-beta-1.7.3 || "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+        # Both services are started only by the local menu. Missing quote recordings
+        # use the synthesized flourish and never require a user data directory.
+        helpers=$profile/helpers
+        # The pristine Wizard root predates the cache filter used by the restore service.
+        install -m 0755 "$helpers/steve-backup.py" "$system/usr/local/libexec/steve-backup.py"
+        python3 -I -B - "$system/usr/local/libexec/steve-backup.py" <<'PY'
+import runpy, sys
+backup = runpy.run_path(sys.argv[1])
+assert backup["orange_pi_generated"]("photos/.cache/preview.png")
+assert not backup["orange_pi_generated"]("photos/test.png")
+print("FACTORY_BACKUP_HELPER=PASS")
+PY
+        units=$system/etc/systemd/system
+        install -m 0644 "$helpers/caribou-terminal.py" "$helpers/caribou-cowbell.py" "$system/usr/local/libexec/"
+        install -m 0644 "$helpers/caribou-terminal.service" "$helpers/caribou-cowbell@.service" "$units/"
+        for unit in steveos-frameos-smoke steve-display-schedule steveos-portal; do
+            install -d -m 0755 "$units/$unit.service.d"
+            install -m 0644 "$helpers/60-caribou-terminal.conf" "$units/$unit.service.d/"
+        done
+        test ! -e "$system/usr/local/share/caribou/cowbell"
+        chroot "$system" /usr/bin/python3 -I -B - <<'PY'
+import ctypes
+import grp
+import os
+import runpy
+
+assert os.access("/bin/login", os.X_OK) and os.access("/usr/bin/systemctl", os.X_OK)
+runpy.run_path("/usr/local/libexec/caribou-terminal.py")
+grp.getgrnam("audio")
+ctypes.CDLL("libasound.so.2")
+bell = runpy.run_path("/usr/local/libexec/caribou-cowbell.py")
+assert bell["choose"](bell["CLIPS"], "") == (bell["flourish"](), None)
+print("FACTORY_LOCAL_HELPERS_CHECK=PASS")
+PY
+    fi
+    if [[ "$build_version" == caribou-beta-2.0.0-Beta1 ]]; then
+        # Stage the runtime before the reset seed is captured. The service
+        # generates private state on the device after owner setup.
+        test ! -e "$system/var/lib/caribou-matter"
+        test ! -e "$system/home/steve/caribou-matter-lab"
+        python3 -I -B "$profile/matter/install.py" "$system"
+        test -x "$system/opt/caribou-matter/current/node"
+        test -f "$system/etc/systemd/system/multi-user.target.wants/caribou-matter.service"
+        test ! -e "$system/var/lib/caribou-matter"
+        printf 'FACTORY_MATTER=PASS\n'
+    fi
+    python3 -I -B "$profile/network/stage-caribou-network.py" "$system" "$profile/network"
+    python3 -I -B "$profile/heif/install-heif.py" "$system" "$profile/heif/bundle.zip"
+    app_path=/srv/frameos/steve5150/app
+    chroot "$system" /usr/bin/env "PYTHONPATH=$app_path:$app_path/calendar-deps" \
+        /usr/bin/python3 -P -B -c 'import icalendar, recurring_ical_events; from steve5150 import calendar_connections'
+    (
+        fixture=$(base64 -w0 -- "$profile/heif/fixture.heic")
+        chroot --userspec=steve:steve --groups='' "$system" \
+            /usr/bin/env "PYTHONPATH=$app_path:$app_path/arm64-runtime" \
+            /usr/bin/python3 -P -B - "$fixture" <<'PY'
+import base64
+import hashlib
+import io
+import os
+from pathlib import Path
+import pwd
+import sys
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from werkzeug.datastructures import FileStorage
+
+from steve5150.uploads import store_upload
+
+assert os.geteuid() == pwd.getpwnam("steve").pw_uid != 0
+fixture = base64.b64decode(sys.argv[1], validate=True)
+assert hashlib.sha256(fixture).hexdigest() == "a01e6994f1f7f4338c0b8f8a5b9d303207e1d2873190313b03e8690a360c77be"
+with TemporaryDirectory(prefix="caribou-heif-build-") as directory:
+    root = Path(directory)
+    assets, staging = root / "assets", root / "staging"
+    for extension in ("heic", "heif"):
+        with io.BytesIO(fixture) as stream:
+            result = store_upload(FileStorage(stream=stream, filename=f"test.{extension}"),
+                                  assets_dir=assets, staging_dir=staging,
+                                  max_file_bytes=65536, min_free_bytes=0)
+        with Image.open(result.path) as photo:
+            assert result.path.suffix == ".jpg" and photo.format == "JPEG" and photo.size == (1024, 600)
+            photo.load()
+    assert len(list(assets.iterdir())) == 2 and not list(staging.iterdir())
+print("FACTORY_HEIF_UPLOAD_CHECK=PASS")
+PY
+    )
+fi
+if [ -n "$runtime" ]; then
+    app=/opt/steveos/frameos-smoke
+    chroot "$system" /usr/bin/env FRAMEOS_CONFIG="$app/frame.json" \
+        LD_LIBRARY_PATH="$app/deps/usr/lib/aarch64-linux-gnu" "$app/frameos" check
+    printf 'FACTORY_TOUCH_RUNTIME_CHECK=PASS\n'
+fi
+if [ -n "$staging_dev_null" ]; then
+    rm -f -- "$staging_dev_null"
+    staging_dev_null=
+fi
+printf 'LABEL=STEVE_SYSTEM / ext4 defaults 0 1\nLABEL=STEVE_BOOT /run/steve-factory/boot ext4 rw,nodev,nosuid,noexec,nofail,x-systemd.device-timeout=10s 0 2\n' > "$system/etc/fstab"
+
+# The recovery root reuses the exact board userspace and kernel modules.
+# Omit appliance deployments and writable owner directories, and select
+# just the independent recovery target as its default.
+rsync -aHAXx --numeric-ids \
+    --exclude='/boot/*' --exclude='/home/*' --exclude='/root/*' \
+    --exclude='/opt/*' --exclude='/srv/*' --exclude='/var/lib/*' \
+    --exclude='/var/log/*' --exclude='/var/cache/*' \
+    --exclude='/etc/systemd/system/*' --exclude='/etc/systemd/user/*' \
+    "$system/" "$recovery/"
+printf 'LABEL=STEVE_RECOVERY / ext4 defaults 0 1\n' > "$recovery/etc/fstab"
+install -d -m 0755 "$recovery/usr/lib/steve-factory"
+install -d -m 0700 "$recovery/var/lib/steve-factory"
+install -m 0444 "$system/usr/lib/steve-factory/sd-layout.json" "$recovery/usr/lib/steve-factory/"
+install -m 0644 "$profile"/factory-reset-{recovery,root,photos,media}.py "$recovery/usr/lib/steve-factory/"
+install -m 0644 "$profile/factory-reset-recovery.service" "$recovery/etc/systemd/system/"
+install -d -m 0755 "$recovery/etc/systemd/system/steve-factory-recovery.target.requires"
+recovery_brand=SteveOS
+case "$build_version" in
+    caribou-beta-1.1|caribou-beta-1.2|caribou-beta-1.3|caribou-beta-1.5|caribou-beta-1.6|caribou-beta-1.7|caribou-beta-1.7.1|caribou-beta-1.7.2|caribou-beta-1.7.3|caribou-beta-2.0.0-Beta1) recovery_brand=Caribou ;;
+esac
+cat > "$recovery/etc/systemd/system/steve-factory-recovery.target" <<UNIT
+[Unit]
+Description=$recovery_brand Independent Factory Recovery
+Requires=sysinit.target
+After=sysinit.target
+UNIT
+ln -s ../factory-reset-recovery.service "$recovery/etc/systemd/system/steve-factory-recovery.target.requires/"
+ln -s steve-factory-recovery.target "$recovery/etc/systemd/system/default.target"
+touch "$recovery/etc/cloud/cloud-init.disabled"
+
+# Store the pristine, unbooted normal root only after its final clean unmount.
+sync -f "$system"
+umount -- "$system"
+e2fsck -fn system.ext4
+pristine=$recovery/usr/lib/steve-factory/pristine-root.img
+cp --sparse=always -- system.ext4 "$pristine"
+chmod 0400 "$pristine"
+python3 -I -B - "$pristine" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+image = Path(sys.argv[1])
+with image.open("rb") as stream:
+    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+manifest = image.with_suffix(".json")
+manifest.write_text(json.dumps({"size": image.stat().st_size, "sha256": digest}) + "\n")
+manifest.chmod(0o400)
+PY
+cleanup
+e2fsck -fn boot.ext4
+e2fsck -fn recovery.ext4
+python3 -I -B "$profile/factory-reset-layout.py" "$source_image" "$base_sha" \
+    boot.ext4 system.ext4 recovery.ext4 factory-reset-test.img
+test "$(stat -c%s factory-reset-test.img)" -le "$card_bytes"
+sha256sum factory-reset-test.img

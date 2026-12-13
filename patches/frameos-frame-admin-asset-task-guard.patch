@@ -1,0 +1,112 @@
+diff --git a/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts b/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts
+--- a/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts
++++ b/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts
+@@
+ function reportAssetFailure(frameId: FrameId, title: string, detail: string): void {
++  if (!longRunningTasksModel.isMounted()) {
++    return
++  }
+   const taskId = `asset-op:${frameId}:${Date.now()}:${Math.random().toString(36).slice(2)}`
+   longRunningTasksModel.actions.startTask({ id: taskId, frameId, kind: 'upload', title, detail })
+   longRunningTasksModel.actions.taskFailed({ taskId, frameId, kind: 'upload', detail })
+@@
+     uploadDroppedFiles: async ({ path, files }) => {
+       if (files.length === 0) {
+         return
+       }
++      // The standalone on-frame admin frontend intentionally does not mount
++      // longRunningTasksModel/LongRunningTaskToasts. Kea throws when actions
++      // are dispatched on an unmounted logic, which used to abort uploads
++      // before the first HTTP request on that surface. Keep task/toast
++      // reporting optional while preserving it on backend/cloud workspaces.
++      const taskFeedbackAvailable = longRunningTasksModel.isMounted()
+       const assetsPath = values.frame.assets_path ?? '/srv/assets'
+@@
+       if (cache.uploadTask) {
+@@
+-        longRunningTasksModel.actions.updateTaskProgress({
+-          taskId: task.id,
+-          frameId: props.frameId,
+-          kind: 'upload',
+-          title: uploadTitle(task.totalFiles),
+-          progressCurrent: task.lastReportedBytes,
+-          progressTotal: task.totalBytes,
+-        })
++        if (taskFeedbackAvailable) {
++          longRunningTasksModel.actions.updateTaskProgress({
++            taskId: task.id,
++            frameId: props.frameId,
++            kind: 'upload',
++            title: uploadTitle(task.totalFiles),
++            progressCurrent: task.lastReportedBytes,
++            progressTotal: task.totalBytes,
++          })
++        }
+         return
+       }
+@@
+-      longRunningTasksModel.actions.startTask({
+-        id: task.id,
+-        frameId: props.frameId,
+-        kind: 'upload',
+-        title: uploadTitle(task.totalFiles),
+-        detail: files.length === 1 ? files[0].name : 'Preparing upload',
+-        progressCurrent: 0,
+-        progressTotal: task.totalBytes,
+-      })
++      if (taskFeedbackAvailable) {
++        longRunningTasksModel.actions.startTask({
++          id: task.id,
++          frameId: props.frameId,
++          kind: 'upload',
++          title: uploadTitle(task.totalFiles),
++          detail: files.length === 1 ? files[0].name : 'Preparing upload',
++          progressCurrent: 0,
++          progressTotal: task.totalBytes,
++        })
++      }
+@@
+-            longRunningTasksModel.actions.updateTaskProgress({
+-              taskId: task.id,
+-              frameId: props.frameId,
+-              kind: 'upload',
+-              progressCurrent: task.lastReportedBytes,
+-              progressTotal: task.totalBytes,
+-              detail,
+-            })
++            if (taskFeedbackAvailable) {
++              longRunningTasksModel.actions.updateTaskProgress({
++                taskId: task.id,
++                frameId: props.frameId,
++                kind: 'upload',
++                progressCurrent: task.lastReportedBytes,
++                progressTotal: task.totalBytes,
++                detail,
++              })
++            }
+@@
+-            longRunningTasksModel.actions.updateTaskProgress({
+-              taskId: task.id,
+-              frameId: props.frameId,
+-              kind: 'upload',
+-              progressCurrent: task.lastReportedBytes,
+-              progressTotal: task.totalBytes,
+-              detail: `Failed ${file.name}`,
+-            })
++            if (taskFeedbackAvailable) {
++              longRunningTasksModel.actions.updateTaskProgress({
++                taskId: task.id,
++                frameId: props.frameId,
++                kind: 'upload',
++                progressCurrent: task.lastReportedBytes,
++                progressTotal: task.totalBytes,
++                detail: `Failed ${file.name}`,
++              })
++            }
+@@
+-      if (task.failures > 0) {
++      if (!taskFeedbackAvailable) {
++        // The on-frame admin has no task-toast host; upload state in the
++        // Assets panel itself is enough feedback there.
++      } else if (task.failures > 0) {
+         longRunningTasksModel.actions.taskFailed({

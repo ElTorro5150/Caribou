@@ -1,0 +1,30 @@
+[Unit]
+Description=Caribou local Wi-Fi recovery (%i)
+After=NetworkManager.service
+Requires=NetworkManager.service
+ConditionPathExists=/var/lib/steveos/owner-ready
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-wifi-recovery/caribou-wifi-recovery.py %i
+ExecStopPost=/usr/bin/python3 -I -B /usr/local/libexec/caribou-wifi-recovery/caribou-wifi-recovery.py cleanup
+StateDirectory=caribou-wifi-recovery
+StateDirectoryMode=0700
+RuntimeDirectory=caribou-wifi-recovery
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=75
+TimeoutStopSec=35
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/etc/NetworkManager/system-connections
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

@@ -1,0 +1,615 @@
+when defined(frameosEmbedded) or defined(frameosWasm):
+  # No mummy (epoll/threads) or asyncdispatch on FreeRTOS or WebAssembly;
+  # the embedded firmware serves HTTP through esp_http_server on the C side,
+  # and the wasm preview bundle has no server at all.
+  import json, pixie, locks, tables, options
+else:
+  import json, pixie, locks, tables, options, asyncdispatch, mummy
+import std/strutils
+import frameos/ids
+export ids
+import frameos/spool
+export spool
+import frameos/js_runtime/burrito
+import frameos/events_gen
+
+const DefaultMaxHttpResponseBytes* = 64 * 1024 * 1024
+
+proc serverSchemeFromPort*(port: int): string =
+  ## The pre-2026.9.13 guess, kept only for a frame.json written before
+  ## `serverScheme` existed: a port ending in 443 meant TLS. Every current
+  ## writer (the backend, frameos-setup.sh, the local admin page) states it.
+  if port mod 1000 == 443: "https" else: "http"
+
+proc normalizeServerScheme*(scheme: string, port: int): string =
+  ## "http" | "https", from the configured value when it is one of those and
+  ## from the port otherwise (absent key, legacy config, a typo).
+  let cleaned = scheme.strip().toLowerAscii().strip(leading = false, chars = {':', '/'})
+  if cleaned in ["http", "https"]: cleaned else: serverSchemeFromPort(port)
+
+type
+  # Parsed from config.json
+  FrameConfig* = ref object
+    name*: string
+    mode*: string
+    serverHost*: string
+    serverPort*: int
+    serverScheme*: string ## "http" | "https"; setConfigDefaults fills a missing one
+    serverApiKey*: string
+    serverSendLogs*: bool
+    frameHost*: string
+    framePort*: int
+    bindHost*: string
+    httpsProxy*: HttpsProxyConfig
+    frameAccessKey*: string
+    frameAccess*: string
+    frameAdminAuth*: JsonNode
+    width*: int
+    height*: int
+    device*: string
+    deviceConfig*: DeviceConfig
+    metricsInterval*: float
+    maxHttpResponseBytes*: int
+    rotate*: int
+    flip*: string
+    scalingMode*: string
+    settings*: JsonNode
+    assetsPath*: string
+    saveAssets*: JsonNode
+    logToFile*: string
+    debug*: bool
+    timeZone*: string
+    timeZoneUpdates*: TimeZoneUpdatesConfig
+    schedule*: FrameSchedule
+    gpioButtons*: seq[GPIOButton]
+    inputSettings*: InputSettingsConfig
+    controlCode*: ControlCode
+    network*: NetworkConfig
+    agent*: AgentConfig
+    mountpoints*: MountpointsConfig
+    errorBehavior*: ErrorBehaviorConfig
+    palette*: PaletteConfig
+    js*: JsRuntimeConfig
+
+  # Part of FrameConfig
+  JsRuntimeConfig* = ref object
+    ## Ceilings and scoping for untrusted scene JS (cloud/docs/cloud-frames.md,
+    ## "sandbox posture"). Scene JS is user-authored at best and provider-pushed
+    ## at worst, and it runs on the render thread.
+    executionTimeoutMs*: int ## interpreter time per entry; 0 disables
+    memoryLimitMb*: int      ## JS heap ceiling PER SCENE, shared by every runtime the scene creates; 0 leaves it unlimited
+    maxStackKb*: int         ## JS stack ceiling; 0 keeps QuickJS's default
+    assetSandbox*: string    ## "frame" (shared, default) or "scene" (per-scene subtree)
+    renderDeadlineMs*: int   ## wall-clock ceiling per render/event, native calls included; 0 disables
+    dispatchBudget*: int     ## dispatch nodes one render/event may fire; 0 leaves it unbounded
+
+  # Part of FrameConfig
+  TimeZoneUpdatesConfig* = ref object
+    enabled*: bool
+    hour*: int
+    url*: string
+
+  # Part of FrameConfig
+  HttpsProxyConfig* = ref object
+    enable*: bool
+    port*: int
+    exposeOnlyPort*: bool
+    serverCert*: string
+    serverKey*: string
+
+  # Part of FrameConfig
+  GPIOButton* = ref object
+    pin*: int
+    label*: string
+    role*: string ## one of the contract's `buttons.roles`; empty = the default for the label
+
+  # Part of FrameConfig
+  InputSettingsConfig* = ref object
+    ## How a person's input reaches a scene (docs/events.md, "Input").
+    keyboardLayout*: string ## one of the contract's `keyboard.layouts`; empty = `us`
+    grabKeyboard*: bool     ## take keyboards away from the console while the runtime runs
+
+  # Part of FrameConfig
+  ControlCode* = ref object
+    enabled*: bool
+    position*: string
+    size*: float
+    padding*: int
+    offsetX*: int
+    offsetY*: int
+    qrCodeColor*: Color
+    backgroundColor*: Color
+
+  # Part of FrameConfig
+  NetworkConfig* = ref object
+    networkCheck*: bool
+    networkCheckTimeoutSeconds*: float
+    networkCheckUrl*: string
+    wifiHotspot*: string
+    wifiHotspotSsid*: string
+    wifiHotspotPassword*: string
+    wifiHotspotTimeoutSeconds*: float
+    # ISO 3166-1 alpha-2 regulatory domain for the Wi-Fi radio ("FR"). ""
+    # leaves the kernel's world domain, where 2.4 GHz channels 12/13 cannot
+    # be joined. Written into wpa_supplicant's `country=` and applied with
+    # `iw reg set` at boot on every backend.
+    wifiCountry*: string
+    # "auto" (default), "networkManager" or "supplicant". Frames without
+    # NetworkManager (armv6 buildroot) auto-detect the wpa_supplicant backend;
+    # this pins it for debugging. FRAMEOS_NETWORK_BACKEND overrides it.
+    networkBackend*: string
+    # Local-presence override for the cloud-managed default-deny on private
+    # network HTTP (docs/cloud-frames.md). Settable only through the local
+    # admin settings path — deliberately absent from the cloud set_settings
+    # allowlist.
+    allowLocalNetworkAccess*: bool
+
+  # Part of FrameConfig
+  AgentConfig* = ref object
+    agentEnabled*: bool
+    agentRunCommands*: bool
+    agentSharedSecret*: string
+
+  # Part of FrameConfig
+  MountpointConfig* = ref object
+    enabled*: bool
+    source*: string
+    target*: string
+    username*: string
+    password*: string
+    domain*: string
+    options*: string
+
+  # Part of FrameConfig
+  MountpointsConfig* = ref object
+    enabled*: bool
+    items*: seq[MountpointConfig]
+
+  # Part of FrameConfig
+  ErrorBehaviorConfig* = ref object
+    mode*: string
+    retrySeconds*: float
+    silentRetrySeconds*: float
+    silentRetryForever*: bool
+    silentWindowMinutes*: float
+    showErrorRetrySeconds*: float
+
+  # Part of FrameConfig
+  PaletteConfig* = ref object
+    colors*: seq[(int, int, int)]
+
+  # Part of FrameConfig
+  FrameSchedule* = ref object
+    events*: seq[ScheduledEvent]
+
+  # Part of FrameConfig/FrameSchedule
+  ScheduledEvent* = ref object
+    id*: string
+    minute*: int  # must be set 0-59
+    hour*: int    # must be set 0-23
+    weekday*: int # 0 for every day, 1-7 mon-sun, 8 for every weekday, 9 for every weekend
+    event*: string
+    payload*: JsonNode
+
+  # Part of FrameConfig
+  HttpHeaderPair* = object
+    name*: string
+    value*: string
+
+  PinOverrides* = ref object
+    ## GPIO remap for SPI panel drivers; -1 = keep the driver's default pin.
+    rst*, dc*, cs*, busy*, sclk*, mosi*, pwr*: int
+
+  DeviceConfig* = ref object
+    vcom*: float # used for the 10.3" display
+    partial*: bool
+    partialMaxAreaPercent*: float
+    partialMaxRefreshesBeforeFull*: int
+    httpUploadUrl*: string
+    httpUploadHeaders*: seq[HttpHeaderPair]
+    pins*: PinOverrides
+
+  SerializedLog* = object
+    timestamp*: float
+    event*: string
+    line*: string
+
+  Logger* = ref object
+    frameConfig*: FrameConfig
+    lock*: Lock
+    when not defined(frameosEmbedded) and not defined(frameosWasm):
+      # The logger channel only exists on OS-threaded builds; the embedded
+      # and wasm builds log synchronously through a host hook.
+      channel*: Channel[SerializedLog]
+    log*: proc (payload: JsonNode)
+    enabled*: bool
+    enable*: proc ()
+    disable*: proc ()
+
+  MetricsLogger* = ref object
+    frameConfig*: FrameConfig
+    logger*: Logger
+
+  FieldKind* = enum
+    fkString, fkText, fkFloat, fkInteger, fkBoolean, fkColor, fkJson, fkImage, fkNode, fkScene,
+    fkSpool, fkImageSpool, fkNone
+
+  ## A compact tagged union for interpreter values.
+  Value* = object
+    case kind*: FieldKind
+    of fkString, fkText:
+      s*: string    ## same storage, different semantics via kind
+    of fkSpool:
+      ## A string whose bytes may live outside memory (frameos/spool.nim).
+      ## Reads as a string everywhere through `asString`, which materializes
+      ## it; consumers that can fold incrementally iterate it instead and
+      ## never hold the whole thing.
+      sp*: Spool
+    of fkFloat:
+      f*: float64
+    of fkInteger:
+      i*: int64
+    of fkBoolean:
+      b*: bool
+    of fkColor:
+      col*: Color
+    of fkJson:
+      j*: JsonNode  ## std/json node (ref object)
+    of fkImage:
+      img*: Image   ## pixie image (ref object)
+    of fkImageSpool:
+      ## An image whose pixels live on disk (frameos/spool.nim). The disk tier
+      ## of the interpreter's node cache: it is stored and resolved inside
+      ## withCache and never handed to an app — consumers always receive a
+      ## materialized fkImage.
+      imgSp*: ImageSpool
+    of fkNode:
+      nId*: NodeId  ## custom node type (ref object)
+    of fkScene:
+      sId*: SceneId ## custom scene type (ref object)
+    of fkNone:
+      discard
+
+  ImageBoundsPlan* = ref object
+    ## Decided once per scene load, like the fusion plans: an image edge that
+    ## cannot fuse still carries the consumer's useful resolution upstream,
+    ## so the terminal producer decodes bounded instead of at native
+    ## resolution (the `requestedBounds` protocol, docs/value-pipeline.md).
+    ## Static shapes only: a wired rotation degree or resize dimension means
+    ## no plan, never a wrong bound.
+    inputName*: string          ## the consumer input the bounds derive from
+    producerNodeId*: NodeId     ## who may take them
+    fromCanvas*: bool           ## bounds follow the render canvas dimensions
+    fixedWidth*: int            ## a transformer pinned them instead (resize)
+    fixedHeight*: int
+    swapped*: bool              ## a 90/270 rotation sits mid-chain
+    scale*: float               ## static zoom multiplier (zoomPan), >= 1.0
+
+  ImageFusionTier* = enum
+    ## How far a planned image edge gets to skip materialization. Ordered by
+    ## preference; the always-available floor is "no plan at all", which is a
+    ## fully materialized `Value` (docs/value-pipeline.md, principle 3).
+    iftLiveCanvas,   ## the producer writes straight into the render canvas
+    iftOwnedScratch  ## the chain allocates a canvas-sized image it alone owns
+
+  ImageFusionPlan* = ref object
+    ## Decided once per scene load by frameos/planner.nim, from the
+    ## capabilities apps declare in their config.json. Everything here is a
+    ## property of the graph's shape, which is static between deploys; the
+    ## per-render facts (is there a canvas, what does a wired state field say)
+    ## stay cheap runtime checks against this plan.
+    inputName*: string          ## the consumer input the target is offered on
+    tier*: ImageFusionTier
+    fit*: string                ## resolved fit, empty when `fitFromNodeId` is set
+    fitFromNodeId*: NodeId      ## state node to read the fit from, -1 when static
+    defaultFit*: string         ## config.json default, for an empty state read
+    fits*: seq[string]          ## fits both ends of the chain agree on
+    excludedFits*: seq[string]  ## fits the owned-scratch tier must refuse
+    inPlaceNodeIds*: seq[NodeId] ## transformers cleared to mutate in place
+    producerNodeId*: NodeId
+    ## True when the owned-scratch tier was chosen *only* because the terminal
+    ## producer has a node cache — not because a transformer needs something of
+    ## its own to mutate. That distinction matters at render time: an embedded
+    ## cache refuses to store frame-sized images, so above that size there is no
+    ## cache to protect and the live canvas is safe after all.
+    ownedForCache*: bool
+
+  # Runtime state while running the scene (for compiled frames)
+  FrameScene* = ref object of RootObj
+    id*: SceneId
+    isRendering*: bool
+    frameConfig*: FrameConfig
+    logger*: Logger
+    state*: JsonNode
+    refreshInterval*: float
+    ## The interval is a state field (refresh_interval.nim): the key it is
+    ## read back from after every run, and what applies when the state holds
+    ## no usable number. "" = the scene has no such field.
+    refreshIntervalKey*: string
+    refreshIntervalDefault*: float
+    backgroundColor*: Color
+    execNode*: proc(nodeId: NodeId, context: ExecutionContext)
+    getDataNode*: proc(nodeId: NodeId, context: ExecutionContext): Value
+    lastPublicStateUpdate*: float
+    lastPersistedStateUpdate*: float
+    ## Custom event name -> the origins its declaration opts into, on top of
+    ## what every custom event gets (docs/events.md, "Custom events").
+    customEventOrigins*: Table[string, set[EventOrigin]]
+
+  FontStyle* = ref object
+    typeface*: Typeface
+    name*: string
+    size*: float
+    color*: Color
+    underline*: bool
+    strikethrough*: bool
+    borderColor*: Color
+    borderWidth*: int
+
+  AppRoot* = ref object of RootObj
+    nodeId*: NodeId
+    nodeName*: string # used mainly for logging and saving assets
+    appKeyword*: string # "data/unsplash": the folder saved assets group under
+    scene*: FrameScene
+    frameConfig*: FrameConfig
+
+  AppExport* = ref object of RootObj
+    init*: proc (params: Table[string, Value]): AppRoot
+    run*: proc (self: AppRoot, context: ExecutionContext): void
+    get*: proc (self: AppRoot, key: string): Value
+
+  # Exported data/functions for compiled scenes
+  ExportedScene* = ref object of RootObj
+    publicStateFields*: seq[StateField]
+    persistedStateKeys*: seq[string]
+    ## The state key that holds the scene's refresh interval ("" = the scene
+    ## has none and `FrameScene.refreshInterval` is all there is). See
+    ## refresh_interval.nim.
+    refreshIntervalKey*: string
+    refreshIntervalDefault*: float
+    ## The field was added by the runtime rather than declared by the scene:
+    ## it is only persisted once somebody moves it off the scene's default, so
+    ## editing `settings.refreshInterval` keeps working after a redeploy.
+    refreshIntervalImplicit*: bool
+    runEvent*: proc (self: FrameScene, context: ExecutionContext): void
+    render*: proc (self: FrameScene, context: ExecutionContext): Image
+    init*: proc (sceneId: SceneId, frameConfig: FrameConfig, logger: Logger, persistedState: JsonNode): FrameScene
+
+  # Exported data/functions for interpreted scenes, adds some local state that's normally compiled into the scene
+  ExportedInterpretedScene* = ref object of ExportedScene
+    name*: string
+    backgroundColor*: Color
+    refreshInterval*: float
+    nodes*: seq[DiagramNode]
+    edges*: seq[DiagramEdge]
+    apps*: JsonNode
+    stateFields*: seq[StateField] # all state fields, including private ones
+    ## The scene came from the public scene store (`origin.storeSceneId` is
+    ## set): anyone's code, whichever control plane installed it. Trust
+    ## decisions key on this, not on who uploaded the payload.
+    storeOrigin*: bool
+    customEventOrigins*: Table[string, set[EventOrigin]] ## see FrameScene.customEventOrigins
+
+  # Imported node from scenes.json
+  DiagramNode* = ref object of RootObj
+    id*: NodeId
+    data*: JsonNode
+    nodeType*: string
+
+  # Imported edge from scenes.json
+  DiagramEdge* = ref object of RootObj
+    id*: NodeId
+    source*: NodeId
+    sourceHandle*: string
+    target*: NodeId
+    targetHandle*: string
+    data*: JsonNode
+    edgeType*: string
+
+  # Imported settings from scenes.json
+  FrameSceneSettings* = ref object
+    backgroundColor*: Color
+    refreshInterval*: float
+
+  # Imported scene from scenes.json
+  FrameSceneInput* = ref object of RootObj
+    id*: SceneId
+    name*: string
+    nodes*: seq[DiagramNode]
+    edges*: seq[DiagramEdge]
+    apps*: JsonNode
+    fields*: seq[StateField]
+    settings*: FrameSceneSettings
+    ## Template provenance the editor/cloud writes ({href, storeSceneId, version}); nil when absent.
+    origin*: JsonNode
+    ## The scene's custom event declarations ([{name, origins?, …}]); nil when absent.
+    customEvents*: JsonNode
+
+  # Runtime state while running the scene (for interpreted frames), adds cached nodes/edges
+  InterpretedFrameScene* = ref object of FrameScene
+    nodes*: Table[NodeId, DiagramNode]
+    edges*: seq[DiagramEdge]
+    apps*: JsonNode
+    storeOrigin*: bool ## see ExportedInterpretedScene.storeOrigin
+    nextNodeIds*: Table[NodeId, NodeId] # mapping from current node id to next node id for quick lookup
+    eventListeners*: Table[string, seq[NodeId]] # mapping from event name to list of node ids that listen to that event
+    appsByNodeId*: Table[NodeId, AppRoot] # mapping from node id to instantiated app for quick lookup
+    appInputsForNodeId*: Table[NodeId, Table[string, NodeId]] # mapping from node id to app input name to connected node id
+    appInlineInputsForNodeId*: Table[NodeId, Table[string, string]]            # mapping from node id to app input name to inline code
+    codeInputsForNodeId*: Table[NodeId, Table[string, NodeId]] # mapping from code node id to code arg name to connected node id
+    codeInlineInputsForNodeId*: Table[NodeId, Table[string, string]] # mapping from code node id to code arg name to inline code
+    sceneNodes*: Table[NodeId, FrameScene]                                     # cache of instantiated child scenes
+    sceneExportByNodeId*: Table[NodeId, ExportedScene]                         # exported metadata for cached child scenes
+    publicStateFields*: seq[StateField]
+    js*: QuickJS
+    jsReady*: bool
+    jsFuncNameByNode*: Table[NodeId, string]                                   # code-node -> function name
+    codeInlineFuncNameByNodeArg*: Table[NodeId, Table[string, string]]         # code-node arg -> function name
+    appInlineFuncNameByNodeArg*: Table[NodeId, Table[string, string]]          # app/scene field inline -> function name
+    cacheValues*: Table[NodeId, Value]
+    cacheTimes*: Table[NodeId, float]
+    cacheKeys*: Table[NodeId, JsonNode]
+    cacheExprs*: Table[NodeId, JsonNode]
+    imageFusionPlans*: Table[NodeId, ImageFusionPlan] # consumer node -> planned image edge
+    imageBoundsPlans*: Table[NodeId, ImageBoundsPlan] # consumer node -> bounded unfused edge
+    runNodeStack*: seq[NodeId] # nodes currently inside runNode, outermost first (recursion guard)
+
+  # Context passed around during execution of a node/event in a scene
+  ExecutionContext* = ref object
+    scene*: FrameScene
+    image*: Image
+    hasImage*: bool
+    event*: string
+    payload*: JsonNode
+    parent*: ExecutionContext
+    loopIndex*: int
+    loopKey*: string
+    nextSleep*: float
+    # Set while resolving an image input whose consumer will draw the result
+    # onto the canvas full-frame: producers may decode straight into
+    # `decodeTargetImage` with `decodeTargetScalingMode` (cover/contain/
+    # stretch) and return it, skipping a full-size intermediate copy.
+    decodeTargetImage*: Image
+    decodeTargetScalingMode*: string
+    # Same hint, for a producer whose own node cache is on. Handing such a
+    # producer the live canvas is not allowed (its cache would hold the
+    # canvas and redraw it onto itself on every hit), but the decode still
+    # has to be bounded — a native-resolution intermediate is what OOMs an
+    # ESP32. The producer allocates this size itself, decodes into it with
+    # `decodeTargetScalingMode`, and caches that instead. Allocating here
+    # would waste a canvas-sized image on every cache HIT, when the
+    # producer never runs.
+    decodeTargetWidth*: int
+    decodeTargetHeight*: int
+    # The node the target is addressed to. The hint travels on the context, so
+    # without this it is a broadcast: any producer that happened to run while
+    # one was in flight could take a target meant for a different edge. The
+    # planner names the terminal producer, and `takeDecodeTarget` hands the
+    # target only to that node.
+    decodeTargetNodeId*: NodeId
+    # True when the target is one the chain allocated for itself, and so is
+    # freshly transparent. It matters to producers that COMPOSITE rather than
+    # overwrite — an SVG rasterizer, say: onto transparency it is bit-identical
+    # to rendering standalone, while onto a canvas that already has content the
+    # per-path rounding differs and, after dithering, moves a lot of pixels.
+    decodeTargetOwned*: bool
+    # Transformers the planner cleared to mutate their image input in place and
+    # return the very same image, instead of copying it (the `forwardsTarget`
+    # protocol). Set alongside a decode target and cleared with it; an app must
+    # still check that the target was actually taken before trusting it, which
+    # is what `mayMutateImageInPlace` does.
+    inPlaceImageNodes*: seq[NodeId]
+    # Who actually took the target this pass (0 = nobody). The plan is an
+    # offer, and an unclaimed offer is free by design — which also makes a
+    # producer that silently ignores it invisible. wikicommons allocated its
+    # own 1.7MB target for months of "fused: liveCanvas" inventory rows before
+    # a fragmented heap exposed it; this field is what lets the node profile
+    # say claimed, not just planned.
+    decodeTargetClaimedBy*: NodeId
+    # The requestedBounds protocol (docs/value-pipeline.md): when an image
+    # edge cannot fuse — a 90° rotation between producer and consumer, a
+    # resize, a refused shape — the consumer's useful resolution still
+    # travels up so the producer decodes bounded instead of at native
+    # resolution. Bounds are an upper limit with cover semantics (enough
+    # pixels for any placement into the box, aspect preserved, never
+    # upscaled), addressed and one-shot like the decode target.
+    decodeBoundsWidth*: int
+    decodeBoundsHeight*: int
+    decodeBoundsNodeId*: NodeId
+    decodeBoundsClaimedBy*: NodeId
+
+  # One choice of a "select" state field. Scenes store these either as a plain
+  # string (value doubles as the label) or as {"value": .., "label": ..}; the
+  # parseHook in interpreter.nim accepts both.
+  StateFieldOption* = object
+    value*: string
+    label*: string
+
+  # State field definitions. Used in interpreted scenes, and to show the right form to the user
+  StateField* = ref object
+    name*: string
+    label*: string
+    fieldType*: string
+    value*: JsonNode
+    options*: seq[StateFieldOption]
+    placeholder*: string
+    required*: bool
+    secret*: bool
+    persist*: string
+    access*: string
+    showIf*: JsonNode
+    ## What the runtime uses the field for. "refreshInterval": this field's
+    ## value is the scene's seconds between renders (refresh_interval.nim).
+    role*: string
+
+  RunnerThread* = ref object
+    frameConfig*: FrameConfig
+    logger*: Logger
+    scenes*: Table[SceneId, FrameScene]
+    currentSceneId*: SceneId
+    lastRenderAt*: float
+    when not defined(frameosEmbedded) and not defined(frameosWasm):
+      sleepFuture*: Option[Future[void]]
+    isRendering*: bool = false
+    triggerRenderNext*: bool = false
+    forceSceneReload*: bool = false
+    ## Compiled scenes initialized since their last "open": the generated init
+    ## fires "open" itself, so the runner must not fire it a second time.
+    openedByInit*: seq[SceneId]
+    ## The scene event dispatcher (frameos/event_loop.EventLoop, which imports
+    ## this module — hence the base type). Made by the runner on first use.
+    eventLoop*: RootRef
+    controlCodeRender*: AppRoot
+    controlCodeData*: AppRoot
+    localAccessRender*: AppRoot
+    linkCodeRender*: AppRoot
+    linkCodeQrRender*: AppRoot
+    linkCodeQrData*: AppRoot
+    # data/qr regenerates on every get(); cache the rendered image keyed on
+    # the payload so a pending link code costs one QR render, not one per frame.
+    linkCodeQrImage*: Image
+    linkCodeQrKey*: string
+
+  RunnerControl* = ref object
+    start*: proc(firstSceneId: Option[SceneId])
+
+  ConnectionsState* = ref object
+    lock*: Lock
+    when not defined(frameosEmbedded) and not defined(frameosWasm):
+      items*: seq[WebSocket]
+
+  Server* = ref object
+    frameConfig*: FrameConfig
+    when not defined(frameosEmbedded) and not defined(frameosWasm):
+      # esp_http_server handles HTTP on the embedded firmware's C side.
+      mummy*: mummy.Server
+    httpWorkerThreads*: int
+    runner*: RunnerControl
+    url*: string
+    connectionsState*: ConnectionsState
+
+  FrameOSDriver* = ref object of RootObj
+    name*: string
+
+  Scheduler* = ref object
+    frameConfig*: FrameConfig
+    logger*: Logger
+
+  NetworkStatus* = enum
+    idle, connecting, connected, timeout, error
+
+  HotspotStatus* = enum
+    disabled, enabled, starting, stopping, error
+
+  Network* = ref object
+    status*: NetworkStatus
+    hotspotStatus*: HotspotStatus
+    hotspotStartedAt*: float
+
+  FrameOS* = ref object
+    frameConfig*: FrameConfig
+    logger*: Logger
+    metricsLogger*: MetricsLogger
+    server*: Server
+    runner*: RunnerControl
+    network*: Network

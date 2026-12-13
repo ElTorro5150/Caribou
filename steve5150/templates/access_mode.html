@@ -1,0 +1,23 @@
+{% if access_mode_available %}
+<section id="accessModeCard" class="card hidden">
+  <h2>CSMP Access Mode</h2>
+  <p>Home Network lets people on the local network use CSMP without pairing. Tailscale still requires a passkey.</p>
+  <form id="accessModeForm">
+    <label for="accessMode">Access mode</label>
+    <select id="accessMode">
+      <option value="paired">Require a passkey</option>
+      <option value="home">Open on Home Network</option>
+    </select>
+    <label for="accessModePassword">Access Password:</label>
+    <input id="accessModePassword" type="password" autocomplete="current-password" autocapitalize="none"
+           autocorrect="off" spellcheck="false" minlength="8" maxlength="128" required>
+    <div class="screenControlButtons">
+      <button type="button" id="toggleAccessPassword" class="button secondary"
+              aria-controls="accessModePassword" disabled>Show Password</button>
+      <button type="submit" id="saveAccessMode" class="button primary">Save Access Mode</button>
+    </div>
+  </form>
+  <p id="accessModeMessage" role="status" aria-live="polite"></p>
+</section>
+<script src="{{ url_for('static', filename='caribou-access-mode.js') }}" defer></script>
+{% endif %}

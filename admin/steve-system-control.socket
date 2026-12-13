@@ -1,0 +1,13 @@
+[Unit]
+Description=Steve fixed system-action socket
+[Socket]
+ListenStream=/run/steve-system-control.sock
+SocketUser=root
+SocketGroup=sonic
+SocketMode=0660
+Accept=yes
+MaxConnections=8
+Backlog=8
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

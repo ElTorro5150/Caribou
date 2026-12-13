@@ -1,0 +1,38 @@
+[Unit]
+Description=Caribou Matter screen control
+After=network.target steve-display-schedule.service caribou-restore-backup.service
+ConditionPathExists=/var/lib/steveos/owner-ready
+StartLimitIntervalSec=120
+StartLimitBurst=6
+
+[Service]
+Type=simple
+User=steve
+Group=steve
+WorkingDirectory=/opt/caribou-matter/current
+Environment=MATTER_STORAGE_PATH=/var/lib/caribou-matter
+Environment=HOME=/var/lib/caribou-matter
+StateDirectory=caribou-matter
+StateDirectoryMode=0700
+RuntimeDirectory=caribou-matter
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/caribou-matter/current/node service.js
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=25
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/steveos-ssmp
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

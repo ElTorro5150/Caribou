@@ -1,0 +1,42 @@
+[Unit]
+Description=Steve temporary local touch wake
+DefaultDependencies=no
+After=local-fs.target
+
+
+Before=shutdown.target
+Conflicts=shutdown.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-touch-wake.py --orange-pi-4-pro
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+RuntimeDirectory=steve-touch-wake
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/run/steve-touch-wake
+
+DevicePolicy=closed
+DeviceAllow=/dev/input/by-id/usb-MultimediaLink_Inc._SiS_HID_Touch_Controller-event-if00 r
+
+[Install]
+WantedBy=multi-user.target

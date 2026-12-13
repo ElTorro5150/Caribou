@@ -1,0 +1,382 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b1020;
+  color: #f8fafc;
+}
+
+.startupPreview { display: block; width: 100%; height: auto; border-radius: 12px; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(59, 130, 246, .16), transparent 38rem),
+    #0b1020;
+}
+
+.shell {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 20px;
+}
+
+.hero .mark {
+  display: block;
+  flex: none;
+  width: clamp(52px, 16vw, 74px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.hero > div { min-width: 0; overflow-wrap: anywhere; }
+.hero p { margin-bottom: 0; }
+
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 4px; font-size: clamp(24px, 6vw, 36px); }
+h2 { margin-bottom: 8px; font-size: clamp(22px, 5vw, 30px); }
+.hero p, .card p { color: #cbd5e1; }
+
+.card {
+  background: rgba(15, 23, 42, .92);
+  border: 1px solid #334155;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 18px 55px rgba(0,0,0,.28);
+  margin-bottom: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  border-radius: 16px;
+  min-height: 48px;
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.button:disabled { opacity: .5; cursor: wait; }
+.button.primary { background: #f97316; color: #111827; }
+.button.secondary { background: #334155; color: #f8fafc; }
+.button.compact { width: auto; min-height: 46px; font-size: 15px; }
+
+label { display: block; font-weight: 700; margin: 14px 0 8px; }
+
+input[type="text"], #feed, #accessModePassword {
+  width: 100%;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  padding: 15px;
+  background: #111827;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.timeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+
+input[type="time"] {
+  width: 100%;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  padding: 15px;
+  background: #111827;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 22px;
+}
+
+select {
+  width: 100%;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 14px;
+  background: #111827;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 20px;
+}
+
+.statusGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.statusItem {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #111827;
+}
+
+.statusItem span {
+  display: block;
+  margin-bottom: 5px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.statusItem strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 14px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.toggleRow input[type="checkbox"] {
+  width: 28px;
+  height: 28px;
+  accent-color: #f97316;
+}
+
+.weatherCurrent {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 16px;
+  padding: 16px;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #111827;
+}
+
+.weatherCurrent strong {
+  font-size: clamp(34px, 10vw, 52px);
+  line-height: 1;
+}
+
+.weatherCurrent > span:not(.fineprint) {
+  font-size: 18px;
+  color: #e2e8f0;
+}
+
+.dropZone {
+  display: grid;
+  place-items: center;
+  gap: 7px;
+  min-height: 190px;
+  margin: 18px 0 14px;
+  border: 2px dashed #64748b;
+  border-radius: 20px;
+  background: #111827;
+  text-align: center;
+  padding: 20px;
+  cursor: pointer;
+}
+
+.dropZone strong { font-size: clamp(24px, 6vw, 34px); }
+.dropZone.drag { border-color: #fb923c; background: #172033; }
+.fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.selection {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #111827;
+  border-radius: 14px;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.photoTile {
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  background: #111827;
+}
+
+.photoThumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: #000000;
+}
+
+.photoMeta {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+}
+
+.photoName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.button.danger {
+  background: #7f1d1d;
+  color: #fee2e2;
+}
+
+.photoDelete {
+  width: 100%;
+}
+
+.selection ul, .results ul { margin: 8px 0 0; padding-left: 22px; }
+
+.progressWrap { margin: 18px 0 8px; }
+.progressTrack {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #334155;
+}
+.progressBar { height: 100%; width: 0; background: #22c55e; transition: width .15s linear; }
+
+.notice {
+  padding: 13px 15px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  background: #1e293b;
+  border: 1px solid #475569;
+}
+
+.notice.error { border-color: #ef4444; background: #3f151a; }
+.notice.success { border-color: #22c55e; background: #123522; }
+
+.results { margin-top: 16px; }
+.resultOk { color: #86efac; }
+.resultBad { color: #fca5a5; }
+.fineprint { color: #94a3b8; font-size: 14px; }
+.hidden { display: none !important; }
+
+footer {
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
+  padding: 10px;
+}
+
+@media (min-width: 700px) {
+  .shell { padding-left: 24px; padding-right: 24px; }
+  .card { padding: 28px; }
+  .timeGrid { grid-template-columns: 1fr 1fr; }
+  .statusGrid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Native iOS time controls must fit inside their grid track. */
+.timeGrid > div { min-width: 0; }
+input[type="time"] {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  font-size: 18px;
+}
+input[type="time"]::-webkit-date-and-time-value { min-width: 0; text-align: center; }
+.screenControlButtons { display: grid; gap: 10px; margin-bottom: 12px; }
+.button + .fineprint { margin-top: 10px; }
+.cardHeader > div { min-width: 0; }
+.cardHeader .button.compact, .toggleRow input[type="checkbox"] { flex-shrink: 0; }
+@media (min-width: 700px) {
+  .timeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .screenControlButtons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #resumeDisplayButton { grid-column: 1 / -1; }
+}
+
+.statusItem.wide { grid-column: 1 / -1; }
+
+.navigationButton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-bottom: 10px; }
+
+.card .resultBad { color: #fca5a5; }
+
+.driveGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}.driveCard{background:#17223b;border-radius:14px;padding:16px}.driveCard h3{margin:0 0 8px}.driveCard svg{display:block;width:120px;height:120px;margin:12px auto}.driveCard p{font-size:.95rem;line-height:1.5}
+
+
+#actionConfirmation {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #334155;
+  border-radius: 1rem;
+  background: #111827;
+  color: #f8fafc;
+}
+
+#actionConfirmation::backdrop { background: rgb(3 7 18 / 75%); }
+#actionConfirmationMessage { margin: 0 0 1rem; }
+.confirmationButtons { display: flex; gap: .75rem; justify-content: flex-end; }
+
+/* Keep private inputs aligned with their selects, even when locked or revealed. */
+#subscribe :is(#provider, #feed), #accessModeForm :is(#accessMode, #accessModePassword) {
+  display: block;
+  min-width: 0;
+  min-height: 56px;
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+#subscribe :is(#provider, #feed):focus-visible,
+#accessModeForm :is(#accessMode, #accessModePassword):focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+#accessModeForm :disabled, #subscribe .button:disabled { cursor: not-allowed; }
+#accessModePassword:disabled { color: #94a3b8; border-color: #334155; }
+#accessModeMessage { margin: 12px 0 0; }
+#accessModeMessage:empty { display: none; }
+#feed-help, #feed-message { line-height: 1.45; margin: 0 0 16px; }
+#subscribe .screenControlButtons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#subscribe .screenControlButtons .button { padding-inline: 8px; }
+#calendar-file { display: block; max-width: 100%; margin-bottom: 16px; }
+#systemCard h2 { margin-bottom: 16px; }
+#systemCard a.button, .shell > p > a.button[href="/"] {
+  display: inline-flex;
+  width: auto;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+}
+@media (max-width: 480px) {
+  #systemCard a.button { width: 100%; }
+}

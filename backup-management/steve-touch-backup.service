@@ -1,0 +1,35 @@
+[Unit]
+Description=Steve private external backup and restore worker
+After=steve-firstboot.service steve-backup-recover.service
+Requires=steve-firstboot.service steve-backup-recover.service
+ConditionPathExists=/run/steve-provisioned
+
+[Service]
+Type=oneshot
+User=root
+StateDirectory=steve-backup-panel
+StateDirectoryMode=0700
+Group=root
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup-panel/worker.py run
+ExecStopPost=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup-panel/worker.py recover
+TimeoutStartSec=45min
+TimeoutStopSec=120
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+ReadWritePaths=/var/lib/steve-backup-panel /mnt /srv/assets /srv/frameos/state/steve5150/app
+MemoryMax=256M
+TasksMax=64

@@ -1,0 +1,16 @@
+[Unit]
+Description=Prepare the Orange Pi factory reset and %i photos
+RequiresMountsFor=/run/steve-factory/boot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/lib/steve-factory/factory-reset-request.py %i
+TimeoutStartSec=12s
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/run/steve-factory/boot/boot

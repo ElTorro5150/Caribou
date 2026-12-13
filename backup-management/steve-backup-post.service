@@ -1,0 +1,26 @@
+[Unit]
+Description=Finish recovered slideshow preferences before uploader access
+DefaultDependencies=no
+After=steve-backup-recover.service frameos.service
+Before=steve5150-app.service shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/var/lib/steve-backup-panel/pending-slideshow.json
+
+[Service]
+Type=oneshot
+User=root
+StateDirectory=steve-backup-panel
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup-panel/worker.py post
+TimeoutStartSec=30
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+ReadWritePaths=/var/lib/steve-backup-panel

@@ -1,0 +1,15 @@
+[Unit]
+Description=SteveOS local touch menu socket
+ConditionPathExists=/var/lib/steveos/owner-ready
+
+[Socket]
+ListenStream=127.0.0.1:8788
+Accept=yes
+ExecStartPre=/usr/bin/install -d -m 0755 /run/steve-display-control
+ExecStartPre=/usr/bin/install -d -m 0700 /run/steveos-wifi-picker
+MaxConnections=8
+TriggerLimitIntervalSec=10s
+TriggerLimitBurst=120
+
+[Install]
+WantedBy=sockets.target

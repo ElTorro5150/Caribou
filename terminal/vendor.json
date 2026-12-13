@@ -1,0 +1,9 @@
+{
+  "project": "ble.sh",
+  "upstream": "https://github.com/akinomyoga/ble.sh",
+  "download": "https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz",
+  "version": "0.4.0-nightly+1529427",
+  "sha256": "2462ad9fa4efdbf25cc96a6fb0ce5a91eb30baf69e3e8d09399f2bb6e68ea8c5",
+  "license": "BSD-3-Clause; license files retained inside archive and installed tree",
+  "policy": "Use committed bytes only; no download or automatic update during image assembly or shell startup."
+}

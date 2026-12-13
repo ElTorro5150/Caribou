@@ -1,0 +1,1 @@
+sonic ALL=(root) NOPASSWD: /usr/bin/python3 -I -B /usr/local/libexec/steve-system-control.py restart-frameos, /usr/bin/python3 -I -B /usr/local/libexec/steve-system-control.py reboot, /usr/bin/python3 -I -B /usr/local/libexec/steve-system-control.py shutdown

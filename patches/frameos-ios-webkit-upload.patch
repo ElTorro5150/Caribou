@@ -1,0 +1,20 @@
+diff --git a/frontend/src/utils/uploadFileInChunks.ts b/frontend/src/utils/uploadFileInChunks.ts
+--- a/frontend/src/utils/uploadFileInChunks.ts
++++ b/frontend/src/utils/uploadFileInChunks.ts
+@@ -95,7 +95,15 @@ async function uploadOnce({
+     if (path) {
+       params.set('path', path)
+     }
+     const url = `${frameAssetsApiPath(frameId, suffix)}?${params.toString()}`
+-    const body = file.slice(start, end)
++    const fileChunk = file.slice(start, end)
++    // iOS/WebKit can expose a selected Photos/Files item as a file-backed
++    // Blob that JavaScript can read but XHR may transmit as an empty body.
++    // Materialise each already-bounded chunk into ordinary browser memory
++    // before xhr.send(). The copy is limited to chunkSize (512 KiB by
++    // default), so this does not turn a large upload into one large allocation.
++    const body = new Blob([await fileChunk.arrayBuffer()], {
++      type: fileChunk.type || file.type || 'application/octet-stream',
++    })
+ 
+     let response: ChunkResponse | null = null

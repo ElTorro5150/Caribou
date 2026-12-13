@@ -1,0 +1,14 @@
+/Inputs/
+/Artifacts/
+*.p7m
+*.key
+*.pem
+*.img
+*.zst
+*.7z.*
+*.qcow2
+*.env
+__pycache__/
+node_modules/
+*.pyc
+.DS_Store

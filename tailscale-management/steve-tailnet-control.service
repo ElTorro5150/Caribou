@@ -1,0 +1,33 @@
+[Unit]
+Description=Steve owner remote upload control
+DefaultDependencies=no
+After=local-fs.target steve-firstboot.service steve-backup-recover.service
+Requires=steve-firstboot.service steve-backup-recover.service
+Before=shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/run/steve-provisioned
+
+[Service]
+Type=simple
+User=root
+Group=sonic
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-tailnet/broker.py
+RuntimeDirectory=steve-tailnet-control
+RuntimeDirectoryMode=0750
+StateDirectory=steve-tailnet-owner
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/steve-tailnet-owner /var/lib/steve-tailnet-public /var/lib/steve-backup-panel
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

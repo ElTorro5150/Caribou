@@ -1,0 +1,26 @@
+[Unit]
+Description=Refresh Caribou calendar subscriptions
+After=network-online.target
+ConditionPathExists=/var/lib/steveos/owner-ready
+
+[Service]
+Type=oneshot
+User=steve
+Group=steve
+WorkingDirectory=/srv/frameos/steve5150/app
+EnvironmentFile=/etc/steveos/ssmp.env
+Environment=PYTHONPATH=/srv/frameos/steve5150/app:/srv/frameos/steve5150/app/calendar-deps
+ExecStart=/usr/bin/python3 -P -B -m steve5150.calendar_connections
+StateDirectory=steveos-ssmp
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=50
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

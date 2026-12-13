@@ -1,0 +1,15 @@
+[Unit]
+Description=Steve read-only backup drive status request
+DefaultDependencies=no
+After=local-fs.target steve-firstboot.service steve-backup-recover.service
+Requires=steve-firstboot.service steve-backup-recover.service
+Before=shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/run/steve-provisioned
+
+[Path]
+PathChanged=/srv/assets/.steve-control/backup-status-request
+Unit=steve-backup-status.service
+
+[Install]
+WantedBy=multi-user.target

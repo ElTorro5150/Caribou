@@ -1,0 +1,11 @@
+[Unit]
+Description=Steve local touchscreen upload Wi-Fi control
+
+[Socket]
+ListenStream=/run/steve-upload-wifi/control.sock
+SocketMode=0600
+DirectoryMode=0700
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

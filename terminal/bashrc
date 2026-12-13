@@ -1,0 +1,4 @@
+# Steve terminal defaults, installed with the OS; interactive sessions only.
+if [ -n "$BASH_VERSION" ] && [ -r /usr/share/steve-terminal/init.bash ]; then
+    . /usr/share/steve-terminal/init.bash
+fi

@@ -1,0 +1,35 @@
+[Unit]
+Description=Steve private remote photo uploader
+After=network.target tailscaled.service steve-firstboot.service steve-backup-recover.service steve-backup-post.service
+Wants=tailscaled.service
+Requires=steve-backup-recover.service steve-backup-post.service
+ConditionPathExists=/run/steve-provisioned
+ConditionPathExists=/var/lib/steve-tailnet-public/remote.json
+ConditionPathExists=/var/lib/steve-tailnet-public/enabled
+
+[Service]
+Type=simple
+User=sonic
+Group=sonic
+WorkingDirectory=/srv/frameos/steve5150/app
+EnvironmentFile=/srv/frameos/steve5150/config.env
+ExecStart=/srv/frameos/steve5150/venv/bin/gunicorn --no-control-socket --workers 1 --threads 2 --bind 127.0.0.1:5152 --timeout 180 steve5150.tailnet_wsgi:app
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/assets /srv/frameos/state/steve5150/app /srv/frameos/state/steve5150/staging
+InaccessiblePaths=/srv/frameos/state/steve5150/caddy-data /srv/frameos/state/steve5150/caddy-config
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryHigh=256M
+MemoryMax=384M
+TasksMax=96
+
+[Install]
+WantedBy=multi-user.target

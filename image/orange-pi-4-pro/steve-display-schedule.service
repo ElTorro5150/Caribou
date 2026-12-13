@@ -1,0 +1,34 @@
+[Unit]
+Description=Steve Display Schedule Check
+After=local-fs.target steveos-frameos-smoke.service steve-touch-wake.service
+Wants=steveos-frameos-smoke.service steve-touch-wake.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=TZ=America/Chicago
+Environment=PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-touch-schedule.py --orange-pi-4-pro --release /opt/steveos/frameos-smoke --schedule-file /etc/steveos/display-schedule.json
+TimeoutStartSec=20
+RuntimeDirectory=steve-display-control
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+ReadWritePaths=/run/steve-display-control
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+ReadOnlyPaths=/opt/steveos/frameos-smoke /etc/steveos /usr/local/libexec
+
+DevicePolicy=closed
+DeviceAllow=/dev/dri/card0 rw

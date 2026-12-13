@@ -1,0 +1,18 @@
+[Unit]
+Description=Restore the Caribou factory system
+ConditionKernelCommandLine=steveos.factory_reset=1
+After=local-fs.target systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+UMask=0077
+PrivateMounts=yes
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=infinity
+ExecStartPre=/usr/bin/udevadm settle --timeout=15
+ExecStart=/usr/bin/python3 -I -B /usr/lib/steve-factory/factory-reset-recovery.py
+ExecStartPost=/usr/bin/systemctl --no-block reboot
+
+[Install]
+WantedBy=multi-user.target

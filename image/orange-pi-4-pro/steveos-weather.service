@@ -1,0 +1,19 @@
+[Unit]
+Description=SteveOS loopback weather and clock feed
+[Service]
+User=steve
+Group=steve
+StateDirectory=steveos-weather
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steveos-weather/steveos-weather.py serve
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "archive": {
+    "file": "Caribou_Artwork-boot_splash_icon.zip",
+    "sha256": "c5e12e83129605c42d6c306a58bbd90f058a43ac1f8b9f19f7ff712df715b1d9"
+  },
+  "defaults": {
+    "first_boot_and_fallback_splash": "General splashes/Paper-cut Caribou Across the Midnight Fjord.png",
+    "app_icon": "Bootloader and icons/Midnight caribou on a cranberry ribbon.png",
+    "bootloader_screen": "Bootloader and icons/Midnight Caribou on a Ribbon.png"
+  },
+  "random_pool": {
+    "directory": "General splashes",
+    "exclude": [
+      "General splashes/Paper-cut Caribou Across the Midnight Fjord.png"
+    ]
+  },
+  "reference_only": [
+    "Bootloader and icons/Caribou smart display bootloader.png"
+  ],
+  "holiday_window": {
+    "type": "calendar_week",
+    "week_start": "monday",
+    "timezone": "device_local"
+  },
+  "holidays": [
+    {
+      "id": "new_years_eve",
+      "date": {
+        "type": "fixed",
+        "month_day": "12-31"
+      },
+      "files": [
+        "Holiday splashes/Caribou’s Midnight Cowbell.png"
+      ]
+    },
+    {
+      "id": "lunar_new_year",
+      "date": {
+        "type": "year_table",
+        "by_year": {
+          "2026": "02-17",
+          "2027": "02-06",
+          "2028": "01-26",
+          "2029": "02-13",
+          "2030": "02-03"
+        }
+      },
+      "files": [
+        "Holiday splashes/Caribou Lunar New Year Glow.png"
+      ]
+    },
+    {
+      "id": "st_patricks_day",
+      "date": {
+        "type": "fixed",
+        "month_day": "03-17"
+      },
+      "files": [
+        "Holiday splashes/Caribou at an Irish fiddle session.png"
+      ]
+    },
+    {
+      "id": "swedish_midsummer_eve",
+      "date": {
+        "type": "weekday_in_range",
+        "weekday": "friday",
+        "start": "06-19",
+        "end": "06-25"
+      },
+      "files": [
+        "Holiday splashes/Caribou in golden twilight.png"
+      ]
+    },
+    {
+      "id": "us_independence_day",
+      "date": {
+        "type": "fixed",
+        "month_day": "07-04"
+      },
+      "files": [
+        "Holiday splashes/July 4 The Grill Sergeant Caribou.png"
+      ]
+    },
+    {
+      "id": "talk_like_a_pirate_day",
+      "date": {
+        "type": "fixed",
+        "month_day": "09-19"
+      },
+      "files": [
+        "Holiday splashes/Pirate Caribou Rings the Cowbell.png"
+      ]
+    },
+    {
+      "id": "dia_de_muertos",
+      "date": {
+        "type": "fixed",
+        "month_day": "11-02"
+      },
+      "files": [
+        "Holiday splashes/Día de Muertos Caribou Celebration.png"
+      ]
+    },
+    {
+      "id": "diwali",
+      "date": {
+        "type": "year_table",
+        "by_year": {
+          "2026": "11-08",
+          "2027": "10-29",
+          "2028": "10-17",
+          "2029": "11-05",
+          "2030": "10-26"
+        }
+      },
+      "files": [
+        "Holiday splashes/Caribou Diwali Night Glow.png"
+      ]
+    },
+    {
+      "id": "christmas_day",
+      "date": {
+        "type": "fixed",
+        "month_day": "12-25"
+      },
+      "files": [
+        "Holiday splashes/Caribou Crossing a Cranberry Ribbon Bridge.png",
+        "Holiday splashes/Skeptical Caribou in Santa’s Chimney.png",
+        "Holiday splashes/Christmas Golden cowbell on the paper tree.png",
+        "Holiday splashes/Christmas Brass cowbell beneath the green aurora.png"
+      ]
+    }
+  ]
+}

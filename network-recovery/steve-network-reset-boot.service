@@ -1,0 +1,39 @@
+[Unit]
+Description=Steve recover interrupted network reset before networking
+After=local-fs.target steve-firstboot.service
+Requires=steve-firstboot.service
+Before=NetworkManager.service networking.service wpa_supplicant.service
+ConditionPathExists=/var/lib/steve-network-reset/baseline-metadata.json
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-network-recovery/reset_control.py recover-boot
+RemainAfterExit=yes
+TimeoutStartSec=30
+RuntimeDirectory=steve-network-reset
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/etc /var/lib/NetworkManager /var/lib/steve-network-reset /run
+ReadOnlyPaths=/etc/ssh /etc/ssl /etc/machine-id /etc/hostname /etc/hosts /etc/systemd
+InaccessiblePaths=/srv /mnt /home /root
+DevicePolicy=closed
+MemoryMax=128M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+[ "$#" -eq 2 ] || exit 64
+exec /usr/bin/env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/srv/frameos/tools/heif-modern-v1/lib LIBHEIF_PLUGIN_PATH=/srv/frameos/tools/heif-modern-v1/plugins /srv/frameos/tools/heif-modern-v1/bin/heif-dec --quiet --png-compression-level 1 "$1" "$2"

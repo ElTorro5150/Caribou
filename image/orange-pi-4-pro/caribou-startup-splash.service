@@ -1,0 +1,22 @@
+[Unit]
+Description=Caribou startup artwork
+After=local-fs.target dev-fb0.device
+Before=steveos-owner-setup.service steveos-frameos-smoke.service
+ConditionPathExists=/dev/fb0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=steve
+SupplementaryGroups=video
+StateDirectory=caribou-splash
+StateDirectoryMode=0700
+Environment=PYTHONPATH=/srv/frameos/steve5150/app/arm64-runtime
+ExecStart=/usr/bin/python3 -P -B /usr/local/libexec/caribou-startup-splash.py
+TimeoutStartSec=18s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

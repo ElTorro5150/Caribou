@@ -1,0 +1,664 @@
+# FrameOS embedded runtime: Nim renderer plus interpreted scenes via QuickJS.
+#
+# Compiled with `--os:freertos --cpu:esp --compileOnly` into C and built as
+# the ESP-IDF component embedded/esp32/components/frameos_nim (see
+# embedded/esp32/build_nim.sh). The firmware drives it through the small
+# C API below; pixie does the rendering, the Nim heap lives in PSRAM via
+# -d:useMalloc + CONFIG_SPIRAM_USE_MALLOC.
+#
+# Rendering picks the first available source:
+#   1. interpreted scenes loaded through fos_nim_load_scenes (QuickJS + the
+#      AOT app library, hot-updatable from the backend without reflashing)
+#   2. the baked demo scene in embedded_scene.nim
+
+import std/[math, monotimes, options, strformat, times]
+import pixie
+
+import embedded_scene
+import embedded_runtime
+from frameos/apps import applyServiceSettings
+import frameos/utils/dither
+import frameos/utils/image as frameos_image
+import frameos/utils/memory
+
+# `log` comes from embedded_runtime (same frameos_nim_log_hook C hook).
+
+# ------------------------------------------------------------------- state
+
+var
+  frameWidth = 0   # panel dimensions — what the packed buffer is shaped for
+  frameHeight = 0
+  frameRotate = 0  # 0/90/180/270; scenes render at the rotated dimensions
+  frameName = ""
+  renderCount = 0
+  lastRenderMs = 0
+  infoBuffer: string
+  sceneInfoBuffer: string
+  sceneStateBuffer: string
+
+proc sceneWidth(): int {.inline.} =
+  if frameRotate in [90, 270]: frameHeight else: frameWidth
+
+proc sceneHeight(): int {.inline.} =
+  if frameRotate in [90, 270]: frameWidth else: frameHeight
+
+# Map a SOURCE pixel (scene-rendered image, rotated dims) to its PANEL
+# coordinates. Matches utils/image.rotateDegrees, which the Pi runner applies
+# to the finished frame — here the packers apply the mapping per pixel so a
+# second full-frame image is never allocated (rotating 1200x1600 RGBA
+# out-of-place costs 7.7MB, which OOMs the 16MB-PSRAM boards mid-pack).
+proc panelCoords(x, y, srcW, srcH: int): tuple[px, py: int] {.inline.} =
+  case frameRotate
+  of 90: (srcH - 1 - y, x)
+  of 180: (srcW - 1 - x, srcH - 1 - y)
+  of 270: (y, srcW - 1 - x)
+  else: (x, y)
+
+# --------------------------------------------------------- out-of-memory
+# The patched allocator (src/embedded/patched_malloc.nim via config.nims)
+# survives a failed allocation by releasing a 1MB PSRAM reserve
+# (frameos_nim_glue.c) and retrying. After each render we check whether the
+# reserve was consumed, shed memory and re-arm it, so a single oversized
+# frame degrades instead of rebooting the device.
+
+proc armEmergencyReserve() {.importc: "fos_nim_arm_emergency_reserve", cdecl.}
+proc emergencyReserveUsed(): bool {.importc: "fos_nim_emergency_reserve_used", cdecl.}
+proc emergencyReserveDetail(need, freeBytes, largest: var csize_t) {.
+  importc: "fos_nim_emergency_reserve_detail", cdecl.}
+
+proc recoverEmergencyReserve(where: string) =
+  if emergencyReserveUsed():
+    # Name the request: which allocation could not be served, and whether
+    # it was a shortage (free < need) or fragmentation (free > need > largest
+    # block). The 2026-08-27 E1004 logged this line on every Weather render
+    # with 2.3 MB free before the pass — the size is what tells a strip mask
+    # from a JS string from a glyph.
+    var need, freeBytes, largest: csize_t
+    emergencyReserveDetail(need, freeBytes, largest)
+    log("memory pressure: emergency heap reserve was needed during " & where &
+        " (a " & $need & "-byte request with " & $freeBytes & " bytes free, largest block " &
+        $largest & "); collecting and re-arming")
+    GC_fullCollect()
+    armEmergencyReserve()
+
+# ------------------------------------------------------- dither + packing
+# Floyd–Steinberg to packed 1bpp (white=1, MSB first) — the format the
+# Waveshare EPD_7in5_V2 driver expects. Kept here for the embedded runtime;
+# the Linux build has its own packing in drivers/waveshare.
+#
+# These four procs are where `forEachPaletteDithered` / `forEachGrayDithered`
+# expand, i.e. the per-pixel loop of every render: ~1.92 M iterations on a
+# 13.3" panel, measured at ~22 s per render on the E1004 (2026-08-27 log,
+# "dither+pack 21646 ms") — as long as the scene render itself. The whole
+# firmware is built `--opt:size -d:release`, which keeps every bounds, range
+# and overflow check on and asks GCC for -Os; both are right for a firmware
+# image and wrong for this one loop. So: checks off across the four procs
+# (the loops index through unchecked pointers already, and every value the
+# checks would guard is clipped by construction), and GCC's per-function
+# optimize attribute so the loop is compiled at -O2 while the rest of the
+# image stays small. The output is bit-identical (utils/tests/test_dither.nim
+# pins it against the in-place reference); the gain has to be read off the
+# next "dither+pack" log line, a laptop cannot measure it.
+when defined(frameosEmbedded):
+  {.pragma: hotLoop, codegenDecl: "__attribute__((optimize(\"O2\"))) $# $#$#".}
+else:
+  {.pragma: hotLoop.}
+
+{.push boundChecks: off, overflowChecks: off, rangeChecks: off.}
+
+proc packImage1bpp(image: Image; buf: ptr UncheckedArray[uint8]; bufLen: int): bool {.hotLoop.} =
+  let
+    width = image.width
+    height = image.height
+    rowBytes = (frameWidth + 7) div 8
+  if rowBytes * frameHeight != bufLen:
+    log(&"pack: buffer mismatch, want {rowBytes * frameHeight} bytes, got {bufLen}")
+    return false
+
+  var
+    currentError = newSeq[float32](width + 2)
+    nextError = newSeq[float32](width + 2)
+
+  for i in 0 ..< bufLen:
+    buf[i] = 0
+
+  # Dither in source scan order (the error kernel follows the rendered
+  # image); each output bit lands at its rotated panel position.
+  for y in 0 ..< height:
+    for x in 0 ..< width:
+      let pixel = image.unsafe[x, y]
+      let gray = (pixel.r.float32 * 0.299f + pixel.g.float32 * 0.587f +
+                  pixel.b.float32 * 0.114f) / 255.0f + currentError[x + 1]
+      let white = gray >= 0.5f
+      if white:
+        let (px, py) = panelCoords(x, y, width, height)
+        buf[py * rowBytes + (px shr 3)] = buf[py * rowBytes + (px shr 3)] or
+          (0x80'u8 shr (px and 7))
+      let error = gray - (if white: 1.0f else: 0.0f)
+      currentError[x + 2] += error * 7.0f / 16.0f
+      nextError[x] += error * 3.0f / 16.0f
+      nextError[x + 1] += error * 5.0f / 16.0f
+      nextError[x + 2] += error * 1.0f / 16.0f
+    swap(currentError, nextError)
+    for i in 0 ..< nextError.len:
+      nextError[i] = 0
+
+  true
+
+proc copyPacked(pixels: seq[uint8]; buf: ptr UncheckedArray[uint8]; bufLen: int): bool =
+  if pixels.len != bufLen:
+    log(&"pack: buffer mismatch, want {pixels.len} bytes, got {bufLen}")
+    return false
+  for i in 0 ..< bufLen:
+    buf[i] = pixels[i]
+  true
+
+# The packers below all stream: two rows of dither state beside the canvas
+# (`forEachPaletteDithered` / `forEachGrayDithered` in utils/dither), the
+# canvas read through pixie's accessors and never written. That is what lets
+# the canvas be a 16-bit image — the colour it holds stays 5/6-bit while the
+# diffused error keeps full precision — and it is also what removed the
+# per-render full-frame scratch the old versions needed (an 8-byte float per
+# pixel for grey, a full RGBA copy for the two-plane panels).
+
+proc packImageGray(image: Image; buf: ptr UncheckedArray[uint8]; bufLen: int; maxValue: uint8): bool {.hotLoop.} =
+  let
+    width = image.width
+    height = image.height
+    pixelsPerByte = if maxValue <= 3: 4 else: 2
+    bits = if maxValue <= 3: 2 else: 4
+    rowBytes = (frameWidth + pixelsPerByte - 1) div pixelsPerByte
+  if rowBytes * frameHeight != bufLen:
+    log(&"pack gray: buffer mismatch, want {rowBytes * frameHeight} bytes, got {bufLen}")
+    return false
+
+  for i in 0 ..< bufLen:
+    buf[i] = 0
+  image.forEachGrayDithered(maxValue.int, x, y, level):
+    let
+      (px, py) = panelCoords(x, y, width, height)
+      outIndex = py * rowBytes + px div pixelsPerByte
+    if bits == 2:
+      buf[outIndex] = buf[outIndex] or ((level.uint8 and 0b11'u8) shl (6 - (px mod 4) * 2))
+    else:
+      buf[outIndex] = buf[outIndex] or ((level.uint8 and 0x0F'u8) shl (if (px mod 2) == 0: 4 else: 0))
+  true
+
+proc packImageDual1bpp(
+    image: Image;
+    buf: ptr UncheckedArray[uint8];
+    bufLen: int;
+    accentIsRed: bool
+  ): bool {.hotLoop.} =
+  let
+    width = image.width
+    height = image.height
+    packedRowBytes = (frameWidth + 7) div 8
+    planeBytes = packedRowBytes * frameHeight
+  if planeBytes * 2 != bufLen:
+    log(&"pack dual: buffer mismatch, want {planeBytes * 2} bytes, got {bufLen}")
+    return false
+
+  let palette = @[(0, 0, 0), (255, if accentIsRed: 0 else: 255, 0), (255, 255, 255)]
+  for i in 0 ..< bufLen:
+    buf[i] = 0
+  image.forEachPaletteDithered(palette, x, y, index):
+    let
+      black: uint8 = if index == 0: 0'u8 else: 1'u8
+      accent: uint8 = if index == 1: 0'u8 else: 1'u8
+      (px, py) = panelCoords(x, y, width, height)
+      outputIndex = py * packedRowBytes + px div 8
+      shift = 7 - (px mod 8)
+    buf[outputIndex] = buf[outputIndex] or (black shl shift)
+    buf[planeBytes + outputIndex] = buf[planeBytes + outputIndex] or (accent shl shift)
+  true
+
+proc packImagePalette(
+    image: Image;
+    buf: ptr UncheckedArray[uint8];
+    bufLen: int;
+    palette: seq[(int, int, int)]
+  ): bool {.hotLoop.} =
+  let
+    width = image.width
+    height = image.height
+    bits = if palette.len <= 2: 1 elif palette.len <= 4: 2 elif palette.len <= 16: 4 else: 8
+    pixelsPerByte = if palette.len <= 2: 8 elif palette.len <= 4: 4 elif palette.len <= 16: 2 else: 1
+    rowBytes = (frameWidth + pixelsPerByte - 1) div pixelsPerByte
+
+  if rowBytes * frameHeight != bufLen:
+    log(&"pack palette: buffer mismatch, want {rowBytes * frameHeight} bytes, got {bufLen}")
+    return false
+
+  for i in 0 ..< bufLen:
+    buf[i] = 0
+
+  image.forEachPaletteDithered(palette, x, y, index):
+    let
+      (px, py) = panelCoords(x, y, width, height)
+      outputIndex = py * rowBytes + px div pixelsPerByte
+    case bits:
+    of 8:
+      buf[outputIndex] = index.uint8
+    of 4:
+      let bitPosition = (1 - (px mod 2)) * 4
+      buf[outputIndex] = buf[outputIndex] or (index shl bitPosition).uint8
+    of 2:
+      let bitPosition = (3 - (px mod 4)) * 2
+      buf[outputIndex] = buf[outputIndex] or (index shl bitPosition).uint8
+    of 1:
+      let bitPosition = (7 - px) mod 8
+      buf[outputIndex] = buf[outputIndex] or (index shl bitPosition).uint8
+    else:
+      discard
+
+  true
+
+{.pop.}
+
+proc fos_nim_set_status_info_impl(infoJson: cstring) {.exportc, cdecl.} =
+  ## The facts the built-in status screen prints when no interpreted scene is
+  ## loaded (embedded_scene.nim): name, panel, ip, cloud state… — pushed by
+  ## fos_client.c before a pass that will draw it. Cheap to call; nothing is
+  ## rendered here.
+  if infoJson != nil and infoJson.len > 0:
+    setStatusInfo($infoJson)
+
+proc renderFrameImage(): tuple[image: Image, source: string] =
+  let interpreted = renderCurrentScene()
+  if interpreted.isSome:
+    return (interpreted.get(), "interpreted scene \"" & currentSceneName() & "\"")
+  (renderDemoInto(renderCanvas(), frameName, renderCount + 1), "status screen")
+
+proc packImageForFormat(
+    image: Image;
+    buf: ptr UncheckedArray[uint8];
+    bufLen: int;
+    pixelFormat: int
+  ): bool =
+  case pixelFormat:
+  of 1:
+    packImage1bpp(image, buf, bufLen)
+  of 2:
+    packImageDual1bpp(image, buf, bufLen, true)
+  of 3:
+    packImageDual1bpp(image, buf, bufLen, false)
+  of 4:
+    packImageGray(image, buf, bufLen, 3)
+  of 5:
+    packImagePalette(image, buf, bufLen, saturated4ColorPalette)
+  of 6:
+    packImagePalette(image, buf, bufLen, saturated7ColorPalette)
+  of 7:
+    packImagePalette(image, buf, bufLen, spectra6ColorPalette)
+  of 8:
+    packImageGray(image, buf, bufLen, 15)
+  else:
+    log(&"pack: unsupported pixel format {pixelFormat}")
+    false
+
+proc packedLenForFormat(width, height, pixelFormat: int): int =
+  if width <= 0 or height <= 0:
+    return 0
+  case pixelFormat:
+  of 1:
+    ((width + 7) div 8) * height
+  of 2, 3:
+    ((width + 7) div 8) * height * 2
+  of 4:
+    ((width + 3) div 4) * height
+  of 5, 6, 7, 8:
+    ((width + 1) div 2) * height
+  else:
+    0
+
+proc renderBufferAlloc(len: csize_t): pointer {.importc: "frameos_nim_alloc_render_buffer".}
+proc renderBufferFree(p: pointer) {.importc: "frameos_nim_free_render_buffer".}
+
+# ------------------------------------------------------------------ C API
+
+proc fos_nim_init_impl(width, height: cint; name: cstring; maxHttpResponseBytes: cint,
+    rotate: cint): bool {.exportc, cdecl.} =
+  frameWidth = width.int
+  frameHeight = height.int
+  frameRotate = ((rotate.int mod 360) + 360) mod 360
+  if frameRotate notin [0, 90, 180, 270]:
+    frameRotate = 0
+  frameName = $name
+  try:
+    when defined(memProbe): memProbe("INIT start")
+    armEmergencyReserve()
+    when defined(memProbe): memProbe("INIT after armEmergencyReserve")
+    initRuntime(frameWidth, frameHeight, frameName, maxHttpResponseBytes.int, frameRotate)
+    when defined(memProbe): memProbe("INIT after initRuntime")
+    initScene()
+    when defined(memProbe): memProbe("INIT after initScene")
+    log(&"nim runtime initialized: {frameWidth}x{frameHeight} rotate={frameRotate} " &
+        &"\"{frameName}\", nim {NimVersion}")
+    true
+  except Defect as e:
+    log("nim init failed (defect): " & e.msg)
+    false
+  except CatchableError as e:
+    log("nim init failed: " & e.msg)
+    false
+
+proc fos_nim_apply_service_settings_impl(payload: cstring) {.exportc, cdecl.} =
+  ## The firmware's settings poll (fos_settings.c) delivered the cloud-owned
+  ## service settings. `payload` is the pull's `settings` object — group →
+  ## field → value — for the six groups of docs/cloud-frames.md; every one of
+  ## them absent from it is deleted, and `{}` clears them all (what a
+  ## `403 insufficient_scope` means). Never logs a value: the firmware logs the
+  ## group NAMES, and device logs are uploaded to the provider.
+  try:
+    if applyServiceSettings(getFrameConfig(), $payload):
+      log("service settings updated")
+  except Defect as e:
+    log("service settings apply failed (defect): " & e.msg)
+  except CatchableError as e:
+    log("service settings apply failed: " & e.msg)
+
+proc fos_nim_load_scenes_impl(payload: cstring): cint {.exportc, cdecl.} =
+  ## Install interpreted scenes from JSON (backend scenes.json format).
+  ## Returns the number of scenes loaded, 0 on bad payload.
+  try:
+    result = loadScenes($payload).cint
+    recoverEmergencyReserve("scene load")
+  except Defect as e:
+    log("loadScenes failed (defect): " & e.msg)
+    GC_fullCollect()
+    recoverEmergencyReserve("scene load failure")
+    result = 0
+  except CatchableError as e:
+    log("loadScenes failed: " & e.msg)
+    recoverEmergencyReserve("scene load failure")
+    result = 0
+
+proc fos_nim_set_scene_catalog_impl(indexJson: cstring): cint {.exportc, cdecl.} =
+  ## Lazy path: tell the runtime which scenes exist on flash without parsing
+  ## any of them (/state/scenes/index.json). Returns the count, 0 on a bad
+  ## index — the caller then falls back to the combined payload.
+  try:
+    if indexJson == nil:
+      return 0
+    result = setSceneCatalog($indexJson).cint
+  except Defect as e:
+    log("setSceneCatalog failed (defect): " & e.msg)
+    GC_fullCollect()
+    recoverEmergencyReserve("scene catalog failure")
+    result = 0
+  except CatchableError as e:
+    log("setSceneCatalog failed: " & e.msg)
+    result = 0
+
+proc fos_nim_load_scene_impl(payload: cstring): cint {.exportc, cdecl.} =
+  ## Lazy path: make ONE scene resident, replacing whatever was live. The
+  ## previous scene's QuickJS context and app instances are torn down first,
+  ## so holding twenty JS-heavy scenes costs the memory of one.
+  try:
+    if payload == nil:
+      return 0
+    result = (if loadScene($payload): 1 else: 0).cint
+    recoverEmergencyReserve("scene load")
+  except Defect as e:
+    log("loadScene failed (defect): " & e.msg)
+    GC_fullCollect()
+    recoverEmergencyReserve("scene load failure")
+    result = 0
+  except CatchableError as e:
+    log("loadScene failed: " & e.msg)
+    recoverEmergencyReserve("scene load failure")
+    result = 0
+
+proc renderErrorFallback(
+    buf: ptr UncheckedArray[uint8];
+    bufLen: int;
+    pixelFormat: int;
+    message: string
+  ): cint =
+  ## Best-effort error frame after a failed render. Collects first so even
+  ## an OOM-aborted render usually has room for one canvas; gives up (keeps
+  ## the previous panel contents) when it does not.
+  try:
+    GC_fullCollect()
+    # Into the persistent canvas: a fresh full-frame image here is exactly
+    # the allocation an OOM-aborted render could not afford.
+    let image = renderCanvas()
+    image.renderErrorInto(image.width, image.height, message)
+    if not packImageForFormat(image, buf, bufLen, pixelFormat):
+      return 1
+    GC_fullCollect()
+    0
+  except Defect:
+    GC_fullCollect()
+    1
+  except CatchableError:
+    GC_fullCollect()
+    1
+
+proc fos_nim_render_impl(
+    buf: ptr UncheckedArray[uint8];
+    bufLen: csize_t;
+    pixelFormat: cint
+  ): cint {.exportc, cdecl.} =
+  try:
+    # A render request may be the reason C woke the render task. Clear that
+    # stale request before running the scene so only new events raised during
+    # this render can schedule another pass.
+    discard takeRenderRequested()
+    refreshDecodeBudget()
+    let start = getMonoTime()
+    let rendered = renderFrameImage()
+    var image = rendered.image
+    let source = rendered.source
+    let renderedAt = getMonoTime()
+    if not packImageForFormat(image, buf, bufLen.int, pixelFormat.int):
+      return 1
+    # The image is the persistent canvas (or, for a scene that produced its
+    # own, a one-off); dropping our reference and collecting frees the latter
+    # and costs the former nothing.
+    image = nil
+    GC_fullCollect()
+    let packed = getMonoTime()
+    inc renderCount
+    lastRenderMs = ((packed - start).inMilliseconds).int
+    log(&"render #{renderCount} ({source}, fmt={pixelFormat}): render {(renderedAt - start).inMilliseconds} ms, " &
+        &"dither+pack {(packed - renderedAt).inMilliseconds} ms")
+    recoverEmergencyReserve("render")
+    # Many interpreted scene graphs dispatch "render" while responding to the
+    # render event itself. On embedded that should not immediately replay the
+    # same frame and fragment the tiny internal heap.
+    discard takeRenderRequested()
+    result = 0
+  except Defect as e:
+    log("render failed (defect): " & e.msg)
+    result = renderErrorFallback(buf, bufLen.int, pixelFormat.int, "Render failed: " & e.msg)
+    recoverEmergencyReserve("render failure")
+  except CatchableError as e:
+    log("render failed: " & e.msg)
+    result = renderErrorFallback(buf, bufLen.int, pixelFormat.int, "Render failed: " & e.msg)
+    recoverEmergencyReserve("render failure")
+
+proc renderErrorFallbackAlloc(
+    outBuf: var pointer;
+    outLen: var csize_t;
+    pixelFormat: int;
+    message: string
+  ): cint =
+  ## Error-frame fallback for the allocating render path.
+  try:
+    GC_fullCollect()
+    let packedLen = packedLenForFormat(frameWidth, frameHeight, pixelFormat)
+    if packedLen <= 0:
+      return 1
+    let raw = renderBufferAlloc(packedLen.csize_t)
+    if raw == nil:
+      return 1
+    let image = renderCanvas()
+    image.renderErrorInto(image.width, image.height, message)
+    if not packImageForFormat(image, cast[ptr UncheckedArray[uint8]](raw), packedLen, pixelFormat):
+      renderBufferFree(raw)
+      return 1
+    outBuf = raw
+    outLen = packedLen.csize_t
+    GC_fullCollect()
+    0
+  except Defect:
+    GC_fullCollect()
+    1
+  except CatchableError:
+    GC_fullCollect()
+    1
+
+proc fos_nim_render_alloc_impl(
+    outBuf: var pointer;
+    outLen: var csize_t;
+    pixelFormat: cint
+  ): cint {.exportc, cdecl.} =
+  outBuf = nil
+  outLen = 0
+  try:
+    discard takeRenderRequested()
+    refreshDecodeBudget()
+    let start = getMonoTime()
+    let rendered = renderFrameImage()
+    var image = rendered.image
+    let source = rendered.source
+    let renderedAt = getMonoTime()
+    let packedLen = packedLenForFormat(image.width, image.height, pixelFormat.int)
+    if packedLen <= 0:
+      log(&"pack: unsupported pixel format {pixelFormat}")
+      image = nil
+      GC_fullCollect()
+      return 1
+    let raw = renderBufferAlloc(packedLen.csize_t)
+    if raw == nil:
+      log(&"render failed: out of memory for {packedLen} byte packed framebuffer")
+      image = nil
+      GC_fullCollect()
+      return 1
+    let packedBuf = cast[ptr UncheckedArray[uint8]](raw)
+    if not packImageForFormat(image, packedBuf, packedLen, pixelFormat.int):
+      renderBufferFree(raw)
+      image = nil
+      GC_fullCollect()
+      return 1
+    image = nil
+    GC_fullCollect()
+    let packed = getMonoTime()
+    outBuf = raw
+    outLen = packedLen.csize_t
+    inc renderCount
+    lastRenderMs = ((packed - start).inMilliseconds).int
+    log(&"render #{renderCount} ({source}, fmt={pixelFormat}): render {(renderedAt - start).inMilliseconds} ms, " &
+        &"dither+pack {(packed - renderedAt).inMilliseconds} ms")
+    recoverEmergencyReserve("render")
+    discard takeRenderRequested()
+    result = 0
+  except Defect as e:
+    log("render failed (defect): " & e.msg)
+    if outBuf != nil:
+      renderBufferFree(outBuf)
+      outBuf = nil
+    outLen = 0
+    result = renderErrorFallbackAlloc(outBuf, outLen, pixelFormat.int, "Render failed: " & e.msg)
+    recoverEmergencyReserve("render failure")
+  except CatchableError as e:
+    log("render failed: " & e.msg)
+    if outBuf != nil:
+      renderBufferFree(outBuf)
+      outBuf = nil
+    outLen = 0
+    result = renderErrorFallbackAlloc(outBuf, outLen, pixelFormat.int, "Render failed: " & e.msg)
+    recoverEmergencyReserve("render failure")
+
+proc fos_nim_render_1bpp_impl(buf: ptr UncheckedArray[uint8]; bufLen: csize_t): cint {.exportc, cdecl.} =
+  fos_nim_render_impl(buf, bufLen, 1)
+
+proc fos_nim_scene_interval_impl(): cdouble {.exportc, cdecl.} =
+  ## Refresh interval requested by the active interpreted scene, in seconds;
+  ## 0 means "no opinion" (firmware falls back to its configured interval).
+  try:
+    sceneRefreshSeconds().cdouble
+  except Defect as e:
+    log("scene interval failed (defect): " & e.msg)
+    0.cdouble
+  except CatchableError as e:
+    log("scene interval failed: " & e.msg)
+    0.cdouble
+
+proc fos_nim_next_sleep_impl(): cdouble {.exportc, cdecl.} =
+  ## Sleep override set by the just-finished render (logic/nextSleepDuration);
+  ## negative means "no override" and the interval logic applies.
+  try:
+    sceneNextSleepSeconds().cdouble
+  except Defect as e:
+    log("next sleep failed (defect): " & e.msg)
+    -1.cdouble
+  except CatchableError as e:
+    log("next sleep failed: " & e.msg)
+    -1.cdouble
+
+proc fos_nim_render_requested_impl(): bool {.exportc, cdecl.} =
+  ## True once when a scene event (e.g. dispatched "render") asked for a
+  ## redraw; clears the flag.
+  takeRenderRequested()
+
+proc fos_nim_tick_impl(): bool {.exportc, cdecl.} =
+  ## Time passing for the dispatcher's input state (frameos/input_state.nim):
+  ## a held button becomes a `longPress`, then `repeat`s. True when an event
+  ## was made and delivered.
+  try:
+    tickInput()
+  except Defect as e:
+    log("input tick failed (defect): " & e.msg)
+    false
+  except CatchableError as e:
+    log("input tick failed: " & e.msg)
+    false
+
+proc fos_nim_scene_info_json_impl(): cstring {.exportc, cdecl.} =
+  try:
+    sceneInfoBuffer = sceneInfoJson()
+  except Defect as e:
+    log("scene info failed (defect): " & e.msg)
+    sceneInfoBuffer = "{}"
+  except CatchableError as e:
+    log("scene info failed: " & e.msg)
+    sceneInfoBuffer = "{}"
+  sceneInfoBuffer.cstring
+
+proc fos_nim_scene_state_json_impl(): cstring {.exportc, cdecl.} =
+  try:
+    sceneStateBuffer = sceneStateJson()
+  except Defect as e:
+    log("scene state failed (defect): " & e.msg)
+    sceneStateBuffer = "{}"
+  except CatchableError as e:
+    log("scene state failed: " & e.msg)
+    sceneStateBuffer = "{}"
+  sceneStateBuffer.cstring
+
+proc fos_nim_set_scene_impl(sceneId: cstring): bool {.exportc, cdecl.} =
+  try:
+    if sceneId == nil:
+      return false
+    result = selectScene($sceneId)
+    recoverEmergencyReserve("scene switch")
+  except Defect as e:
+    log("set scene failed (defect): " & e.msg)
+    GC_fullCollect()
+    recoverEmergencyReserve("scene switch failure")
+    result = false
+  except CatchableError as e:
+    log("set scene failed: " & e.msg)
+    recoverEmergencyReserve("scene switch failure")
+    result = false
+
+proc fos_nim_info_impl(): cstring {.exportc, cdecl.} =
+  try:
+    infoBuffer = &"nim {NimVersion} + pixie + quickjs, {frameWidth}x{frameHeight}, " &
+                 &"scenes={sceneCount()}, renders={renderCount}, last={lastRenderMs} ms"
+  except Defect, CatchableError:
+    infoBuffer = "info unavailable"
+  infoBuffer.cstring

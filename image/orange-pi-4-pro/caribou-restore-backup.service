@@ -1,0 +1,18 @@
+[Unit]
+Description=Apply or recover a confirmed Caribou backup before starting the frame
+After=local-fs.target steveos-owner-setup.service
+Before=steve5150-app.service steveos-frameos-smoke.service steve-display-schedule.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-restore/caribou-restore-backup.py
+StateDirectory=caribou-restore
+StateDirectoryMode=0700
+UMask=0077
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/steveos-ssmp /var/lib/steveos-weather /var/lib/steveos-frameos-smoke/assets
+TimeoutStartSec=infinity

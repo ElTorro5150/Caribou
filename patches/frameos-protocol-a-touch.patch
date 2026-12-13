@@ -1,0 +1,556 @@
+diff --git a/frameos/src/drivers/evdev/evdev.nim b/frameos/src/drivers/evdev/evdev.nim
+index a0ee3dc9..91a7d987 100644
+--- a/frameos/src/drivers/evdev/evdev.nim
++++ b/frameos/src/drivers/evdev/evdev.nim
+@@ -74,14 +74,32 @@ proc openDevice(device: string, deviceId: int, grabKeyboards: bool): Option[DevS
+     discard close(fd)
+     return none(DevState)
+   var state = DevState(path: device, evdev: evdev, fd: fd)
++
++  let pointerType = pointerTypeOf(evdev)
++  let hasMtSlot = libevdev_has_event_code(evdev, EV_ABS.cuint, ABS_MT_SLOT.cuint)
++  let hasMtX = libevdev_has_event_code(evdev, EV_ABS.cuint, ABS_MT_POSITION_X.cuint)
++  let hasMtY = libevdev_has_event_code(evdev, EV_ABS.cuint, ABS_MT_POSITION_Y.cuint)
++  let hasMtTrackingId = libevdev_has_event_code(evdev, EV_ABS.cuint, ABS_MT_TRACKING_ID.cuint)
++
++  # Protocol A has MT coordinates/tracking ids but no ABS_MT_SLOT. Protocol B
++  # has slots. Both should use the MT axis ranges instead of assuming the
++  # device also exports legacy ABS_X / ABS_Y emulation.
++  let protocolA = pointerType == dptTouch and not hasMtSlot and
++    hasMtX and hasMtY and hasMtTrackingId
++  let useMtAxes = (hasMtSlot or protocolA) and hasMtX and hasMtY
++
++  let xCode = if useMtAxes: ABS_MT_POSITION_X else: ABS_X
++  let yCode = if useMtAxes: ABS_MT_POSITION_Y else: ABS_Y
++
+   state.translator = initDeviceTranslator(
+-    minX = libevdev_get_abs_minimum(evdev, ABS_X).int,
+-    maxX = libevdev_get_abs_maximum(evdev, ABS_X).int,
+-    minY = libevdev_get_abs_minimum(evdev, ABS_Y).int,
+-    maxY = libevdev_get_abs_maximum(evdev, ABS_Y).int,
++    minX = libevdev_get_abs_minimum(evdev, xCode.cuint).int,
++    maxX = libevdev_get_abs_maximum(evdev, xCode.cuint).int,
++    minY = libevdev_get_abs_minimum(evdev, yCode.cuint).int,
++    maxY = libevdev_get_abs_maximum(evdev, yCode.cuint).int,
+     deviceId = deviceId,
+-    pointerType = pointerTypeOf(evdev),
+-    multitouch = libevdev_has_event_code(evdev, EV_ABS.cuint, ABS_MT_SLOT.cuint))
++    pointerType = pointerType,
++    multitouch = hasMtSlot,
++    protocolA = protocolA)
+   if grabKeyboards and isKeyboard(evdev):
+     state.grabbed = libevdev_grab(evdev, LIBEVDEV_GRAB) == 0
+   some(state)
+diff --git a/frameos/src/drivers/evdev/tests/test_translate.nim b/frameos/src/drivers/evdev/tests/test_translate.nim
+index bc6d3d6a..e2a3e6d6 100644
+--- a/frameos/src/drivers/evdev/tests/test_translate.nim
++++ b/frameos/src/drivers/evdev/tests/test_translate.nim
+@@ -258,3 +258,319 @@ block test_a_device_going_away_cancels_its_pointers:
+   let state = initDeviceTranslator(0, 479, 0, 799, deviceId = 3, pointerType = dptTouch)
+   let cancel = state.cancelEvent()
+   doAssert cancel.k == dikPointerCancel and cancel.pointerId == -1 and cancel.deviceId == 3
++
++block test_protocol_a_touchscreen_uses_mt_coordinates_without_abs_xy:
++  # Sonic Pad gt9xxnew_ts, Linux MT Protocol A:
++  # BTN_TOUCH plus ABS_MT_* coordinates, SYN_MT_REPORT, then SYN_REPORT.
++  # This device does NOT provide legacy ABS_X / ABS_Y coordinates.
++  var state = initDeviceTranslator(
++    0, 1024, 0, 600,
++    deviceId = 2,
++    pointerType = dptTouch,
++    protocolA = true
++  )
++
++  let pointerId = 2 * PointersPerDevice + 1
++
++  let events = run(state, [
++    (EvKey, 0x14a, 1),       # BTN_TOUCH down
++    (EvAbs, 0x39, 0),        # ABS_MT_TRACKING_ID
++    (EvAbs, 0x35, 512),      # ABS_MT_POSITION_X
++    (EvAbs, 0x36, 300),      # ABS_MT_POSITION_Y
++    (EvSyn, 2, 0),           # SYN_MT_REPORT
++    (EvSyn, 0, 0),           # SYN_REPORT
++    (EvKey, 0x14a, 0),       # BTN_TOUCH up
++    (EvSyn, 0, 0),           # SYN_REPORT
++  ])
++
++  doAssert events.len == 3
++
++  doAssert events[0].k == dikPointerAbs
++  doAssert events[0].pointerId == pointerId
++  doAssert events[0].pointerType == ord(dptTouch)
++  doAssert events[0].x == scalePointerAxis(512, 0, 1024)
++  doAssert events[0].y == scalePointerAxis(300, 0, 600)
++
++  doAssert events[1].k == dikPointerDown
++  doAssert events[1].pointerId == pointerId
++  doAssert events[1].hasPosition
++  doAssert events[1].x == events[0].x
++  doAssert events[1].y == events[0].y
++
++  doAssert events[2].k == dikPointerUp
++  doAssert events[2].pointerId == pointerId
++
++
++block test_protocol_a_two_contacts_are_separated_by_syn_mt_report:
++  # Two simultaneous contacts from a Protocol-A touchscreen.
++  # There is no ABS_MT_SLOT. SYN_MT_REPORT separates the contacts.
++  var state = initDeviceTranslator(
++    0, 1024, 0, 600,
++    deviceId = 3,
++    pointerType = dptTouch,
++    protocolA = true
++  )
++
++  let first = 3 * PointersPerDevice + 1
++  let second = first + 1
++
++  let events = run(state, [
++    (EvKey, 0x14a, 1),       # BTN_TOUCH down
++
++    (EvAbs, 0x39, 10),       # contact 1 tracking id
++    (EvAbs, 0x35, 200),
++    (EvAbs, 0x36, 150),
++    (EvSyn, 2, 0),           # SYN_MT_REPORT
++
++    (EvAbs, 0x39, 11),       # contact 2 tracking id
++    (EvAbs, 0x35, 800),
++    (EvAbs, 0x36, 450),
++    (EvSyn, 2, 0),           # SYN_MT_REPORT
++
++    (EvSyn, 0, 0),           # SYN_REPORT
++  ])
++
++  doAssert events.len == 4
++
++  doAssert events[0].k == dikPointerAbs
++  doAssert events[0].pointerId == first
++  doAssert events[1].k == dikPointerDown
++  doAssert events[1].pointerId == first
++
++  doAssert events[2].k == dikPointerAbs
++  doAssert events[2].pointerId == second
++  doAssert events[3].k == dikPointerDown
++  doAssert events[3].pointerId == second
++
++block test_protocol_a_accepts_coordinates_before_tracking_id:
++  # The Sonic Pad gt9xxnew_ts has been observed sending the MT coordinates
++  # before ABS_MT_TRACKING_ID within the same Protocol-A contact packet.
++  var state = initDeviceTranslator(
++    0, 1024, 0, 600,
++    deviceId = 4,
++    pointerType = dptTouch,
++    protocolA = true
++  )
++
++  let pointerId = 4 * PointersPerDevice + 1
++
++  let events = run(state, [
++    (EvKey, 0x14a, 1),       # BTN_TOUCH down
++
++    (EvAbs, 0x35, 428),      # ABS_MT_POSITION_X
++    (EvAbs, 0x36, 139),      # ABS_MT_POSITION_Y
++    (EvAbs, 0x39, 49),       # ABS_MT_TRACKING_ID arrives after coordinates
++    (EvSyn, 2, 0),           # SYN_MT_REPORT
++    (EvSyn, 0, 0),           # SYN_REPORT
++
++    (EvKey, 0x14a, 0),       # Sonic Pad empty release frame
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 3
++
++  doAssert events[0].k == dikPointerAbs
++  doAssert events[0].pointerId == pointerId
++  doAssert events[0].x == scalePointerAxis(428, 0, 1024)
++  doAssert events[0].y == scalePointerAxis(139, 0, 600)
++
++  doAssert events[1].k == dikPointerDown
++  doAssert events[1].pointerId == pointerId
++  doAssert events[1].hasPosition
++
++  doAssert events[2].k == dikPointerUp
++  doAssert events[2].pointerId == pointerId
++
++
++block test_protocol_a_contact_moves_across_frames_without_second_down:
++  # One tracked contact remains the same FrameOS pointer across complete
++  # Protocol-A frames. Movement must not synthesize another pointerDown.
++  var state = initDeviceTranslator(
++    0, 1024, 0, 600,
++    deviceId = 5,
++    pointerType = dptTouch,
++    protocolA = true
++  )
++
++  let pointerId = 5 * PointersPerDevice + 1
++
++  var events = run(state, [
++    (EvAbs, 0x39, 7),
++    (EvAbs, 0x35, 100),
++    (EvAbs, 0x36, 200),
++    (EvSyn, 2, 0),
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 2
++  doAssert events[0].k == dikPointerAbs
++  doAssert events[0].pointerId == pointerId
++  doAssert events[1].k == dikPointerDown
++  doAssert events[1].pointerId == pointerId
++
++  events = run(state, [
++    (EvAbs, 0x39, 7),
++    (EvAbs, 0x35, 160),
++    (EvAbs, 0x36, 240),
++    (EvSyn, 2, 0),
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 1
++  doAssert events[0].k == dikPointerAbs
++  doAssert events[0].pointerId == pointerId
++  doAssert events[0].x == scalePointerAxis(160, 0, 1024)
++  doAssert events[0].y == scalePointerAxis(240, 0, 600)
++
++  # An identical frame must not create a move or a second press.
++  events = run(state, [
++    (EvAbs, 0x39, 7),
++    (EvAbs, 0x35, 160),
++    (EvAbs, 0x36, 240),
++    (EvSyn, 2, 0),
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 0
++
++
++block test_protocol_a_tracking_ids_keep_pointer_ids_when_packet_order_changes:
++  # Protocol A has no slot number. Tracking IDs, rather than contact packet
++  # order, must determine stable FrameOS pointer IDs across frames.
++  var state = initDeviceTranslator(
++    0, 1024, 0, 600,
++    deviceId = 6,
++    pointerType = dptTouch,
++    protocolA = true
++  )
++
++  let first = 6 * PointersPerDevice + 1
++  let second = first + 1
++
++  var events = run(state, [
++    (EvAbs, 0x39, 100),
++    (EvAbs, 0x35, 100),
++    (EvAbs, 0x36, 100),
++    (EvSyn, 2, 0),
++
++    (EvAbs, 0x39, 200),
++    (EvAbs, 0x35, 900),
++    (EvAbs, 0x36, 500),
++    (EvSyn, 2, 0),
++
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 4
++  doAssert events[0].pointerId == first
++  doAssert events[1].pointerId == first
++  doAssert events[2].pointerId == second
++  doAssert events[3].pointerId == second
++
++  # Reverse the packet order in the next frame and move both contacts.
++  events = run(state, [
++    (EvAbs, 0x39, 200),
++    (EvAbs, 0x35, 850),
++    (EvAbs, 0x36, 450),
++    (EvSyn, 2, 0),
++
++    (EvAbs, 0x39, 100),
++    (EvAbs, 0x35, 150),
++    (EvAbs, 0x36, 120),
++    (EvSyn, 2, 0),
++
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 2
++
++  var sawFirst = false
++  var sawSecond = false
++
++  for event in events:
++    doAssert event.k == dikPointerAbs
++
++    if event.pointerId == first:
++      sawFirst = true
++      doAssert event.x == scalePointerAxis(150, 0, 1024)
++      doAssert event.y == scalePointerAxis(120, 0, 600)
++
++    elif event.pointerId == second:
++      sawSecond = true
++      doAssert event.x == scalePointerAxis(850, 0, 1024)
++      doAssert event.y == scalePointerAxis(450, 0, 600)
++
++    else:
++      doAssert false
++
++  doAssert sawFirst
++  doAssert sawSecond
++
++
++block test_protocol_a_missing_contact_lifts_while_other_remains:
++  # Every Protocol-A frame describes the complete active contact set. If one
++  # tracking ID disappears while another remains, only the missing contact
++  # must receive pointerUp.
++  var state = initDeviceTranslator(
++    0, 1024, 0, 600,
++    deviceId = 7,
++    pointerType = dptTouch,
++    protocolA = true
++  )
++
++  let first = 7 * PointersPerDevice + 1
++  let second = first + 1
++
++  var events = run(state, [
++    (EvAbs, 0x39, 10),
++    (EvAbs, 0x35, 200),
++    (EvAbs, 0x36, 150),
++    (EvSyn, 2, 0),
++
++    (EvAbs, 0x39, 11),
++    (EvAbs, 0x35, 800),
++    (EvAbs, 0x36, 450),
++    (EvSyn, 2, 0),
++
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 4
++
++  # Next complete frame contains only contact 11.
++  events = run(state, [
++    (EvAbs, 0x39, 11),
++    (EvAbs, 0x35, 800),
++    (EvAbs, 0x36, 450),
++    (EvSyn, 2, 0),
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 1
++  doAssert events[0].k == dikPointerUp
++  doAssert events[0].pointerId == first
++
++  # The remaining contact keeps its original pointer ID and can still move.
++  events = run(state, [
++    (EvAbs, 0x39, 11),
++    (EvAbs, 0x35, 820),
++    (EvAbs, 0x36, 470),
++    (EvSyn, 2, 0),
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 1
++  doAssert events[0].k == dikPointerAbs
++  doAssert events[0].pointerId == second
++  doAssert events[0].x == scalePointerAxis(820, 0, 1024)
++  doAssert events[0].y == scalePointerAxis(470, 0, 600)
++
++  # Finally the real Sonic Pad-style empty release frame ends contact 11.
++  events = run(state, [
++    (EvKey, 0x14a, 0),
++    (EvSyn, 0, 0),
++  ])
++
++  doAssert events.len == 1
++  doAssert events[0].k == dikPointerUp
++  doAssert events[0].pointerId == second
+diff --git a/frameos/src/drivers/evdev/translate.nim b/frameos/src/drivers/evdev/translate.nim
+index 6e45f314..fef05976 100644
+--- a/frameos/src/drivers/evdev/translate.nim
++++ b/frameos/src/drivers/evdev/translate.nim
+@@ -35,12 +35,20 @@ type
+     minX*, maxX*, minY*, maxY*: int
+     pointerType*: DriverPointerType
+     multitouch: bool ## ABS_MT_SLOT: protocol B, a contact per slot
++    protocolA: bool  ## MT coordinates without ABS_MT_SLOT; contacts end at SYN_MT_REPORT
+     lastX, lastY: int
+     hasX, hasY, absMoved, relMoved: bool
+     relX, relY: int
+     wheelX, wheelY: int
+     slot: int
+     slots: array[MaxSlots, SlotState]
++
++    # Protocol-A builds one contact at a time between SYN_MT_REPORT markers.
++    # Tracking ids let us map those contacts onto stable FrameOS pointer ids.
++    protocolATrackingId: int
++    protocolAX, protocolAY: int
++    protocolAHasX, protocolAHasY: bool
++    protocolASeen: array[MaxSlots, bool]
+     # Key and button events of the input frame being read, held until its
+     # SYN_REPORT so they follow the frame's position. A touchscreen reports
+     # BTN_TOUCH ahead of the coordinates it belongs to; sent as it arrived, the
+@@ -55,9 +63,11 @@ type
+                   ## per event (a mouse sends hundreds a second)
+ 
+ proc initDeviceTranslator*(minX, maxX, minY, maxY: int, deviceId = 0,
+-                           pointerType = dptMouse, multitouch = false): DeviceTranslator =
++                           pointerType = dptMouse, multitouch = false,
++                           protocolA = false): DeviceTranslator =
+   result = DeviceTranslator(deviceId: deviceId, minX: minX, maxX: maxX, minY: minY, maxY: maxY,
+-    pointerType: pointerType, multitouch: multitouch)
++    pointerType: pointerType, multitouch: multitouch, protocolA: protocolA,
++    protocolATrackingId: -1)
+   for slot in result.slots.mitems:
+     slot.trackingId = -1
+ 
+@@ -131,7 +141,7 @@ proc flush(state: var DeviceTranslator, output: var seq[DriverInputEvent]) =
+   # One move per input frame, from THIS device's latest absolute X/Y (keyed
+   # on ABS_X/ABS_Y, so pressure and another device's values never mix into the
+   # position) or its relative counts; the host does the rest.
+-  if state.multitouch:
++  if state.multitouch or state.protocolA:
+     state.flushSlots(output)
+   elif state.absMoved and state.hasX and state.hasY:
+     var move = state.event(dikPointerAbs, state.absPointerId)
+@@ -157,11 +167,82 @@ proc flush(state: var DeviceTranslator, output: var seq[DriverInputEvent]) =
+     # A button of an absolute device carries the frame's position, so a press
+     # needs no move ahead of it.
+     if pending.kind in [ord(dikPointerDown).cint, ord(dikPointerUp).cint] and
+-        pending.pointerId != 0 and state.hasX and state.hasY and not state.multitouch:
++        pending.pointerId != 0 and state.hasX and state.hasY and
++        not state.multitouch and not state.protocolA:
+       pending.withWirePosition(state, state.lastX, state.lastY)
+     output.add(pending)
+   state.pending.setLen(0)
+ 
++proc clearProtocolAContact(state: var DeviceTranslator) =
++  state.protocolATrackingId = -1
++  state.protocolAHasX = false
++  state.protocolAHasY = false
++
++proc protocolASlotForTrackingId(state: var DeviceTranslator, trackingId: int): int =
++  # Keep the same FrameOS pointer id while a tracked Type-A contact remains
++  # present across successive SYN_REPORT frames.
++  for index in 0 ..< MaxSlots:
++    if state.slots[index].trackingId == trackingId:
++      return index
++
++  # A previously unused/released slot becomes the pointer id for a new contact.
++  for index in 0 ..< MaxSlots:
++    if state.slots[index].trackingId < 0:
++      return index
++
++  -1
++
++proc finishProtocolAContact(state: var DeviceTranslator) =
++  # Anonymous Protocol-A contact matching is deliberately not implemented here.
++  # This path handles devices, including the Sonic Pad gt9xxnew_ts, that provide
++  # ABS_MT_TRACKING_ID for every contact.
++  if state.protocolATrackingId < 0:
++    state.clearProtocolAContact()
++    return
++
++  let index = state.protocolASlotForTrackingId(state.protocolATrackingId)
++  if index < 0:
++    state.clearProtocolAContact()
++    return
++
++  let wasNew = state.slots[index].trackingId < 0
++  if wasNew:
++    state.slots[index].trackingId = state.protocolATrackingId
++    state.slots[index].began = true
++
++  if state.protocolAHasX:
++    if not state.slots[index].hasX or state.slots[index].x != state.protocolAX:
++      state.slots[index].moved = true
++    state.slots[index].x = state.protocolAX
++    state.slots[index].hasX = true
++
++  if state.protocolAHasY:
++    if not state.slots[index].hasY or state.slots[index].y != state.protocolAY:
++      state.slots[index].moved = true
++    state.slots[index].y = state.protocolAY
++    state.slots[index].hasY = true
++
++  state.protocolASeen[index] = true
++  state.clearProtocolAContact()
++
++proc finishProtocolAFrame(state: var DeviceTranslator,
++                          output: var seq[DriverInputEvent]) =
++  # Be tolerant of a device that goes directly from its last contact to
++  # SYN_REPORT without a final SYN_MT_REPORT.
++  if state.protocolATrackingId >= 0:
++    state.finishProtocolAContact()
++
++  # Protocol A describes the complete active contact set every frame. Any
++  # previously active tracking id not seen in this frame has therefore lifted.
++  for index in 0 ..< MaxSlots:
++    if state.slots[index].trackingId >= 0 and not state.protocolASeen[index]:
++      state.slots[index].ended = true
++
++  state.flush(output)
++
++  for seen in state.protocolASeen.mitems:
++    seen = false
++
+ proc translate*(state: var DeviceTranslator, evType, code, value: int,
+                 output: var seq[DriverInputEvent]): TranslateResult =
+   ## Feeds one kernel event in. Events for the host are appended to `output`,
+@@ -169,11 +250,14 @@ proc translate*(state: var DeviceTranslator, evType, code, value: int,
+   result = trOk
+   case evType
+   of EV_SYN:
+-    # Only SYN_REPORT ends an input frame. SYN_MT_REPORT separates the
+-    # contacts INSIDE one; flushing there would send the press ahead of its
+-    # position again.
+-    if code == SYN_REPORT:
+-      flush(state, output)
++    if state.protocolA and code == SYN_MT_REPORT:
++      # Protocol A: this delimiter ends one contact, not the whole input frame.
++      state.finishProtocolAContact()
++    elif code == SYN_REPORT:
++      if state.protocolA:
++        state.finishProtocolAFrame(output)
++      else:
++        flush(state, output)
+   of EV_MSC:
+     discard
+   of EV_KEY:
+@@ -186,8 +270,9 @@ proc translate*(state: var DeviceTranslator, evType, code, value: int,
+     if button >= 0:
+       if value == 2:
+         return
+-      if code == BTN_TOUCH and state.multitouch:
+-        # Protocol B says it with tracking ids, per contact.
++      if code == BTN_TOUCH and (state.multitouch or state.protocolA):
++        # MT protocols say contact arrival/departure with tracking ids.
++        # BTN_TOUCH is only the single-touch compatibility signal.
+         return
+       let pointerId = if code == BTN_TOUCH or code == BTN_STYLUS or code == BTN_STYLUS2 or state.pointerType != dptMouse:
+           state.absPointerId
+@@ -225,16 +310,24 @@ proc translate*(state: var DeviceTranslator, evType, code, value: int,
+           slot.began = true
+         elif value < 0 and slot.trackingId >= 0:
+           slot.ended = true
++      elif state.protocolA:
++        state.protocolATrackingId = value
+     of ABS_MT_POSITION_X:
+       if state.multitouch:
+         state.slots[state.slot].x = value
+         state.slots[state.slot].hasX = true
+         state.slots[state.slot].moved = true
++      elif state.protocolA:
++        state.protocolAX = value
++        state.protocolAHasX = true
+     of ABS_MT_POSITION_Y:
+       if state.multitouch:
+         state.slots[state.slot].y = value
+         state.slots[state.slot].hasY = true
+         state.slots[state.slot].moved = true
++      elif state.protocolA:
++        state.protocolAY = value
++        state.protocolAHasY = true
+     else:
+       # Pressure, tilt, distance, the tool type: nothing a scene hears yet.
+       discard

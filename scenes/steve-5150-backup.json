@@ -1,0 +1,782 @@
+{
+  "id": "51505150-5150-4515-8515-4241434b5550",
+  "name": "Backup & Restore",
+  "settings": {
+    "refreshInterval": 5,
+    "backgroundColor": "#0b1020",
+    "execution": "interpreted"
+  },
+  "fields": [
+    {
+      "name": "openedAt",
+      "label": "Opened at",
+      "type": "float",
+      "value": "0",
+      "persist": "memory",
+      "access": "private"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "status-open",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": -420
+      },
+      "data": {
+        "keyword": "open"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "status-open-now",
+      "type": "code",
+      "position": {
+        "x": 260,
+        "y": -520
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "status-open-set",
+      "type": "app",
+      "position": {
+        "x": 260,
+        "y": -390
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "status-open-render",
+      "type": "dispatch",
+      "position": {
+        "x": 580,
+        "y": -390
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 240,
+      "height": 80
+    },
+    {
+      "id": "status-render",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "status-timeout-code",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": -120
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.openedAt || 0) > 0 && (now() - Number(state.openedAt)) >= 180",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "status-timeout-if",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 20
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-timeout-home",
+      "type": "dispatch",
+      "position": {
+        "x": 540,
+        "y": -20
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "status-tap",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 760
+      },
+      "data": {
+        "keyword": "tap"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "status-tap-now",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": 650
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "status-tap-set",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 780
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "status-data",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "steveStatus",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-image",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render/image",
+        "config": {
+          "blendMode": "normal",
+          "placement": "stretch"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-back-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=32 && x<336 && y>=520 && y<578; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-back-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-back-go",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "4607bd7e-9825-5284-be7d-5e51f4815345"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-refresh-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=360 && x<664 && y>=520 && y<578; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-refresh-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-refresh-go",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "steveBackupRefresh",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-home-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=688 && x<992 && y>=520 && y<578; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-home-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-home-go",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "backup-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(context.payload.x)>=32 && Number(context.payload.x)<500 && Number(context.payload.y)>=384 && Number(context.payload.y)<480",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 100
+    },
+    {
+      "id": "backup-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 240,
+      "height": 100
+    },
+    {
+      "id": "backup-request",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "steveBackupNow",
+        "config": {}
+      },
+      "width": 240,
+      "height": 100
+    },
+    {
+      "id": "restore-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(context.payload.x)>=524 && Number(context.payload.x)<992 && Number(context.payload.y)>=384 && Number(context.payload.y)<480",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 100
+    },
+    {
+      "id": "restore-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 240,
+      "height": 100
+    },
+    {
+      "id": "restore-request",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "steveBackupRestore",
+        "config": {}
+      },
+      "width": 240,
+      "height": 100
+    },
+    {
+      "id": "backup-open-request",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "steveBackupRefresh",
+        "config": {}
+      },
+      "width": 240,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "status-e-open-set",
+      "source": "status-open",
+      "sourceHandle": "next",
+      "target": "status-open-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-open-now",
+      "source": "status-open-now",
+      "sourceHandle": "fieldOutput",
+      "target": "status-open-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "status-e-open-render",
+      "source": "status-open-set",
+      "sourceHandle": "next",
+      "target": "backup-open-request",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-render-if",
+      "source": "status-render",
+      "sourceHandle": "next",
+      "target": "status-timeout-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-timeout-condition",
+      "source": "status-timeout-code",
+      "sourceHandle": "fieldOutput",
+      "target": "status-timeout-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "status-e-timeout-then",
+      "source": "status-timeout-if",
+      "sourceHandle": "field/thenNode",
+      "target": "status-timeout-home",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-tap-set",
+      "source": "status-tap",
+      "sourceHandle": "next",
+      "target": "status-tap-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-tap-now",
+      "source": "status-tap-now",
+      "sourceHandle": "fieldOutput",
+      "target": "status-tap-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-8",
+      "source": "status-timeout-if",
+      "target": "status-image",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-9",
+      "source": "status-data",
+      "target": "status-image",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/image",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-10",
+      "source": "status-back-hit",
+      "target": "status-back-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-11",
+      "source": "status-back-if",
+      "target": "status-back-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-12",
+      "source": "status-refresh-hit",
+      "target": "status-refresh-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-13",
+      "source": "status-refresh-if",
+      "target": "status-refresh-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-14",
+      "source": "status-home-hit",
+      "target": "status-home-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-15",
+      "source": "status-home-if",
+      "target": "status-home-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-20",
+      "source": "status-back-if",
+      "target": "status-refresh-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-21",
+      "source": "status-refresh-if",
+      "target": "status-home-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-22",
+      "source": "status-home-if",
+      "target": "status-refresh-go",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "backup-condition",
+      "source": "backup-hit",
+      "target": "backup-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "backup-request",
+      "source": "backup-if",
+      "target": "backup-request",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "backup-render",
+      "source": "backup-request",
+      "target": "status-open-render",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "restore-condition",
+      "source": "restore-hit",
+      "target": "restore-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "restore-request",
+      "source": "restore-if",
+      "target": "restore-request",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "restore-render",
+      "source": "restore-request",
+      "target": "status-open-render",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "backup-tap",
+      "source": "status-tap-set",
+      "target": "backup-if",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "backup-else",
+      "source": "backup-if",
+      "target": "restore-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "restore-else",
+      "source": "restore-if",
+      "target": "status-back-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "backup-open-render",
+      "source": "backup-open-request",
+      "target": "status-open-render",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "backup-refresh-render",
+      "source": "status-refresh-go",
+      "target": "status-open-render",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    }
+  ],
+  "apps": {
+    "steveStatus": {
+      "name": "Steve Status",
+      "category": "data",
+      "description": "Read-only local appliance health",
+      "output": [
+        {
+          "name": "image",
+          "type": "image"
+        }
+      ],
+      "sources": {
+        "config.json": "{\n  \"name\": \"Steve Status\",\n  \"category\": \"data\",\n  \"description\": \"Read-only local appliance health\",\n  \"version\": \"1.0.0\",\n  \"fields\": [],\n  \"output\": [\n    {\n      \"name\": \"image\",\n      \"type\": \"image\"\n    }\n  ]\n}\n",
+        "app.js": "export function get(app, context) {\n  let panel,data;\n  try { data=frameos.fetchJson('http://127.0.0.1:5151/internal/frame-status');panel=data.backupPanel; } catch (_) { panel=null; }\n  const esc=v=>String(v==null?'':v).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&apos;'}[c]));\n  const text=(x,y,size,value,color='#f8fafc')=>`<text x=\"${x}\" y=\"${y}\" font-family=\"sans-serif\" font-size=\"${size}\" fill=\"${color}\">${esc(value)}</text>`;\n  let svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"600\"><rect width=\"1024\" height=\"600\" fill=\"#0b1020\"/>';\n  svg+='<rect x=\"32\" y=\"22\" width=\"86\" height=\"50\" rx=\"14\" fill=\"#111c35\" stroke=\"#ff850a\" stroke-width=\"3\"/>';\n  svg+=text(46,57,26,'5150')+text(140,60,34,'Backup & Restore');\n  const available=panel&&panel.available;\n  const busy=available&&['working','checking'].includes(panel.state);\n  const preview=available&&panel.state==='preview'&&panel.preview;\n  const lowSpace=data&&typeof data.freeBytes==='number'&&data.freeBytes<104857600;\n  const ready=available&&panel.enrolled&&!lowSpace&&['ready','preview'].includes(panel.state);\n  svg+=text(32,101,18,'Private backups on your enrolled external drive. Keep it connected while working.','#cbd5e1');\n  svg+='<rect x=\"32\" y=\"126\" width=\"960\" height=\"226\" rx=\"16\" fill=\"#17223b\"/>';\n  const message=lowSpace?'Low internal storage. Leave photos in place and use a maintenance backup.':available?panel.message:'Checking backup status. The uploader may pause briefly during backup.';\n  const words=String(message).split(' ');let lines=[''];\n  for(const word of words){if((lines[lines.length-1]+' '+word).length>69)lines.push(word);else lines[lines.length-1]+=(lines[lines.length-1]?' ':'')+word;}\n  lines.slice(0,3).forEach((line,i)=>{svg+=text(54,164+i*26,22,line,busy?'#fdba74':'#f8fafc');});\n  const record=preview||available&&panel.last;\n  if(record){\n    svg+=text(54,265,20,(preview?'Selected backup: ':'Last verified backup: ')+record.label);\n    svg+=text(54,296,20,record.photoCount+' photos / preferences / certificates / enrolled devices');\n  }else svg+=text(54,275,20,'No verified backup has been reported yet.','#cbd5e1');\n  svg+=text(54,327,17,preview?'Confirm below to replace the current photos and preferences. Unlock SSMP again afterward.':'A failed or interrupted restore retains a recovery checkpoint.','#cbd5e1');\n  for(const [x,label,color] of [[32,'Back Up Now',ready?'#b45309':'#334155'],[524,preview?'Confirm Restore':'Restore Backup',ready?(preview?'#991b1b':'#29476d'):'#334155']]){\n    svg+=`<rect x=\"${x}\" y=\"384\" width=\"468\" height=\"96\" rx=\"14\" fill=\"${color}\"/>`+text(x+30,443,30,label);\n  }\n  for(const [x,label] of [[32,'Back to menu'],[360,preview?'Cancel Restore':'Refresh'],[688,'Slideshow']])\n    svg+=`<rect x=\"${x}\" y=\"520\" width=\"304\" height=\"58\" rx=\"14\" fill=\"#29476d\"/>`+text(x+24,557,25,label);\n  svg+='</svg>';frameos.setNextSleep(5);\n  return frameos.svg(svg,{width:1024,height:600});\n}\n"
+      }
+    },
+    "steveBackupNow": {
+      "name": "Steve fixed backup backup",
+      "category": "logic",
+      "description": "Fixed local data backup request.",
+      "output": [],
+      "sources": {
+        "config.json": "{\"name\": \"Steve fixed backup backup\", \"category\": \"logic\", \"version\": \"1.0.0\", \"fields\": [], \"output\": []}\n",
+        "app.js": "export function run(app, context) { let p,d; try {d=frameos.fetchJson(\"http://127.0.0.1:5151/internal/frame-status\");p=d.backupPanel;} catch (_) {p=null;} if (d && typeof d.freeBytes === \"number\" && d.freeBytes < 104857600) return null; if (!p || !p.available || !p.enrolled || ![\"ready\",\"preview\"].includes(p.state)) return null; const payload=\"YmFja3VwCg==\"; if (!frameos.writeAsset(\".steve-control/backup-request\",payload)) frameos.log(\"Backup request could not be sent\"); return null; }\n"
+      }
+    },
+    "steveBackupRestore": {
+      "name": "Steve fixed backup restore",
+      "category": "logic",
+      "description": "Fixed local data backup request.",
+      "output": [],
+      "sources": {
+        "config.json": "{\"name\": \"Steve fixed backup restore\", \"category\": \"logic\", \"version\": \"1.0.0\", \"fields\": [], \"output\": []}\n",
+        "app.js": "export function run(app, context) { let p,d; try {d=frameos.fetchJson(\"http://127.0.0.1:5151/internal/frame-status\");p=d.backupPanel;} catch (_) {p=null;} if (d && typeof d.freeBytes === \"number\" && d.freeBytes < 104857600) return null; if (!p || !p.available || !p.enrolled || ![\"ready\",\"preview\"].includes(p.state)) return null; const payload=p.state===\"preview\" && p.preview ? \"cmVzdG9yZQo=\" : \"cHJldmlldwo=\"; if (!frameos.writeAsset(\".steve-control/backup-request\",payload)) frameos.log(\"Backup request could not be sent\"); return null; }\n"
+      }
+    },
+    "steveBackupRefresh": {
+      "name": "Steve fixed backup status",
+      "category": "logic",
+      "description": "Fixed local data backup request.",
+      "output": [],
+      "sources": {
+        "config.json": "{\"name\": \"Steve fixed backup status\", \"category\": \"logic\", \"version\": \"1.0.0\", \"fields\": [], \"output\": []}\n",
+        "app.js": "export function run(app, context) { let p,d; try {d=frameos.fetchJson(\"http://127.0.0.1:5151/internal/frame-status\");p=d.backupPanel;} catch (_) {p=null;} if (d && typeof d.freeBytes === \"number\" && d.freeBytes < 104857600) return null; const payload=p && p.state===\"preview\" ? \"Y2FuY2VsCg==\" : \"c3RhdHVzCg==\"; if (!frameos.writeAsset(\".steve-control/backup-request\",payload)) frameos.log(\"Backup request could not be sent\"); return null; }\n"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly Steve recovery backup
+[Timer]
+OnCalendar=*-*-* 03:15:00 America/Chicago
+Persistent=yes
+RandomizedDelaySec=5min
+Unit=steve-backup.service
+[Install]
+WantedBy=timers.target

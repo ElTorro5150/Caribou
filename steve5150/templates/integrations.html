@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connections · Caribou</title>
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='caribou-icon.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='caribou-icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='steve5150.css') }}">
+  <script src="{{ url_for('static', filename='caribou-integrations.js') }}" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header class="hero"><div><h1>Connections</h1><p>Calendar and voice controls for Caribou</p></div></header>
+  <p><a class="button secondary" href="/">Back to CSMP</a></p>
+  <p id="connection-status" class="notice hidden" role="status"></p>
+  <section class="card">
+    <h2>Calendar</h2>
+    <p>Paste the calendar link here from your phone or computer. Upcoming events appear on the frame.</p>
+    <form id="subscribe">
+      <label for="provider">Provider</label>
+      <select id="provider"><option value="google">Google Calendar</option><option value="outlook">Outlook</option></select>
+      <p id="feed-help">In Google Calendar settings, copy the <strong>Secret address in iCal format</strong> for your calendar.</p>
+      <label for="feed">Private calendar link</label>
+      <input id="feed" type="password" required inputmode="url" autocomplete="off" spellcheck="false"
+             autocapitalize="none" autocorrect="off" placeholder="https://…"
+             aria-describedby="feed-help feed-message">
+      <div class="screenControlButtons">
+        <button class="button secondary" id="paste-link" type="button">Paste link</button>
+        <button class="button secondary" id="show-link" type="button" aria-controls="feed" disabled>Show link</button>
+      </div>
+      <p id="feed-message" class="fineprint" role="status">Keep this link private. Anyone with it may be able to read your calendar.</p>
+      <button id="connect-link" class="button primary" type="submit">Connect calendar</button>
+    </form>
+    <ul id="calendar-sources"></ul>
+    <button id="refresh-links" type="button" class="button secondary" hidden>Refresh calendar status</button>
+    <form id="import">
+      <label for="calendar-file">Or import an iCalendar file</label>
+      <input id="calendar-file" name="calendar" type="file" accept=".ics,text/calendar" required>
+      <button class="button secondary" type="submit">Import .ics file</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Voice control</h2>
+    <p>Use a Home Assistant switch to turn the Caribou screen on or off. Expose that switch through Home Assistant’s Google Home integration.</p>
+    <p id="voice-status"></p>
+    <div class="screenControlButtons">
+      <button class="button secondary" id="create-voice" type="button">Generate voice key</button>
+      <button class="button secondary" id="disable-voice" type="button" disabled>Disable voice key</button>
+    </div>
+    <pre id="voice-key" hidden></pre>
+  </section>
+</main>
+</body>
+</html>

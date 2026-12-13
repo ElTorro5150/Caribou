@@ -1,0 +1,26 @@
+[Unit]
+Description=Steve fixed private recovery-helper snapshot
+After=local-fs.target steve-firstboot.service
+Requires=steve-firstboot.service
+ConditionPathExists=/run/steve-provisioned
+[Service]
+Type=oneshot
+User=root
+Group=sonic
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup-helpers.py
+StateDirectory=steve-backup-helpers
+StateDirectoryMode=0750
+ReadWritePaths=/var/lib/steve-backup-helpers
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=30
+UMask=0077

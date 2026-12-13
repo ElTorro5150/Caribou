@@ -1,0 +1,8 @@
+{
+  "project": "Project Nayuki QR Code generator",
+  "source": "https://github.com/nayuki/QR-Code-generator",
+  "commit": "bcfe1b018cec5f1f91b5705eca5bb4cdd34e9f8d",
+  "path": "python/qrcodegen.py",
+  "sha256": "9f4ed1dd201dcb92b1bc0d6e14f46c754bcff0ce48580c5d7e8ace8f6926c8ef",
+  "license": "MIT; license and copyright retained verbatim in qrcodegen.py"
+}

@@ -1,0 +1,31 @@
+[Unit]
+Description=Caribou About sound (%i)
+ConditionPathExists=/usr/local/libexec/caribou-cowbell.py
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-cowbell.py %i
+DynamicUser=yes
+User=caribou-cowbell
+SupplementaryGroups=audio
+StateDirectory=caribou-cowbell
+StateDirectoryMode=0700
+RuntimeDirectory=caribou-cowbell-%i
+RuntimeDirectoryMode=0700
+DevicePolicy=closed
+DeviceAllow=/dev/snd/controlC0 rw
+DeviceAllow=/dev/snd/pcmC0D0p rw
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+UMask=0077
+# Allow a full one-minute quote, device setup and hardware drain.
+RuntimeMaxSec=75
+TimeoutStopSec=2
+Restart=no

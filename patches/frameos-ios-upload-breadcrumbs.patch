@@ -1,0 +1,90 @@
+diff --git a/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts b/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts
+--- a/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts
++++ b/frontend/src/scenes/frame/panels/Assets/assetsLogic.ts
+@@
+ import type { FrameType } from '../../../../types'
++
++function iosUploadDebug(stage: string): void {
++  try {
++    const img = new Image()
++    img.src = '/__ios_upload_debug/' + encodeURIComponent(stage) + '?t=' + Date.now()
++  } catch {
++    // Diagnostic breadcrumb only.
++  }
++}
+@@
+     uploadDroppedFiles: async ({ path, files }) => {
++      iosUploadDebug('01-uploadDroppedFiles-enter')
+       if (files.length === 0) {
++        iosUploadDebug('02-files-empty')
+         return
+       }
++      iosUploadDebug('03-files-present-' + files.length)
+       const assetsPath = values.frame.assets_path ?? '/srv/assets'
++      iosUploadDebug('04-frame-ready')
+       const uploadedFiles = files.map((file) => normalizeAssetPath(`${path ? path + '/' : ''}${file.name}`, assetsPath))
+       actions.filesToUpload(uploadedFiles)
++      iosUploadDebug('05-filesToUpload-done')
+@@
+       const queue: { file: File; path: string }[] = (cache.uploadQueue ??= [])
+       for (const file of files) {
+         queue.push({ file, path })
+       }
++      iosUploadDebug('06-queue-ready')
+@@
+       if (cache.uploadTask) {
++        iosUploadDebug('07-existing-task')
+@@
+       const task = (cache.uploadTask = {
+@@
+       })
++      iosUploadDebug('08-task-created')
+ 
++      iosUploadDebug('09-before-startTask')
+       longRunningTasksModel.actions.startTask({
+@@
+       })
++      iosUploadDebug('10-after-startTask')
+ 
+       try {
++        iosUploadDebug('11-drain-loop-enter')
+         while (queue.length > 0) {
+           const { file, path: filePath } = queue.shift()!
++          iosUploadDebug('12-file-dequeued')
+@@
+           const cloudUpload = workspaceMode() === 'cloud'
+           const chunkedUpload = isInFrameAdminMode() || values.frame.mode === 'embedded' || cloudUpload
++          iosUploadDebug('13-mode-' + (isInFrameAdminMode() ? 'admin' : 'other') + '-' + (chunkedUpload ? 'chunked' : 'form'))
+@@
+           try {
++            iosUploadDebug('14-before-upload-call')
+             const asset = chunkedUpload
+               ? await uploadFileInChunks({
+@@
+                 })()
++            iosUploadDebug('15-upload-returned')
+@@
+           } catch (error) {
++            iosUploadDebug('16-upload-caught-error')
+@@
+       } finally {
++        iosUploadDebug('17-upload-finally')
+         cache.uploadTask = null
+       }
+@@
+     uploadAssets: async ({ path }) => {
++      iosUploadDebug('A1-uploadAssets-enter')
+       const input = document.createElement('input')
+       input.type = 'file'
+       input.multiple = true
+       input.onchange = async () => {
++        iosUploadDebug('A2-onchange-fired')
+         const files = Array.from(input.files || [])
++        iosUploadDebug('A3-onchange-files-' + files.length)
++        iosUploadDebug('A4-before-uploadDroppedFiles-action')
+         actions.uploadDroppedFiles(path, files)
++        iosUploadDebug('A5-after-uploadDroppedFiles-action')
+       }
++      iosUploadDebug('A0-before-input-click')
+       input.click()
+     },

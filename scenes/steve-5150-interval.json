@@ -1,0 +1,2046 @@
+{
+  "id": "51505150-5150-4515-8515-494e5452564c",
+  "name": "Steve Slideshow Interval",
+  "settings": {
+    "backgroundColor": "#0b1016",
+    "refreshInterval": 3600,
+    "execution": "interpreted"
+  },
+  "fields": [
+    {
+      "name": "selectedCycle",
+      "label": "Selected interval",
+      "type": "float",
+      "persist": "disk",
+      "access": "public",
+      "value": "300"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "render",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "grid",
+      "type": "app",
+      "position": {
+        "x": 520,
+        "y": 120
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "3",
+          "columns": "3",
+          "gap": "16",
+          "margin": "24",
+          "width_ratios": "1 1 1",
+          "height_ratios": "1 1 1",
+          "hideEmpty": false
+        }
+      },
+      "width": 340,
+      "height": 250
+    },
+    {
+      "id": "bg-v15",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": -100
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v15",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": -100
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v15",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===15 ? \"CURRENT\\n15 SEC\" : \"15 SEC\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v30",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 30
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v30",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 30
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v30",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===30 ? \"CURRENT\\n30 SEC\" : \"30 SEC\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v60",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 160
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v60",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 160
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v60",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===60 ? \"CURRENT\\n1 MIN\" : \"1 MIN\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v300",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 290
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v300",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 290
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v300",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===300 ? \"CURRENT\\n5 MIN\" : \"5 MIN\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v900",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 420
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v900",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 420
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v900",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===900 ? \"CURRENT\\n15 MIN\" : \"15 MIN\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v1200",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 550
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v1200",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 550
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v1200",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===1200 ? \"CURRENT\\n20 MIN\" : \"20 MIN\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v1800",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 680
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v1800",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 680
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v1800",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===1800 ? \"CURRENT\\n30 MIN\" : \"30 MIN\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-v3600",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 810
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-v3600",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 810
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "label-v3600",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.selectedCycle)===3600 ? \"CURRENT\\n60 MIN\" : \"60 MIN\"",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "text",
+            "type": "string"
+          }
+        ]
+      },
+      "width": 300,
+      "height": 90
+    },
+    {
+      "id": "bg-back",
+      "type": "app",
+      "position": {
+        "x": 900,
+        "y": 940
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#70431d",
+          "endColor": "#3d2410",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-back",
+      "type": "app",
+      "position": {
+        "x": 1240,
+        "y": 940
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "BACK",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "tap",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 720
+      },
+      "data": {
+        "keyword": "tap"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "hit-v15",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=24.000&&x<338.667&&y>=24.000&&y<197.333; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v15",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v15",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "15",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v15",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v15",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 15,
+            "refreshInterval": 15
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v30",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=354.667&&x<669.333&&y>=24.000&&y<197.333; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v30",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v30",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "30",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v30",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v30",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 30,
+            "refreshInterval": 30
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v60",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=685.333&&x<1000.000&&y>=24.000&&y<197.333; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v60",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v60",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "60",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v60",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v60",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 60,
+            "refreshInterval": 60
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v300",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=24.000&&x<338.667&&y>=213.333&&y<386.667; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v300",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v300",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "300",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v300",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v300",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 300,
+            "refreshInterval": 300
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v900",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=354.667&&x<669.333&&y>=213.333&&y<386.667; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v900",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v900",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "900",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v900",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v900",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 900,
+            "refreshInterval": 900
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v1200",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=685.333&&x<1000.000&&y>=213.333&&y<386.667; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v1200",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v1200",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "1200",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v1200",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v1200",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 1200,
+            "refreshInterval": 1200
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v1800",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=24.000&&x<338.667&&y>=402.667&&y<576.000; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v1800",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v1800",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "1800",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v1800",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v1800",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 1800,
+            "refreshInterval": 1800
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-v3600",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=354.667&&x<669.333&&y>=402.667&&y<576.000; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-v3600",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "value-v3600",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "3600",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 240,
+      "height": 90
+    },
+    {
+      "id": "set-v3600",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "selectedCycle"
+        }
+      },
+      "width": 250,
+      "height": 110
+    },
+    {
+      "id": "go-v3600",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+          "state": {
+            "cycleSeconds": 3600,
+            "refreshInterval": 3600
+          }
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-back",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x), y=Number(context.payload.y); return x>=685.333&&x<1000.000&&y>=402.667&&y<576.000; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 430,
+      "height": 100
+    },
+    {
+      "id": "if-back",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "go-back",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-53595354454d"
+        }
+      },
+      "width": 300,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-render-grid",
+      "source": "render",
+      "sourceHandle": "next",
+      "target": "grid",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-grid-v15",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[1][1]",
+      "target": "bg-v15",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v15",
+      "source": "bg-v15",
+      "sourceHandle": "next",
+      "target": "text-v15",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v15",
+      "source": "bg-v15",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v15",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v15",
+      "source": "label-v15",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v15",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v30",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[1][2]",
+      "target": "bg-v30",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v30",
+      "source": "bg-v30",
+      "sourceHandle": "next",
+      "target": "text-v30",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v30",
+      "source": "bg-v30",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v30",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v30",
+      "source": "label-v30",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v30",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v60",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[1][3]",
+      "target": "bg-v60",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v60",
+      "source": "bg-v60",
+      "sourceHandle": "next",
+      "target": "text-v60",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v60",
+      "source": "bg-v60",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v60",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v60",
+      "source": "label-v60",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v60",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v300",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[2][1]",
+      "target": "bg-v300",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v300",
+      "source": "bg-v300",
+      "sourceHandle": "next",
+      "target": "text-v300",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v300",
+      "source": "bg-v300",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v300",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v300",
+      "source": "label-v300",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v300",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v900",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[2][2]",
+      "target": "bg-v900",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v900",
+      "source": "bg-v900",
+      "sourceHandle": "next",
+      "target": "text-v900",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v900",
+      "source": "bg-v900",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v900",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v900",
+      "source": "label-v900",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v900",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v1200",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[2][3]",
+      "target": "bg-v1200",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v1200",
+      "source": "bg-v1200",
+      "sourceHandle": "next",
+      "target": "text-v1200",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v1200",
+      "source": "bg-v1200",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v1200",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v1200",
+      "source": "label-v1200",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v1200",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v1800",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[3][1]",
+      "target": "bg-v1800",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v1800",
+      "source": "bg-v1800",
+      "sourceHandle": "next",
+      "target": "text-v1800",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v1800",
+      "source": "bg-v1800",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v1800",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v1800",
+      "source": "label-v1800",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v1800",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-v3600",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[3][2]",
+      "target": "bg-v3600",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-v3600",
+      "source": "bg-v3600",
+      "sourceHandle": "next",
+      "target": "text-v3600",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-v3600",
+      "source": "bg-v3600",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v3600",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-label-v3600",
+      "source": "label-v3600",
+      "sourceHandle": "fieldOutput",
+      "target": "text-v3600",
+      "targetHandle": "fieldInput/text",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-back",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[3][3]",
+      "target": "bg-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-back",
+      "source": "bg-back",
+      "sourceHandle": "next",
+      "target": "text-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-back",
+      "source": "bg-back",
+      "sourceHandle": "fieldOutput",
+      "target": "text-back",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-flow-v15",
+      "source": "tap",
+      "sourceHandle": "next",
+      "target": "if-v15",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v15",
+      "source": "hit-v15",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v15",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v15",
+      "source": "if-v15",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v15",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v15",
+      "source": "value-v15",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v15",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v15",
+      "source": "set-v15",
+      "sourceHandle": "next",
+      "target": "go-v15",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v30",
+      "source": "if-v15",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v30",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v30",
+      "source": "hit-v30",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v30",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v30",
+      "source": "if-v30",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v30",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v30",
+      "source": "value-v30",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v30",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v30",
+      "source": "set-v30",
+      "sourceHandle": "next",
+      "target": "go-v30",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v60",
+      "source": "if-v30",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v60",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v60",
+      "source": "hit-v60",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v60",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v60",
+      "source": "if-v60",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v60",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v60",
+      "source": "value-v60",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v60",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v60",
+      "source": "set-v60",
+      "sourceHandle": "next",
+      "target": "go-v60",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v300",
+      "source": "if-v60",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v300",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v300",
+      "source": "hit-v300",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v300",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v300",
+      "source": "if-v300",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v300",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v300",
+      "source": "value-v300",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v300",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v300",
+      "source": "set-v300",
+      "sourceHandle": "next",
+      "target": "go-v300",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v900",
+      "source": "if-v300",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v900",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v900",
+      "source": "hit-v900",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v900",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v900",
+      "source": "if-v900",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v900",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v900",
+      "source": "value-v900",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v900",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v900",
+      "source": "set-v900",
+      "sourceHandle": "next",
+      "target": "go-v900",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v1200",
+      "source": "if-v900",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v1200",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v1200",
+      "source": "hit-v1200",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v1200",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v1200",
+      "source": "if-v1200",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v1200",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v1200",
+      "source": "value-v1200",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v1200",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v1200",
+      "source": "set-v1200",
+      "sourceHandle": "next",
+      "target": "go-v1200",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v1800",
+      "source": "if-v1200",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v1800",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v1800",
+      "source": "hit-v1800",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v1800",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v1800",
+      "source": "if-v1800",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v1800",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v1800",
+      "source": "value-v1800",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v1800",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v1800",
+      "source": "set-v1800",
+      "sourceHandle": "next",
+      "target": "go-v1800",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-v3600",
+      "source": "if-v1800",
+      "sourceHandle": "field/elseNode",
+      "target": "if-v3600",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-v3600",
+      "source": "hit-v3600",
+      "sourceHandle": "fieldOutput",
+      "target": "if-v3600",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-then-v3600",
+      "source": "if-v3600",
+      "sourceHandle": "field/thenNode",
+      "target": "set-v3600",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-val-v3600",
+      "source": "value-v3600",
+      "sourceHandle": "fieldOutput",
+      "target": "set-v3600",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-set-go-v3600",
+      "source": "set-v3600",
+      "sourceHandle": "next",
+      "target": "go-v3600",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-flow-back",
+      "source": "if-v3600",
+      "sourceHandle": "field/elseNode",
+      "target": "if-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-cond-back",
+      "source": "hit-back",
+      "sourceHandle": "fieldOutput",
+      "target": "if-back",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-back-then",
+      "source": "if-back",
+      "sourceHandle": "field/thenNode",
+      "target": "go-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    }
+  ],
+  "apps": {}
+}

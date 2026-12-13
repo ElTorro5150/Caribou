@@ -1,0 +1,366 @@
+[
+  {
+    "id": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72",
+    "name": "Steve Local Slideshow - Fade",
+    "settings": {
+      "backgroundColor": "#000000",
+      "refreshInterval": 0.1,
+      "execution": "interpreted"
+    },
+    "fields": [
+      {
+        "access": "public",
+        "label": "Image or folder",
+        "name": "imageFolder",
+        "persist": "disk",
+        "type": "path",
+        "value": "/srv/assets",
+        "pick": "any",
+        "extensions": [
+          "jpg",
+          "jpeg",
+          "png",
+          "gif",
+          "bmp",
+          "qoi",
+          "ppm",
+          "svg"
+        ]
+      },
+      {
+        "access": "public",
+        "label": "Image order",
+        "name": "imageOrder",
+        "options": [
+          "random",
+          "alphabetical"
+        ],
+        "persist": "disk",
+        "type": "select",
+        "value": "random"
+      },
+      {
+        "access": "public",
+        "label": "Seconds to show one image",
+        "name": "cycleSeconds",
+        "persist": "disk",
+        "type": "float",
+        "value": "300"
+      },
+      {
+        "access": "public",
+        "label": "Fade duration (seconds)",
+        "name": "fadeSeconds",
+        "persist": "disk",
+        "type": "float",
+        "value": "1.5"
+      },
+      {
+        "access": "public",
+        "label": "Scaling mode",
+        "name": "scalingMode",
+        "options": [
+          "cover",
+          "contain",
+          "stretch",
+          "center"
+        ],
+        "persist": "disk",
+        "type": "select",
+        "value": "contain"
+      },
+      {
+        "name": "showFilename",
+        "label": "Show filename",
+        "type": "boolean",
+        "persist": "disk",
+        "access": "public",
+        "value": "false"
+      },
+      {
+        "name": "localImageMetadata",
+        "label": "Metadata",
+        "type": "json",
+        "value": "",
+        "persist": "disk",
+        "access": "private"
+      },
+      {
+        "access": "private",
+        "label": "counter",
+        "name": "counter",
+        "persist": "disk",
+        "type": "integer",
+        "value": "0"
+      },
+      {
+        "name": "search",
+        "label": "Search in filename",
+        "type": "string",
+        "persist": "disk",
+        "access": "public",
+        "value": ""
+      }
+    ],
+    "nodes": [
+      {
+        "id": "render-event",
+        "type": "event",
+        "position": {
+          "x": -500,
+          "y": 100
+        },
+        "data": {
+          "keyword": "render"
+        },
+        "width": 220,
+        "height": 100
+      },
+      {
+        "id": "local-image",
+        "type": "app",
+        "position": {
+          "x": -120,
+          "y": -230
+        },
+        "data": {
+          "keyword": "data/localImage",
+          "config": {
+            "counterStateKey": "counter",
+            "metadataStateKey": "localImageMetadata"
+          },
+          "cache": {
+            "enabled": true,
+            "inputEnabled": true,
+            "durationEnabled": false,
+            "duration": "",
+            "expressionEnabled": true,
+            "expression": "Math.floor(Date.now() / 1000 / Math.max(Number(state.cycleSeconds) || 300, 5))",
+            "expressionType": "integer"
+          }
+        },
+        "width": 460,
+        "height": 210
+      },
+      {
+        "id": "opacity-code",
+        "type": "code",
+        "position": {
+          "x": 390,
+          "y": -190
+        },
+        "data": {
+          "codeJS": "(() => { const c=Math.max(Number(state.cycleSeconds)||300,5); const requested=Math.max(Number(state.fadeSeconds)||1.5,0); const cap=c<=30?0.4:(c<=60?0.75:1.5); const f=Math.min(requested,cap,c/4); if(f<=0)return 1; const p=((now()%c)+c)%c; if(p<f)return Math.max(0,Math.min(1,p/f)); if(p>c-f)return Math.max(0,Math.min(1,(c-p)/f)); return 1; })()",
+          "codeArgs": [],
+          "codeOutputs": [
+            {
+              "name": "opacity",
+              "type": "float"
+            }
+          ]
+        },
+        "width": 450,
+        "height": 120
+      },
+      {
+        "id": "opacity",
+        "type": "app",
+        "position": {
+          "x": 390,
+          "y": 10
+        },
+        "data": {
+          "keyword": "render/opacity",
+          "config": {}
+        },
+        "width": 280,
+        "height": 120
+      },
+      {
+        "id": "render-image",
+        "type": "app",
+        "position": {
+          "x": 760,
+          "y": 100
+        },
+        "data": {
+          "keyword": "render/image",
+          "config": {
+            "blendMode": "normal"
+          }
+        },
+        "width": 300,
+        "height": 140
+      },
+      {
+        "id": "sleep-code",
+        "type": "code",
+        "position": {
+          "x": 760,
+          "y": -160
+        },
+        "data": {
+          "codeJS": "(() => { const c=Math.max(Number(state.cycleSeconds)||300,5); const requested=Math.max(Number(state.fadeSeconds)||1.5,0); const cap=c<=30?0.4:(c<=60?0.75:1.5); const f=Math.min(requested,cap,c/4); const step=c<=30?0.2:(c<=60?0.15:0.1); const p=((now()%c)+c)%c; if(f<=0)return Math.max(step,c-p); if(p<f||p>=c-f)return step; return Math.max(step,c-f-p); })()",
+          "codeArgs": [],
+          "codeOutputs": [
+            {
+              "name": "duration",
+              "type": "float"
+            }
+          ]
+        },
+        "width": 450,
+        "height": 120
+      },
+      {
+        "id": "next-sleep",
+        "type": "app",
+        "position": {
+          "x": 1130,
+          "y": 100
+        },
+        "data": {
+          "keyword": "logic/nextSleepDuration",
+          "config": {}
+        },
+        "width": 300,
+        "height": 120
+      },
+      {
+        "id": "state-folder",
+        "type": "state",
+        "position": {
+          "x": -420,
+          "y": -260
+        },
+        "data": {
+          "keyword": "imageFolder"
+        },
+        "width": 220,
+        "height": 48
+      },
+      {
+        "id": "state-order",
+        "type": "state",
+        "position": {
+          "x": -420,
+          "y": -200
+        },
+        "data": {
+          "keyword": "imageOrder"
+        },
+        "width": 220,
+        "height": 48
+      },
+      {
+        "id": "state-search",
+        "type": "state",
+        "position": {
+          "x": -420,
+          "y": -140
+        },
+        "data": {
+          "keyword": "search"
+        },
+        "width": 220,
+        "height": 48
+      },
+      {
+        "id": "state-scale",
+        "type": "state",
+        "position": {
+          "x": 730,
+          "y": 20
+        },
+        "data": {
+          "keyword": "scalingMode"
+        },
+        "width": 220,
+        "height": 48
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-render-image",
+        "source": "render-event",
+        "sourceHandle": "next",
+        "target": "render-image",
+        "targetHandle": "prev",
+        "type": "appNodeEdge"
+      },
+      {
+        "id": "e-image-sleep",
+        "source": "render-image",
+        "sourceHandle": "next",
+        "target": "next-sleep",
+        "targetHandle": "prev",
+        "type": "appNodeEdge"
+      },
+      {
+        "id": "e-folder-local",
+        "source": "state-folder",
+        "sourceHandle": "fieldOutput",
+        "target": "local-image",
+        "targetHandle": "fieldInput/path",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-order-local",
+        "source": "state-order",
+        "sourceHandle": "fieldOutput",
+        "target": "local-image",
+        "targetHandle": "fieldInput/order",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-search-local",
+        "source": "state-search",
+        "sourceHandle": "fieldOutput",
+        "target": "local-image",
+        "targetHandle": "fieldInput/search",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-local-opacity",
+        "source": "local-image",
+        "sourceHandle": "fieldOutput",
+        "target": "opacity",
+        "targetHandle": "fieldInput/image",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-opacity-code",
+        "source": "opacity-code",
+        "sourceHandle": "fieldOutput",
+        "target": "opacity",
+        "targetHandle": "fieldInput/opacity",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-opacity-render",
+        "source": "opacity",
+        "sourceHandle": "fieldOutput",
+        "target": "render-image",
+        "targetHandle": "fieldInput/image",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-scale-render",
+        "source": "state-scale",
+        "sourceHandle": "fieldOutput",
+        "target": "render-image",
+        "targetHandle": "fieldInput/placement",
+        "type": "codeNodeEdge"
+      },
+      {
+        "id": "e-sleep-code",
+        "source": "sleep-code",
+        "sourceHandle": "fieldOutput",
+        "target": "next-sleep",
+        "targetHandle": "fieldInput/duration",
+        "type": "codeNodeEdge"
+      }
+    ],
+    "apps": {}
+  }
+]

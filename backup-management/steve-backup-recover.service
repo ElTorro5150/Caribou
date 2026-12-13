@@ -1,0 +1,30 @@
+[Unit]
+Description=Recover an interrupted Steve data restore before application access
+DefaultDependencies=no
+After=local-fs.target steve-firstboot.service
+Requires=steve-firstboot.service
+Before=frameos.service steve5150-app.service steve5150-caddy.service shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/run/steve-provisioned
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=root
+StateDirectory=steve-backup-panel
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup-panel/worker.py boot-recover
+TimeoutStartSec=10min
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/var/lib/steve-backup-panel /mnt /srv/assets /srv/frameos/state/steve5150/app
+
+[Install]
+WantedBy=multi-user.target

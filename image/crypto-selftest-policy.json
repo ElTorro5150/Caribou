@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "publicLibraryRelativePath": "usr/lib/aarch64-linux-gnu/libgnutls.so.30.34.3",
+  "librarySha256": "a28310df0a36465608473face05bf89b87759804bd0df83b161d564b9804b3fc",
+  "installedPackageMd5Matches": true,
+  "upstreamKnownAnswerTestBlocksMatchExactly": true,
+  "keyBlockCount": 6,
+  "source": "https://raw.githubusercontent.com/gnutls/gnutls/3.7.9/lib/crypto-selftests-pk.c",
+  "sourceSha256": "c3d79122e072177f55dc30a98f68b949c0f36f6159a363aae9512a22a9280ed0",
+  "publicSelfTestKeySha256": [
+    "3de5d1d9ca9af8e24d29bab925c3d500c2cdd11a06c4a2c6a6b336e73bb3ad56",
+    "80ec06e06b06635bcad5c71b0e9e7a3516c02133c682a2369b09599addb8d7f3",
+    "b8369cc647a1e1e8f8e420b6b8580c36223f89b0f8e70281732d028aebf15fac",
+    "c72070fc1ffb2df729650b949157c85ec03d8ec9743ba7956c03e21d385bce4e",
+    "d653005e4d23cf91e3572fe8148ab6db2e474924d9711838521d3ba352b193f5",
+    "f4b1de2f94f1df2d588ff6c18290e0f7f5091267b9ef0da8433c622bad3d127a"
+  ],
+  "operationalIdentity": false
+}

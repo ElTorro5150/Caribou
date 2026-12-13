@@ -1,0 +1,129 @@
+{
+  "default": "paper-cut-midnight-fjord.png",
+  "art": [
+    "paper-cut-midnight-fjord.png",
+    "paper-fjord.png",
+    "1970s-cowbell-concert.png",
+    "pirate-cowbell.png",
+    "cranberry-ribbon-bridge.png",
+    "midnight-cowbell.png",
+    "preview-dia-de-muertos-caribou-celebration.png",
+    "preview-caribou-at-an-irish-fiddle-session.png",
+    "preview-caribou-dawn-field-guide-splash.png",
+    "preview-caribou-discovers-glowing-hoofprints.png",
+    "preview-caribou-diwali-night-glow.png",
+    "preview-caribou-in-golden-twilight.png",
+    "preview-caribou-in-the-world-s-largest-frame.png",
+    "preview-caribou-leaps-through-exploding-speed-lines.png",
+    "preview-caribou-lou-tropical-vinyl-spin.png",
+    "preview-caribou-lunar-new-year-glow.png",
+    "preview-caribou-over-the-circuit-city.png",
+    "preview-caribous-submerged-snapshot-archive.png",
+    "preview-golden-caribou-recording-session.png",
+    "preview-retro-caribou-cowbell-concert.png",
+    "preview-skeptical-caribou-in-santas-chimney.png",
+    "preview-stained-glass-caribou-constellation.png"
+  ],
+  "general": [
+    "paper-cut-midnight-fjord.png",
+    "paper-fjord.png",
+    "1970s-cowbell-concert.png",
+    "preview-caribou-dawn-field-guide-splash.png",
+    "preview-caribou-discovers-glowing-hoofprints.png",
+    "preview-caribou-in-the-world-s-largest-frame.png",
+    "preview-caribou-leaps-through-exploding-speed-lines.png",
+    "preview-caribou-lou-tropical-vinyl-spin.png",
+    "preview-caribou-over-the-circuit-city.png",
+    "preview-caribous-submerged-snapshot-archive.png",
+    "preview-golden-caribou-recording-session.png",
+    "preview-retro-caribou-cowbell-concert.png",
+    "preview-stained-glass-caribou-constellation.png"
+  ],
+  "holidays": {
+    "12-31": "midnight-cowbell.png",
+    "lunar-new-year": "preview-caribou-lunar-new-year-glow.png",
+    "03-17": "preview-caribou-at-an-irish-fiddle-session.png",
+    "swedish-midsummer": "preview-caribou-in-golden-twilight.png",
+    "09-19": "pirate-cowbell.png",
+    "diwali": "preview-caribou-diwali-night-glow.png",
+    "11-02": "preview-dia-de-muertos-caribou-celebration.png",
+    "12-25": "cranberry-ribbon-bridge.png"
+  },
+  "previewOnly": {
+    "preview-skeptical-caribou-in-santas-chimney.png": "Skeptical Caribou in Santa’s Chimney (Christmas alternate)"
+  },
+  "holidayWindows": {
+    "12-31": {
+      "label": "New Year’s Eve",
+      "start": "12-25",
+      "end": "12-31",
+      "date": "12-31"
+    },
+    "lunar-new-year": {
+      "label": "Lunar New Year",
+      "years": {
+        "2027": {
+          "start": "01-31",
+          "end": "02-06",
+          "date": "02-06"
+        }
+      }
+    },
+    "03-17": {
+      "label": "St. Patrick’s Day",
+      "start": "03-11",
+      "end": "03-17",
+      "date": "03-17"
+    },
+    "swedish-midsummer": {
+      "label": "Swedish Midsummer",
+      "years": {
+        "2027": {
+          "start": "06-19",
+          "end": "06-25",
+          "date": "06-25"
+        }
+      }
+    },
+    "09-19": {
+      "label": "Talk Like a Pirate Day",
+      "start": "09-13",
+      "end": "09-19",
+      "date": "09-19"
+    },
+    "diwali": {
+      "label": "Diwali",
+      "years": {
+        "2027": {
+          "start": "10-23",
+          "end": "10-29",
+          "date": "10-29"
+        }
+      }
+    },
+    "11-02": {
+      "label": "Día de Muertos",
+      "start": "10-27",
+      "end": "11-02",
+      "date": "11-02"
+    },
+    "12-25": {
+      "label": "Christmas",
+      "start": "12-19",
+      "end": "12-25",
+      "date": "12-25"
+    }
+  },
+  "titles": {
+    "preview-caribou-dawn-field-guide-splash.png": "Caribou Dawn Field Guide Splash",
+    "preview-caribou-discovers-glowing-hoofprints.png": "Caribou discovers glowing hoofprints",
+    "preview-caribou-in-the-world-s-largest-frame.png": "Caribou in the World's Largest Frame",
+    "preview-caribou-leaps-through-exploding-speed-lines.png": "Caribou leaps through exploding speed lines",
+    "preview-caribou-lou-tropical-vinyl-spin.png": "Caribou Lou Tropical Vinyl Spin",
+    "preview-caribou-over-the-circuit-city.png": "Caribou Over the Circuit City",
+    "preview-caribous-submerged-snapshot-archive.png": "Caribous Submerged Snapshot Archive",
+    "preview-golden-caribou-recording-session.png": "Golden Caribou Recording Session",
+    "preview-retro-caribou-cowbell-concert.png": "Retro Caribou Cowbell Concert",
+    "preview-stained-glass-caribou-constellation.png": "Stained-glass caribou constellation"
+  }
+}

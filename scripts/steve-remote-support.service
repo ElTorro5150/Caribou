@@ -1,0 +1,23 @@
+[Unit]
+Description=Steve restricted remote support control broker
+After=tailscaled.service steve5150-remote.service
+Wants=tailscaled.service steve5150-remote.service
+
+[Service]
+Type=simple
+User=root
+Group=sonic
+ExecStart=/usr/bin/python3 /usr/local/libexec/steve-remote-support-broker.py
+RuntimeDirectory=steve-remote-support
+RuntimeDirectoryMode=0750
+UMask=0007
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

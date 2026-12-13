@@ -1,0 +1,18 @@
+[Unit]
+Description=Steve startup splash screen
+After=local-fs.target getty@tty1.service
+Before=frameos.service
+
+[Service]
+Type=oneshot
+User=sonic
+SupplementaryGroups=video
+ExecStart=/usr/bin/python3 /usr/local/libexec/steve-startup-splash.py
+TimeoutStartSec=8
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=Steve private recovery backup
+After=local-fs.target steve-backup-helpers.service
+Requires=steve-backup-helpers.service
+[Service]
+Type=oneshot
+User=sonic
+Group=sonic
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup.py create
+UMask=0077
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=30min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+ReadWritePaths=/srv/frameos/steve5150/backups

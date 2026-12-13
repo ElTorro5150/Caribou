@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "1.19.7-1~bpo12+1",
+  "zipSha256": "1f3dc8e16a7c828a10c9c5cb73d9097ecb0d00af9080b50f0c322cf2b394e5cc",
+  "files": {
+    "origin.json": "34a4af4e1acffd31bafbb9cc392c949f6ea63921d114853c72220793dd01b632",
+    "bin/heif-dec": "5ea267b074c8431e191d50a90d6f2c8cd8cddaa0f4ebe2195e8e06c6767a5575",
+    "lib/libheif.so.1": "cfc819dc49c5595f2820dac1b238e8474487ee217210d2e082aba6597aaba6f1",
+    "plugins/libheif-libde265.so": "91c09b30ce5b88ee94390ddbeffd2f98731c51f263b1c69f1548c2b584005734",
+    "licenses/libheif-examples.copyright": "c98ad382697d5b6a6b3166b593d3ca4028361f5df0ccffdc2638b87aedb606ad",
+    "licenses/libheif-plugin-libde265.copyright": "c98ad382697d5b6a6b3166b593d3ca4028361f5df0ccffdc2638b87aedb606ad",
+    "licenses/libheif1.copyright": "c98ad382697d5b6a6b3166b593d3ca4028361f5df0ccffdc2638b87aedb606ad"
+  }
+}

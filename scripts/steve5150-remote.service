@@ -1,0 +1,36 @@
+[Unit]
+Description=Steve SSMP private remote listener
+After=network.target tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+Type=simple
+User=sonic
+Group=sonic
+WorkingDirectory=/srv/frameos/steve5150/app
+EnvironmentFile=/srv/frameos/steve5150/config.env
+ExecStart=/srv/frameos/steve5150/venv/bin/gunicorn --no-control-socket --workers 1 --threads 2 --bind 127.0.0.1:5152 --timeout 180 steve5150.remote_wsgi:app
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ReadWritePaths=/srv/assets /srv/frameos/state/steve5150/app /srv/frameos/state/steve5150/staging
+InaccessiblePaths=/srv/frameos/state/steve5150/caddy-data /srv/frameos/state/steve5150/caddy-config
+
+[Install]
+WantedBy=multi-user.target

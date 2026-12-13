@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#6495ED"/>
+  <rect x="86" y="88" width="340" height="290" rx="34" fill="#13294B"/>
+  <rect x="110" y="112" width="292" height="242" rx="15" fill="#F7F5ED"/>
+  <rect x="130" y="132" width="252" height="174" rx="8" fill="#6495ED"/>
+  <circle cx="322" cy="175" r="23" fill="#F7F5ED"/>
+  <path d="M130 289l72-89 62 72 42-48 76 82H130z" fill="#13294B"/>
+  <path d="M177 231l25-31 26 31-25-10z" fill="#F7F5ED"/>
+  <text x="256" y="340" text-anchor="middle" fill="#13294B" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">5150</text>
+  <text x="256" y="444" text-anchor="middle" fill="#13294B" font-family="Arial,sans-serif" font-size="53" font-weight="700" letter-spacing="6">STEVE</text>
+</svg>

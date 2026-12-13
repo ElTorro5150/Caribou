@@ -1,0 +1,35 @@
+[Unit]
+Description=Steve selected-Wi-Fi sign-in egress broker
+Requires=steve-portal-broker.socket
+After=steve-portal-broker.socket NetworkManager.service
+
+[Service]
+Type=exec
+User=steve-portal-broker
+Group=steve-portal-broker
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-network-portal/broker_entry.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+UMask=0077
+RuntimeDirectory=steve-portal-broker
+RuntimeDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+InaccessiblePaths=/srv /mnt /home /root /etc/NetworkManager/system-connections
+ReadWritePaths=/run/steve-portal-broker
+LimitNOFILE=128
+LimitNPROC=64
+LimitAS=512M
+TasksMax=64
+Nice=10
+OOMScoreAdjust=500
+TimeoutStopSec=10
+KillMode=control-group
+Restart=no

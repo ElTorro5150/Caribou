@@ -1,0 +1,15 @@
+[Unit]
+Description=Apply Steve temporary touch wake promptly
+DefaultDependencies=no
+After=local-fs.target steve-firstboot.service steve-touch-wake.service
+Requires=steve-firstboot.service
+ConditionPathExists=/run/steve-provisioned
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Path]
+PathChanged=/run/steve-touch-wake/lease.json
+Unit=steve-display-schedule.service
+
+[Install]
+WantedBy=multi-user.target

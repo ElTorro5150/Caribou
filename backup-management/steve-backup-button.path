@@ -1,0 +1,15 @@
+[Unit]
+Description=Steve local Backup and Restore request
+DefaultDependencies=no
+After=local-fs.target steve-firstboot.service steve-backup-recover.service
+Requires=steve-firstboot.service steve-backup-recover.service
+ConditionPathExists=/run/steve-provisioned
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Path]
+PathChanged=/srv/assets/.steve-control/backup-request
+Unit=steve-backup-button.service
+
+[Install]
+WantedBy=multi-user.target

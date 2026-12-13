@@ -1,0 +1,62 @@
+{
+  "name": "Local Image",
+  "description": "Show an image from the SD card",
+  "category": "data",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "name": "path",
+      "type": "path",
+      "pick": "any",
+      "extensions": ["jpg", "jpeg", "png", "gif", "bmp", "qoi", "ppm", "svg"],
+      "value": "",
+      "required": true,
+      "label": "Image filename or folder",
+      "placeholder": "Defaults to the assets folder (e.g. /srv/assets)"
+    },
+    {
+      "name": "order",
+      "type": "select",
+      "options": ["random", "alphabetical"],
+      "value": "random",
+      "required": true,
+      "label": "Order of images"
+    },
+    {
+      "name": "counterStateKey",
+      "type": "string",
+      "value": "",
+      "required": false,
+      "label": "Optional state key for persistence",
+      "hint": "Enter a state key to persist the current image index between restarts."
+    },
+    {
+      "name": "metadataStateKey",
+      "type": "string",
+      "value": "",
+      "required": false,
+      "label": "Optional metadata state key",
+      "hint": "Enter a state key to persist metadata about the last image. Stores: {path, filename, index, total, width, height, exif: {make, model, lensModel, exposureTime, fNumber, iso, focalLength, dateTimeOriginal, gpsLatitude, ...}, exifSummary}. EXIF is parsed from JPEG files; exifSummary is a one-line photographer credit."
+    },
+    {
+      "name": "search",
+      "type": "string",
+      "value": "",
+      "required": false,
+      "label": "Filter filenames by keyword"
+    }
+  ],
+  "output": [
+    {
+      "name": "image",
+      "type": "image",
+      "capabilities": { "intoTarget": {} }
+    }
+  ],
+  "cache": {
+    "enabled": true,
+    "inputEnabled": true,
+    "durationEnabled": true,
+    "duration": "900"
+  }
+}

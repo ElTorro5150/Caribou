@@ -1,0 +1,29 @@
+[Unit]
+Description=Caribou local terminal
+ConditionPathExists=/var/lib/steveos/owner-ready
+ConditionPathExists=!/var/lib/steveos-first-run/pending
+ConditionPathExists=!/run/steveos-portal/display-claimed
+ConditionPathExists=!/var/lib/caribou-restore/request
+ConditionPathExists=/dev/tty8
+ConditionPathExists=/bin/login
+ConditionPathExists=/usr/local/libexec/caribou-terminal.py
+
+[Service]
+Type=exec
+RuntimeDirectory=caribou-terminal
+RuntimeDirectoryMode=0700
+Environment=TERM=linux
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-terminal.py open
+ExecStopPost=/usr/bin/python3 -I -B /usr/local/libexec/caribou-terminal.py cleanup
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty8
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+UtmpIdentifier=tty8
+UtmpMode=login
+Restart=no
+TimeoutStopSec=30
+SuccessExitStatus=1

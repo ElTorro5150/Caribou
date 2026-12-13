@@ -1,0 +1,11 @@
+# pip install pip-tools
+# pip-compile requirements.in
+-i https://piwheels.org/simple
+--extra-index-url https://pypi.org/simple
+
+inky==2.4.0
+numpy==2.2.1
+pillow==11.0.0
+RPi.GPIO==0.7.1
+gpiod==2.3.0
+gpiodevice==0.0.5

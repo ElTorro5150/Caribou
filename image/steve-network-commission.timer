@@ -1,0 +1,16 @@
+[Unit]
+Description=Steve finish initial network recovery enrollment when Wi-Fi is ready
+DefaultDependencies=no
+After=local-fs.target steve-firstboot.service
+Requires=steve-firstboot.service
+ConditionPathExists=/run/steve-provisioned
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+Unit=steve-network-commission.service
+
+[Install]
+WantedBy=timers.target

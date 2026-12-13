@@ -1,0 +1,641 @@
+{
+  "id": "51505150-5150-4515-8515-515051505150",
+  "name": "Steve 5150 Upload QR",
+  "settings": {
+    "refreshInterval": 3600,
+    "backgroundColor": "#0b1020",
+    "execution": "interpreted"
+  },
+  "fields": [
+    {
+      "name": "openedAt",
+      "label": "Opened at",
+      "type": "float",
+      "value": "0",
+      "persist": "memory",
+      "access": "private"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "qr-open",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": -420
+      },
+      "data": {
+        "keyword": "open"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "qr-open-now",
+      "type": "code",
+      "position": {
+        "x": 260,
+        "y": -520
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "qr-open-set",
+      "type": "app",
+      "position": {
+        "x": 260,
+        "y": -390
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "qr-open-render",
+      "type": "dispatch",
+      "position": {
+        "x": 580,
+        "y": -390
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 240,
+      "height": 80
+    },
+    {
+      "id": "qr-render",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "qr-timeout-code",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": -120
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.openedAt || 0) > 0 && (now() - Number(state.openedAt)) >= 75",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "qr-timeout-if",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 20
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "qr-timeout-home",
+      "type": "dispatch",
+      "position": {
+        "x": 540,
+        "y": -20
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "qr-outer",
+      "type": "app",
+      "position": {
+        "x": 540,
+        "y": 140
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "2",
+          "columns": "1",
+          "gap": "18",
+          "margin": "24",
+          "height_ratios": "4 1",
+          "hideEmpty": false
+        }
+      },
+      "width": 340,
+      "height": 260
+    },
+    {
+      "id": "qr-top",
+      "type": "app",
+      "position": {
+        "x": 940,
+        "y": 60
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "1",
+          "columns": "2",
+          "gap": "24",
+          "margin": "0",
+          "width_ratios": "1 1.25",
+          "hideEmpty": false
+        }
+      },
+      "width": 340,
+      "height": 220
+    },
+    {
+      "id": "qr-sleep",
+      "type": "app",
+      "position": {
+        "x": 940,
+        "y": 360
+      },
+      "data": {
+        "keyword": "logic/nextSleepDuration",
+        "config": {
+          "duration": "75"
+        }
+      },
+      "width": 300,
+      "height": 110
+    },
+    {
+      "id": "qr-data",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": -120
+      },
+      "data": {
+        "keyword": "data/qr",
+        "config": {
+          "codeType": "Custom",
+          "code": "https://steve.local:5150",
+          "sizeUnit": "percent",
+          "size": "88",
+          "alRad": "30",
+          "moRad": "0",
+          "moSep": "0",
+          "padding": "3",
+          "qrCodeColor": "#000000",
+          "backgroundColor": "#ffffff"
+        },
+        "cache": {
+          "enabled": true,
+          "inputEnabled": true
+        }
+      },
+      "width": 380,
+      "height": 320
+    },
+    {
+      "id": "qr-image",
+      "type": "app",
+      "position": {
+        "x": 1340,
+        "y": 220
+      },
+      "data": {
+        "keyword": "render/image",
+        "config": {
+          "placement": "center",
+          "blendMode": "normal"
+        }
+      },
+      "width": 300,
+      "height": 140
+    },
+    {
+      "id": "qr-info-bg",
+      "type": "app",
+      "position": {
+        "x": 1710,
+        "y": 40
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#172238",
+          "endColor": "#0f182a",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "qr-info-text",
+      "type": "app",
+      "position": {
+        "x": 2040,
+        "y": 40
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(44)ADD PHOTOS\n\n^(26)Scan with an authorized device\n\n^(24)Unlock Uploader: Face ID\n\n^(21)https://steve.local:5150",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "24",
+          "fontColor": "#ffffff",
+          "fontSize": "32",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 360,
+      "height": 260
+    },
+    {
+      "id": "qr-back-bg",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": 540
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#4b5563",
+          "endColor": "#2c3440",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "qr-back-text",
+      "type": "app",
+      "position": {
+        "x": 1650,
+        "y": 540
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(38)BACK TO MAIN MENU",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "16",
+          "fontColor": "#ffffff",
+          "fontSize": "38",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 360,
+      "height": 160
+    },
+    {
+      "id": "qr-tap",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 780
+      },
+      "data": {
+        "keyword": "tap"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "qr-tap-now",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": 670
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "qr-tap-set",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 800
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "qr-back-hit",
+      "type": "code",
+      "position": {
+        "x": 560,
+        "y": 680
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(context.payload.y) >= 450",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 320,
+      "height": 100
+    },
+    {
+      "id": "qr-back-if",
+      "type": "app",
+      "position": {
+        "x": 560,
+        "y": 820
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "qr-back-go",
+      "type": "dispatch",
+      "position": {
+        "x": 850,
+        "y": 760
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "4607bd7e-9825-5284-be7d-5e51f4815345"
+        }
+      },
+      "width": 330,
+      "height": 100
+    },
+    {
+      "id": "qr-tap-refresh",
+      "type": "dispatch",
+      "position": {
+        "x": 850,
+        "y": 910
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 250,
+      "height": 80
+    }
+  ],
+  "edges": [
+    {
+      "id": "qr-e-open-set",
+      "source": "qr-open",
+      "sourceHandle": "next",
+      "target": "qr-open-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-open-now",
+      "source": "qr-open-now",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-open-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-open-render",
+      "source": "qr-open-set",
+      "sourceHandle": "next",
+      "target": "qr-open-render",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-render-if",
+      "source": "qr-render",
+      "sourceHandle": "next",
+      "target": "qr-timeout-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-timeout-condition",
+      "source": "qr-timeout-code",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-timeout-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-timeout-then",
+      "source": "qr-timeout-if",
+      "sourceHandle": "field/thenNode",
+      "target": "qr-timeout-home",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-timeout-else",
+      "source": "qr-timeout-if",
+      "sourceHandle": "field/elseNode",
+      "target": "qr-outer",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-outer-top",
+      "source": "qr-outer",
+      "sourceHandle": "field/render_functions[1][1]",
+      "target": "qr-top",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-outer-back",
+      "source": "qr-outer",
+      "sourceHandle": "field/render_functions[2][1]",
+      "target": "qr-back-bg",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-outer-sleep",
+      "source": "qr-outer",
+      "sourceHandle": "next",
+      "target": "qr-sleep",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-top-image",
+      "source": "qr-top",
+      "sourceHandle": "field/render_functions[1][1]",
+      "target": "qr-image",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-data-image",
+      "source": "qr-data",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-image",
+      "targetHandle": "fieldInput/image",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-top-info",
+      "source": "qr-top",
+      "sourceHandle": "field/render_functions[1][2]",
+      "target": "qr-info-bg",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-info-bg-text",
+      "source": "qr-info-bg",
+      "sourceHandle": "next",
+      "target": "qr-info-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-info-image",
+      "source": "qr-info-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-info-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-back-bg-text",
+      "source": "qr-back-bg",
+      "sourceHandle": "next",
+      "target": "qr-back-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-back-image",
+      "source": "qr-back-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-back-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-tap-set",
+      "source": "qr-tap",
+      "sourceHandle": "next",
+      "target": "qr-tap-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-tap-now",
+      "source": "qr-tap-now",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-tap-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-tap-if",
+      "source": "qr-tap-set",
+      "sourceHandle": "next",
+      "target": "qr-back-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-back-hit",
+      "source": "qr-back-hit",
+      "sourceHandle": "fieldOutput",
+      "target": "qr-back-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "qr-e-back-then",
+      "source": "qr-back-if",
+      "sourceHandle": "field/thenNode",
+      "target": "qr-back-go",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "qr-e-back-else",
+      "source": "qr-back-if",
+      "sourceHandle": "field/elseNode",
+      "target": "qr-tap-refresh",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    }
+  ],
+  "apps": {}
+}

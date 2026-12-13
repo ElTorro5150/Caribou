@@ -1,0 +1,621 @@
+{
+  "id": "51505150-5150-4515-8515-53544f524147",
+  "name": "Steve Storage",
+  "settings": {
+    "refreshInterval": 15,
+    "backgroundColor": "#0b1020",
+    "execution": "interpreted"
+  },
+  "fields": [
+    {
+      "name": "openedAt",
+      "label": "Opened at",
+      "type": "float",
+      "value": "0",
+      "persist": "memory",
+      "access": "private"
+    },
+    {
+      "name": "storagePage",
+      "label": "Storage page",
+      "type": "float",
+      "value": "0",
+      "persist": "memory",
+      "access": "private"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "status-open",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": -420
+      },
+      "data": {
+        "keyword": "open"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "status-open-now",
+      "type": "code",
+      "position": {
+        "x": 260,
+        "y": -520
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "status-open-set",
+      "type": "app",
+      "position": {
+        "x": 260,
+        "y": -390
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "status-open-render",
+      "type": "dispatch",
+      "position": {
+        "x": 580,
+        "y": -390
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 240,
+      "height": 80
+    },
+    {
+      "id": "status-render",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "status-timeout-code",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": -120
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.openedAt || 0) > 0 && (now() - Number(state.openedAt)) >= 60",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "status-timeout-if",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 20
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-timeout-home",
+      "type": "dispatch",
+      "position": {
+        "x": 540,
+        "y": -20
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "status-tap",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 760
+      },
+      "data": {
+        "keyword": "tap"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "status-tap-now",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": 650
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "status-tap-set",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 780
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "status-data",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "steveStatus",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-image",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render/image",
+        "config": {
+          "blendMode": "normal",
+          "placement": "stretch"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-back-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=32 && x<336 && y>=520 && y<578; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-back-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-back-go",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-535441545553"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-refresh-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=360 && x<664 && y>=520 && y<578; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-refresh-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-refresh-go",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-home-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=688 && x<992 && y>=520 && y<578; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-home-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "status-home-go",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "storage-page-code",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(Number(state.storagePage || 0) + 1) % 4096",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "storage-page-set",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "storagePage"
+        }
+      },
+      "width": 220,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "status-e-open-set",
+      "source": "status-open",
+      "sourceHandle": "next",
+      "target": "status-open-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-open-now",
+      "source": "status-open-now",
+      "sourceHandle": "fieldOutput",
+      "target": "status-open-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "status-e-open-render",
+      "source": "status-open-set",
+      "sourceHandle": "next",
+      "target": "status-open-render",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-render-if",
+      "source": "status-render",
+      "sourceHandle": "next",
+      "target": "status-timeout-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-timeout-condition",
+      "source": "status-timeout-code",
+      "sourceHandle": "fieldOutput",
+      "target": "status-timeout-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "status-e-timeout-then",
+      "source": "status-timeout-if",
+      "sourceHandle": "field/thenNode",
+      "target": "status-timeout-home",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-tap-set",
+      "source": "status-tap",
+      "sourceHandle": "next",
+      "target": "status-tap-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "status-e-tap-now",
+      "source": "status-tap-now",
+      "sourceHandle": "fieldOutput",
+      "target": "status-tap-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-8",
+      "source": "status-timeout-if",
+      "target": "status-image",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-9",
+      "source": "status-data",
+      "target": "status-image",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/image",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-10",
+      "source": "status-back-hit",
+      "target": "status-back-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-11",
+      "source": "status-back-if",
+      "target": "status-back-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-12",
+      "source": "status-refresh-hit",
+      "target": "status-refresh-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-13",
+      "source": "status-refresh-if",
+      "target": "storage-page-set",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-14",
+      "source": "status-home-hit",
+      "target": "status-home-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-15",
+      "source": "status-home-if",
+      "target": "status-home-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-20",
+      "source": "status-back-if",
+      "target": "status-refresh-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-21",
+      "source": "status-refresh-if",
+      "target": "status-home-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-22",
+      "source": "status-home-if",
+      "target": "status-refresh-go",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "storage-tap-route",
+      "source": "status-tap-set",
+      "target": "status-back-if",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "storage-page-value",
+      "source": "storage-page-code",
+      "target": "storage-page-set",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "storage-page-render",
+      "source": "storage-page-set",
+      "target": "status-refresh-go",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    }
+  ],
+  "apps": {
+    "steveStatus": {
+      "name": "Steve Status",
+      "category": "data",
+      "description": "Read-only local appliance health",
+      "output": [
+        {
+          "name": "image",
+          "type": "image"
+        }
+      ],
+      "sources": {
+        "config.json": "{\n  \"name\": \"Steve Status\",\n  \"category\": \"data\",\n  \"description\": \"Read-only local appliance health\",\n  \"version\": \"1.0.0\",\n  \"fields\": [],\n  \"output\": [\n    {\n      \"name\": \"image\",\n      \"type\": \"image\"\n    }\n  ]\n}\n",
+        "app.js": "export function get(context, inputs) {\n  let data;\n  try { data=frameos.fetchJson('http://127.0.0.1:5151/internal/frame-status'); } catch (_) { data=null; }\n  const esc=v=>String(v==null?'':v).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&apos;'}[c]));\n  const text=(x,y,size,value,color='#f8fafc')=>`<text x=\"${x}\" y=\"${y}\" font-family=\"sans-serif\" font-size=\"${size}\" fill=\"${color}\">${esc(value)}</text>`;\n  const inventory=data&&data.drives;\n  const drives=inventory&&Array.isArray(inventory.drives)?inventory.drives:[];\n  const pages=Math.max(1,Math.ceil(drives.length/4));\n  const page=Math.abs(Math.floor(Number(context.state.storagePage)||0))%pages;\n  const gb=n=>(n/1073741824).toFixed(1)+' GiB';\n  let svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"600\"><rect width=\"1024\" height=\"600\" fill=\"#0b1020\"/>';\n  svg+='<rect x=\"32\" y=\"22\" width=\"86\" height=\"50\" rx=\"14\" fill=\"#111c35\" stroke=\"#ff850a\" stroke-width=\"3\"/>';\n  svg+=text(46,57,26,'5150')+text(140,60,34,'Steve Storage')+text(32,96,17,`Used: orange / Free: blue-gray - Page ${page+1} of ${pages}`,'#cbd5e1');\n  if (!inventory||!inventory.available) svg+=text(32,118,17,'Some storage information is unavailable','#fda4af');\n  drives.slice(page*4,page*4+4).forEach((drive,index)=>{\n    const x=32+(index%2)*492,y=130+Math.floor(index/2)*184;\n    svg+=`<rect x=\"${x}\" y=\"${y}\" width=\"468\" height=\"168\" rx=\"14\" fill=\"#17223b\"/>`;\n    svg+=text(x+16,y+27,21,drive.label);\n    const valid=drive.state==='mounted'&&[drive.totalBytes,drive.usedBytes,drive.freeBytes].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0)&&drive.totalBytes>0&&drive.usedBytes+drive.freeBytes===drive.totalBytes;\n    if(valid){\n      const percent=drive.usedBytes/drive.totalBytes*100;\n      const cx=x+70,cy=y+98,r=46;\n      svg+=`<circle cx=\"${cx}\" cy=\"${cy}\" r=\"${r}\" fill=\"#334155\"/>`;\n      if(percent>=100)svg+=`<circle cx=\"${cx}\" cy=\"${cy}\" r=\"${r}\" fill=\"#f97316\"/>`;\n      else if(percent>0){\n        const angle=2*Math.PI*percent/100,ex=cx+r*Math.sin(angle),ey=cy-r*Math.cos(angle);\n        svg+=`<path d=\"M ${cx} ${cy} L ${cx} ${cy-r} A ${r} ${r} 0 ${percent>50?1:0} 1 ${ex} ${ey} Z\" fill=\"#f97316\"/>`;\n      }\n      svg+=text(x+134,y+70,19,`Used ${gb(drive.usedBytes)} (${percent.toFixed(1)}%)`);\n      svg+=text(x+134,y+99,19,`Free ${gb(drive.freeBytes)} (${(100-percent).toFixed(1)}%)`);\n      svg+=text(x+134,y+128,19,`Total ${gb(drive.totalBytes)}`);\n    }else{\n      svg+=text(x+16,y+78,20,({unmounted:'Connected, not mounted',disconnected:'Not connected'})[drive.state]||'Usage unavailable');\n      if(drive.state==='unmounted') svg+=text(x+16,y+110,18,'Usage unavailable until mounted','#cbd5e1');\n    }\n  });\n  if(!drives.length)svg+=text(32,170,22,'Storage information unavailable');\n  for(const [x,label] of [[32,'Back to Status'],[360,'Next drives'],[688,'Slideshow']]){\n    svg+=`<rect x=\"${x}\" y=\"520\" width=\"304\" height=\"58\" rx=\"14\" fill=\"#29476d\"/>`+text(x+24,557,25,label);\n  }\n  svg+='</svg>';frameos.setNextSleep(15);\n  return frameos.svg(svg,{width:1024,height:600});\n}\n"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+[Unit]
+Description=Steve FrameOS slideshow
+After=network.target
+Requires=steve-firstboot.service
+After=steve-firstboot.service
+
+[Service]
+Type=notify
+User=sonic
+Group=sonic
+SupplementaryGroups=video input
+WorkingDirectory=/srv/frameos/current
+ExecStartPre=/usr/bin/test -f /run/steve-provisioned
+Environment=FRAMEOS_CONFIG=/srv/frameos/state/frameos/frame.json
+ExecStart=/srv/frameos/current/frameos
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+WatchdogSec=900
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/frameos/state /srv/assets
+RestrictSUIDSGID=yes
+MemoryHigh=768M
+MemoryMax=1024M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

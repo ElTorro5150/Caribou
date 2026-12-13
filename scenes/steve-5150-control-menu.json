@@ -1,0 +1,1287 @@
+{
+  "id": "4607bd7e-9825-5284-be7d-5e51f4815345",
+  "name": "Steve 5150 Control Menu",
+  "settings": {
+    "refreshInterval": 3600,
+    "backgroundColor": "#0b1020",
+    "execution": "interpreted"
+  },
+  "fields": [
+    {
+      "name": "openedAt",
+      "label": "Opened at",
+      "type": "float",
+      "value": "0",
+      "persist": "memory",
+      "access": "private"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "menu-open",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": -420
+      },
+      "data": {
+        "keyword": "open"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "menu-open-now",
+      "type": "code",
+      "position": {
+        "x": 260,
+        "y": -520
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "menu-open-set",
+      "type": "app",
+      "position": {
+        "x": 260,
+        "y": -390
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "menu-open-render",
+      "type": "dispatch",
+      "position": {
+        "x": 580,
+        "y": -390
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 240,
+      "height": 80
+    },
+    {
+      "id": "menu-render",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "menu-timeout-code",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": -120
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(state.openedAt || 0) > 0 && (now() - Number(state.openedAt)) >= 30",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 380,
+      "height": 100
+    },
+    {
+      "id": "menu-timeout-if",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 20
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-timeout-home",
+      "type": "dispatch",
+      "position": {
+        "x": 540,
+        "y": -20
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "menu-grid",
+      "type": "app",
+      "position": {
+        "x": 540,
+        "y": 140
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "2",
+          "columns": "2",
+          "gap": "24",
+          "margin": "0",
+          "width_ratios": "1 1",
+          "height_ratios": "1 1",
+          "hideEmpty": false
+        }
+      },
+      "width": 340,
+      "height": 260
+    },
+    {
+      "id": "menu-sleep",
+      "type": "app",
+      "position": {
+        "x": 930,
+        "y": 140
+      },
+      "data": {
+        "keyword": "logic/nextSleepDuration",
+        "config": {
+          "duration": "30"
+        }
+      },
+      "width": 300,
+      "height": 110
+    },
+    {
+      "id": "menu-upload-bg",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": -120
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "menu-upload-text",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": -120
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(44)UPLOAD PHOTOS\n^(24)Scan QR",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "20",
+          "fontColor": "#ffffff",
+          "fontSize": "40",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 330,
+      "height": 180
+    },
+    {
+      "id": "menu-resume-bg",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": 80
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#23785a",
+          "endColor": "#10432f",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "menu-resume-text",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": 80
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(44)RESUME\n^(28)SLIDESHOW",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "20",
+          "fontColor": "#ffffff",
+          "fontSize": "40",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 330,
+      "height": 180
+    },
+    {
+      "id": "menu-status-bg",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": 280
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#485665",
+          "endColor": "#29343f",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "menu-status-text",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": 280
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(42)STATUS\n^(23)Health and information",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "20",
+          "fontColor": "#dfe7ef",
+          "fontSize": "38",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 330,
+      "height": 180
+    },
+    {
+      "id": "menu-system-bg",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": 480
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#6b4f8a",
+          "endColor": "#39284d",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "menu-system-text",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": 480
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(42)SYSTEM\n^(23)Settings",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "20",
+          "fontColor": "#ffffff",
+          "fontSize": "38",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 330,
+      "height": 180
+    },
+    {
+      "id": "menu-tap",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 760
+      },
+      "data": {
+        "keyword": "tap"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "menu-tap-now",
+      "type": "code",
+      "position": {
+        "x": 250,
+        "y": 650
+      },
+      "data": {
+        "code": "",
+        "codeJS": "now()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "valueJson",
+            "type": "json"
+          }
+        ]
+      },
+      "width": 260,
+      "height": 100
+    },
+    {
+      "id": "menu-tap-set",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 780
+      },
+      "data": {
+        "keyword": "logic/setAsState",
+        "config": {
+          "stateKey": "openedAt"
+        }
+      },
+      "width": 260,
+      "height": 120
+    },
+    {
+      "id": "menu-upload-hit",
+      "type": "code",
+      "position": {
+        "x": 560,
+        "y": 620
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x); const y=Number(context.payload.y); return x >= 32 && x < 500 && y >= 32 && y < 212; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 480,
+      "height": 100
+    },
+    {
+      "id": "menu-upload-if",
+      "type": "app",
+      "position": {
+        "x": 560,
+        "y": 760
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-upload-go",
+      "type": "dispatch",
+      "position": {
+        "x": 850,
+        "y": 700
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-515051505150"
+        }
+      },
+      "width": 320,
+      "height": 100
+    },
+    {
+      "id": "menu-resume-hit",
+      "type": "code",
+      "position": {
+        "x": 850,
+        "y": 890
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x); const y=Number(context.payload.y); return x >= 524 && x < 992 && y >= 32 && y < 212; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 480,
+      "height": 100
+    },
+    {
+      "id": "menu-resume-if",
+      "type": "app",
+      "position": {
+        "x": 850,
+        "y": 1030
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-resume-go",
+      "type": "dispatch",
+      "position": {
+        "x": 1150,
+        "y": 970
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 320,
+      "height": 100
+    },
+    {
+      "id": "menu-tap-refresh",
+      "type": "dispatch",
+      "position": {
+        "x": 1150,
+        "y": 1120
+      },
+      "data": {
+        "keyword": "render",
+        "config": {}
+      },
+      "width": 250,
+      "height": 80
+    },
+    {
+      "id": "menu-system-hit",
+      "type": "code",
+      "position": {
+        "x": 1150,
+        "y": 1220
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x); const y=Number(context.payload.y); return x >= 524 && x < 992 && y >= 236 && y < 416; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 480,
+      "height": 100
+    },
+    {
+      "id": "menu-system-if",
+      "type": "app",
+      "position": {
+        "x": 1450,
+        "y": 1160
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-system-go",
+      "type": "dispatch",
+      "position": {
+        "x": 1740,
+        "y": 1100
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-53595354454d"
+        }
+      },
+      "width": 320,
+      "height": 100
+    },
+    {
+      "id": "menu-layout",
+      "type": "app",
+      "position": {
+        "x": 250,
+        "y": 140
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "2",
+          "columns": "1",
+          "gap": "24",
+          "margin": "32",
+          "width_ratios": "1",
+          "height_ratios": "3 1",
+          "hideEmpty": false
+        }
+      },
+      "width": 340,
+      "height": 260
+    },
+    {
+      "id": "menu-direct-bg",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": -330
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#b85d10",
+          "endColor": "#713508",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "menu-direct-text",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": -330
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(31)START UPLOAD WI-FI\n^(22)Scan to add photos",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "36",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 330,
+      "height": 180
+    },
+    {
+      "id": "menu-direct-hit",
+      "type": "code",
+      "position": {
+        "x": 1750,
+        "y": 1280
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x); const y=Number(context.payload.y); return x >= 32 && x < 500 && y >= 440 && y < 568; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 480,
+      "height": 100
+    },
+    {
+      "id": "menu-direct-if",
+      "type": "app",
+      "position": {
+        "x": 2050,
+        "y": 1280
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-direct-launch",
+      "type": "app",
+      "position": {
+        "x": 2340,
+        "y": 1200
+      },
+      "data": {
+        "keyword": "steveUploadWifiLaunch",
+        "config": {}
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "menu-direct-home",
+      "type": "dispatch",
+      "position": {
+        "x": 2690,
+        "y": 1200
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "7a78b1af-7446-4c63-9ac2-1a07a52d5c72"
+        }
+      },
+      "width": 320,
+      "height": 100
+    },
+    {
+      "id": "menu-status-hit",
+      "type": "code",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=32 && x<500 && y>=236 && y<416; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-status-if",
+      "type": "app",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-status-go",
+      "type": "dispatch",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-535441545553"
+        }
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-backup-row",
+      "type": "app",
+      "position": {
+        "x": 540,
+        "y": 140
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "1",
+          "columns": "2",
+          "gap": "24",
+          "margin": "0",
+          "width_ratios": "1 1",
+          "height_ratios": "1",
+          "hideEmpty": false
+        }
+      },
+      "width": 340,
+      "height": 260
+    },
+    {
+      "id": "menu-backup-bg",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": -330
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#29476d",
+          "endColor": "#17223b",
+          "angle": "135"
+        }
+      },
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "menu-backup-text",
+      "type": "app",
+      "position": {
+        "x": 1320,
+        "y": -330
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(31)BACKUP & RESTORE\n^(22)Private external drive",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "12",
+          "fontColor": "#ffffff",
+          "fontSize": "36",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 330,
+      "height": 180
+    },
+    {
+      "id": "menu-backup-hit",
+      "type": "code",
+      "position": {
+        "x": 1750,
+        "y": 1280
+      },
+      "data": {
+        "code": "",
+        "codeJS": "Number(context.payload.x)>=524 && Number(context.payload.x)<992 && Number(context.payload.y)>=440 && Number(context.payload.y)<568",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 480,
+      "height": 100
+    },
+    {
+      "id": "menu-backup-if",
+      "type": "app",
+      "position": {
+        "x": 2050,
+        "y": 1280
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 120
+    },
+    {
+      "id": "menu-backup-go",
+      "type": "dispatch",
+      "position": {
+        "x": 2690,
+        "y": 1200
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-4241434b5550"
+        }
+      },
+      "width": 320,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "menu-e-open-set",
+      "source": "menu-open",
+      "sourceHandle": "next",
+      "target": "menu-open-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-open-now",
+      "source": "menu-open-now",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-open-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-open-render",
+      "source": "menu-open-set",
+      "sourceHandle": "next",
+      "target": "menu-open-render",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-render-if",
+      "source": "menu-render",
+      "sourceHandle": "next",
+      "target": "menu-timeout-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-timeout-condition",
+      "source": "menu-timeout-code",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-timeout-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-timeout-then",
+      "source": "menu-timeout-if",
+      "sourceHandle": "field/thenNode",
+      "target": "menu-timeout-home",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-timeout-else",
+      "source": "menu-timeout-if",
+      "sourceHandle": "field/elseNode",
+      "target": "menu-layout",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-grid-sleep",
+      "source": "menu-layout",
+      "sourceHandle": "next",
+      "target": "menu-sleep",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-grid-upload",
+      "source": "menu-grid",
+      "sourceHandle": "field/render_functions[1][1]",
+      "target": "menu-upload-bg",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-upload-bg-text",
+      "source": "menu-upload-bg",
+      "sourceHandle": "next",
+      "target": "menu-upload-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-upload-image",
+      "source": "menu-upload-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-upload-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-grid-resume",
+      "source": "menu-grid",
+      "sourceHandle": "field/render_functions[1][2]",
+      "target": "menu-resume-bg",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-resume-bg-text",
+      "source": "menu-resume-bg",
+      "sourceHandle": "next",
+      "target": "menu-resume-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-resume-image",
+      "source": "menu-resume-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-resume-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-grid-status",
+      "source": "menu-grid",
+      "sourceHandle": "field/render_functions[2][1]",
+      "target": "menu-status-bg",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-status-bg-text",
+      "source": "menu-status-bg",
+      "sourceHandle": "next",
+      "target": "menu-status-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-status-image",
+      "source": "menu-status-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-status-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-grid-system",
+      "source": "menu-grid",
+      "sourceHandle": "field/render_functions[2][2]",
+      "target": "menu-system-bg",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-system-bg-text",
+      "source": "menu-system-bg",
+      "sourceHandle": "next",
+      "target": "menu-system-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-system-image",
+      "source": "menu-system-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-system-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-tap-set",
+      "source": "menu-tap",
+      "sourceHandle": "next",
+      "target": "menu-tap-set",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-tap-now",
+      "source": "menu-tap-now",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-tap-set",
+      "targetHandle": "fieldInput/valueJson",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-tap-upload-if",
+      "source": "menu-tap-set",
+      "sourceHandle": "next",
+      "target": "menu-upload-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-upload-hit",
+      "source": "menu-upload-hit",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-upload-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-upload-then",
+      "source": "menu-upload-if",
+      "sourceHandle": "field/thenNode",
+      "target": "menu-upload-go",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-upload-else",
+      "source": "menu-upload-if",
+      "sourceHandle": "field/elseNode",
+      "target": "menu-resume-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-resume-hit",
+      "source": "menu-resume-hit",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-resume-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-resume-then",
+      "source": "menu-resume-if",
+      "sourceHandle": "field/thenNode",
+      "target": "menu-resume-go",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-resume-else",
+      "source": "menu-resume-if",
+      "sourceHandle": "field/elseNode",
+      "target": "menu-system-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-system-hit",
+      "source": "menu-system-hit",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-system-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-system-then",
+      "source": "menu-system-if",
+      "sourceHandle": "field/thenNode",
+      "target": "menu-system-go",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-system-else",
+      "source": "menu-system-if",
+      "sourceHandle": "field/elseNode",
+      "target": "menu-status-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-layout-grid",
+      "source": "menu-layout",
+      "sourceHandle": "field/render_functions[1][1]",
+      "target": "menu-grid",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-layout-direct",
+      "source": "menu-layout",
+      "sourceHandle": "field/render_functions[2][1]",
+      "target": "menu-backup-row",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-direct-text",
+      "source": "menu-direct-bg",
+      "sourceHandle": "next",
+      "target": "menu-direct-text",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-direct-image",
+      "source": "menu-direct-bg",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-direct-text",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-direct-hit",
+      "source": "menu-direct-hit",
+      "sourceHandle": "fieldOutput",
+      "target": "menu-direct-if",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-direct-then",
+      "source": "menu-direct-if",
+      "sourceHandle": "field/thenNode",
+      "target": "menu-direct-launch",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-direct-else",
+      "source": "menu-direct-if",
+      "sourceHandle": "field/elseNode",
+      "target": "menu-backup-if",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-direct-home",
+      "source": "menu-direct-launch",
+      "sourceHandle": "next",
+      "target": "menu-direct-home",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-status-hit",
+      "source": "menu-status-hit",
+      "target": "menu-status-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-status-then",
+      "source": "menu-status-if",
+      "target": "menu-status-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-status-else",
+      "source": "menu-status-if",
+      "target": "menu-direct-if",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-left",
+      "source": "menu-backup-row",
+      "target": "menu-direct-bg",
+      "sourceHandle": "field/render_functions[1][1]",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-right",
+      "source": "menu-backup-row",
+      "target": "menu-backup-bg",
+      "sourceHandle": "field/render_functions[1][2]",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-text",
+      "source": "menu-backup-bg",
+      "target": "menu-backup-text",
+      "sourceHandle": "next",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-image",
+      "source": "menu-backup-bg",
+      "target": "menu-backup-text",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-hit",
+      "source": "menu-backup-hit",
+      "target": "menu-backup-if",
+      "sourceHandle": "fieldOutput",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-go",
+      "source": "menu-backup-if",
+      "target": "menu-backup-go",
+      "sourceHandle": "field/thenNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "menu-e-backup-else",
+      "source": "menu-backup-if",
+      "target": "menu-tap-refresh",
+      "sourceHandle": "field/elseNode",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    }
+  ],
+  "apps": {
+    "steveUploadWifiLaunch": {
+      "name": "Steve upload Wi-Fi launcher",
+      "category": "logic",
+      "description": "Request the fixed local upload QR page.",
+      "output": [],
+      "sources": {
+        "config.json": "{\"name\": \"Steve upload Wi-Fi launcher\", \"category\": \"logic\", \"version\": \"1.0.0\", \"fields\": [], \"output\": []}",
+        "app.js": "export function run(app, context) {\n  if (!frameos.writeAsset(\".steve-control/wifi-request\", \"dXBsb2FkCg==\")) { frameos.log(\"Upload Wi-Fi request failed\"); }\n  return null\n}\n"
+      }
+    }
+  }
+}

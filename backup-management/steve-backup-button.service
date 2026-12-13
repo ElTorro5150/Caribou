@@ -1,0 +1,28 @@
+[Unit]
+Description=Steve fixed Backup and Restore request consumer
+After=steve-firstboot.service steve-backup-recover.service
+Requires=steve-firstboot.service steve-backup-recover.service
+
+[Service]
+Type=oneshot
+User=sonic
+Group=sonic
+RuntimeDirectory=steve-backup-button
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+ExecStartPre=/usr/bin/test -f /run/steve-provisioned
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steve-backup-panel/button_request.py
+ExecStartPost=+/usr/bin/systemctl --no-block start steve-touch-backup.service
+TimeoutStartSec=20
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/srv/assets/.steve-control /run/steve-backup-button

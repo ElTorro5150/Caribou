@@ -1,0 +1,9 @@
+{
+  "revision": "d553cc9a4ec6ee8c8a0f22310f0cd2051211d699",
+  "upstreamBase": "c4aa43be",
+  "upstream": "https://github.com/FrameOS/frameos",
+  "sourceArchiveSha256": "c05fec26c979dc0dc404fc76e8a83408556ee84513729a80181a3f16045defbc",
+  "sourceArchiveBytes": 174233600,
+  "input": "git archive of clean committed tree; no working-directory files",
+  "runtimeRebuilt": false
+}

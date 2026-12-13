@@ -1,0 +1,13 @@
+[Unit]
+Description=SteveOS guest Wi-Fi sign-in
+After=NetworkManager.service
+ConditionPathExists=/var/lib/steveos/owner-ready
+
+[Service]
+Type=simple
+RuntimeDirectory=steveos-portal
+RuntimeDirectoryMode=0755
+UMask=0022
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steveos-portal.py
+ExecStopPost=/usr/bin/python3 -I -B /usr/local/libexec/steveos-portal.py cleanup
+TimeoutStopSec=35

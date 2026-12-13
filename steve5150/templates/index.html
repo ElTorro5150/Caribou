@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6495ED">
+  <meta name="apple-mobile-web-app-title" content="Steve">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='steve-icon-180.png') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='steve-icon.svg') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='steve.webmanifest') }}">
+  <title>Steve Settings Management Panel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='steve5150.css') }}">
+</head>
+<body data-origin="{{ origin }}" data-max-file-mb="{{ max_file_mb }}">
+  <main class="shell">
+    <header class="hero">
+      <img class="mark" src="{{ url_for('static', filename='caribou-icon.png') }}" width="74" height="74" alt="">
+      <div>
+        <h1>Steve Settings Management Panel</h1>
+        <p>Photos, slideshow, display & status · Authorized devices only</p>
+      </div>
+    </header>
+
+    <section id="notice" class="notice hidden" role="status" aria-live="polite"></section>
+
+    <section id="lockedCard" class="card">
+      <h2>Uploader Locked</h2>
+      <p>Unlock with a passkey on an enrolled device.</p>
+      <button id="unlockButton" class="button primary">Unlock Uploader</button>
+      <p id="enrollmentHint" class="fineprint">
+        Scanning Steve's ordinary QR code does not grant upload access.
+      </p>
+    </section>
+
+    <section id="pairCard" class="card hidden">
+      <h2>Pair This Device</h2>
+      <p>This is a short-lived enrollment link generated locally on Steve.</p>
+      <label for="deviceName">Device name</label>
+      <input id="deviceName" type="text" maxlength="48" autocomplete="off" placeholder="My phone">
+      <button id="pairButton" class="button primary">Create Passkey</button>
+    </section>
+
+    <section id="uploadCard" class="card hidden">
+      <div class="cardHeader">
+        <div>
+          <h2>Add Photos</h2>
+          <p id="deviceLabel">Unlocked</p>
+        </div>
+        <button id="lockButton" class="button secondary compact">Lock</button>
+      </div>
+
+      <label id="dropZone" class="dropZone" for="fileInput">
+        <strong>Choose Photos</strong>
+        <span>or drag files here on a computer</span>
+        <span class="fineprint">JPEG, PNG, HEIC, HEIF · up to {{ max_file_mb }} MB each</span>
+      </label>
+      <input
+        id="fileInput"
+        class="fileInput"
+        type="file"
+        multiple
+        accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif"
+      >
+
+      <div id="selection" class="selection hidden"></div>
+      <button id="uploadButton" class="button primary hidden">Upload Selected Photos</button>
+
+      <div id="progressWrap" class="progressWrap hidden">
+        <div class="progressTrack"><div id="progressBar" class="progressBar"></div></div>
+        <div id="progressText" class="fineprint">Preparing upload…</div>
+      </div>
+
+      <div id="results" class="results"></div>
+    </section>
+
+    <section id="managePhotosLinkCard" class="card hidden">
+      <h2>Manage Photos</h2>
+      <p>Browse and remove Steve's display copies on a separate page.</p>
+      <a class="button secondary navigationButton" href="/photos">Open Manage Photos</a>
+    </section>
+
+    <section id="managePhotosCard" class="card hidden">
+      <div class="cardHeader">
+        <div>
+          <h2>Manage Photos</h2>
+          <p>Browse Steve's display copies and remove photos from the frame.</p>
+        </div>
+        <button id="refreshPhotosButton" class="button secondary compact">Refresh</button>
+      </div>
+
+      <a class="button secondary compact navigationButton" href="/">Back to Settings</a>
+      <p class="fineprint">Deleting here removes only Steve's optimized display copy. Your iPhone/PC/iCloud originals are untouched.</p>
+      <label for="photoSort">Sort photos</label>
+      <select id="photoSort">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="name">Name</option>
+        <option value="largest">Largest first</option>
+      </select>
+      <p id="photoSummary" class="fineprint"></p>
+      <div id="photoGrid" class="photoGrid"></div>
+      <p id="photoManagerStatus" class="fineprint">Unlock Steve to load photos.</p>
+    </section>
+
+    <section id="slideshowCard" class="card hidden">
+      <div class="cardHeader">
+        <div>
+          <h2>Slideshow</h2>
+          <p>Choose how long each photo stays on screen.</p>
+        </div>
+      </div>
+
+      <label for="slideshowInterval">Photo interval</label>
+      <select id="slideshowInterval">
+        <option value="15">15 seconds</option>
+        <option value="30">30 seconds</option>
+        <option value="60">1 minute</option>
+        <option value="300">5 minutes</option>
+        <option value="900">15 minutes</option>
+        <option value="1200">20 minutes</option>
+        <option value="1800">30 minutes</option>
+        <option value="3600">60 minutes</option>
+      </select>
+
+      <button id="saveSlideshowButton" class="button secondary">Save Slideshow Interval</button>
+      <p id="slideshowStatus" class="fineprint">Unlock Steve to view the current interval.</p>
+      <label for="slideshowOrder">Photo order</label>
+      <select id="slideshowOrder">
+        <option value="random">Random</option>
+        <option value="alphabetical">Alphabetical</option>
+      </select>
+      <p class="fineprint">Alphabetical sorts by filename. Saving resumes the slideshow.</p>
+      <button id="saveOrderButton" class="button secondary">Save Photo Order</button>
+      <p id="orderStatus" class="fineprint">Unlock Steve to load photo order.</p>
+      <p class="fineprint">Transitions are currently disabled for stability.</p>
+    </section>
+
+    <section id="scheduleCard" class="card hidden">
+      <div class="cardHeader">
+        <div>
+          <h2>Display Schedule</h2>
+          <p>Save preferred wake and sleep times in the selected location’s time zone.</p>
+        </div>
+      </div>
+
+      <label class="toggleRow" for="scheduleEnabled">
+        <span>Automatic Sleep / Wake</span>
+        <input id="scheduleEnabled" type="checkbox" checked>
+      </label>
+
+      <div class="timeGrid">
+        <div>
+          <label for="wakeTime">Wake time</label>
+          <input id="wakeTime" type="time" value="07:30" step="60">
+        </div>
+        <div>
+          <label for="sleepTime">Sleep time</label>
+          <input id="sleepTime" type="time" value="19:30" step="60">
+        </div>
+      </div>
+
+      <button id="saveScheduleButton" class="button secondary">Save Display Schedule</button>
+      <p id="scheduleTimezoneNotice" class="fineprint" role="status"></p>
+      <p id="scheduleStatus" class="fineprint">Unlock Steve to view the saved schedule.</p>
+      <h3>Screen control</h3>
+      <div class="screenControlButtons">
+      <button id="wakeDisplayButton" class="button secondary" disabled>Wake Screen</button>
+      <button id="sleepDisplayButton" class="button secondary" disabled>Screen Off</button>
+      <button id="resumeDisplayButton" class="button secondary" disabled>Resume Schedule</button>
+      </div>
+      <p id="displayControlStatus" class="fineprint" role="status" aria-live="polite">Unlock Steve to view screen control.</p>
+      <p class="fineprint">Manual control lasts until the next scheduled wake or sleep time. With the schedule disabled or always awake, it lasts until Resume Schedule or a reboot. Saving new schedule times ends the override.</p>
+    </section>
+
+    <section id="weatherCard" class="card hidden">
+      <div class="cardHeader">
+        <div>
+          <h2>Weather &amp; Clock</h2>
+          <p>Weather for your selected location.</p>
+        </div>
+        <button id="refreshWeatherButton" class="button secondary compact">Refresh</button>
+      </div>
+
+      <label for="weatherCountry">Country</label>
+      <select id="weatherCountry"></select>
+      <label for="weatherQuery">ZIP/postal code or city</label>
+      <input id="weatherQuery" type="text" maxlength="100" placeholder="72701 or Fayetteville" autocomplete="off">
+      <button id="searchWeatherLocation" class="button secondary">Find Location</button>
+      <label for="weatherMatches">Matching locations</label>
+      <select id="weatherMatches"><option value="">Search for a location</option></select>
+      <p id="weatherTimezone" class="fineprint" role="status">Time zone: America/Chicago</p>
+      <p id="weatherSearchStatus" class="fineprint" role="status" aria-live="polite"></p>
+      {% if frame_time_zone_controls %}
+      <p class="fineprint">The forecast location changes weather readings. Use the frame time zone below for the clock and display schedule.</p>
+      {% elif native_system_clock %}
+      <p class="fineprint">The forecast location changes weather readings. Set the clock and display schedule time zone in Settings on the frame.</p>
+      {% else %}
+      <p class="fineprint">Saving a location links the display schedule to its local time zone. Wake and sleep times keep their clock values.</p>
+      {% endif %}
+      <label class="toggleRow" for="weatherEnabled">
+        <span>Show Weather Overlay</span>
+        <input id="weatherEnabled" type="checkbox">
+      </label>
+      <label class="toggleRow" for="hourlyForecastEnabled">
+        <span>Show Hourly Forecast</span>
+        <input id="hourlyForecastEnabled" type="checkbox">
+      </label>
+
+      <label for="weatherUnits">Temperature units</label>
+      <select id="weatherUnits">
+        <option value="fahrenheit">Fahrenheit (°F)</option>
+        <option value="celsius">Celsius (°C)</option>
+      </select>
+      <label for="weatherCorner">Overlay corner</label>
+      <select id="weatherCorner">
+        <option value="upper-left">Upper left</option>
+        <option value="upper-right">Upper right</option>
+        <option value="lower-left">Lower left</option>
+        <option value="lower-right">Lower right</option>
+        <option value="random">Random corner per photo</option>
+      </select>
+
+      <label class="toggleRow" for="weatherShowLocation"><span>Show location on weather widget</span><input id="weatherShowLocation" type="checkbox"></label>
+      <label class="toggleRow" for="weatherShowSource"><span>Show actual weather source</span><input id="weatherShowSource" type="checkbox"></label>
+      <h3>Clock</h3>
+      {% if frame_time_zone_controls %}
+      <label for="frameTimeZone">Frame time zone</label>
+      <select id="frameTimeZone" disabled><option>Loading time zones…</option></select>
+      <button id="saveFrameTimeZone" class="button secondary" type="button" disabled>Save Time Zone</button>
+      <p id="frameTimeZoneStatus" class="fineprint" role="status"></p>
+      {% endif %}
+      <label class="toggleRow" for="clockEnabled"><span>Show Clock</span><input id="clockEnabled" type="checkbox"></label>
+      <label for="clockStyle">Clock style</label>
+      <select id="clockStyle"><option value="digital">Digital</option><option value="analog">Analog</option></select>
+      <label for="clockFormat">Digital time format</label>
+      <select id="clockFormat"><option value="12">12-hour · 5:30 PM</option><option value="24">24-hour · 17:30</option></select>
+      <label for="clockCorner">Clock corner</label>
+      <select id="clockCorner"><option value="upper-left">Upper left</option><option value="upper-right">Upper right</option><option value="lower-left">Lower left</option><option value="lower-right">Lower right</option><option value="random">Random</option></select>
+      <label class="toggleRow" for="combineWidgets"><span>Combine weather and clock</span><input id="combineWidgets" type="checkbox"></label>
+      {% if native_system_clock %}
+      <p class="fineprint">The combined widget uses the weather corner. The clock uses the frame's time zone and updates each minute.</p>
+      {% else %}
+      <p class="fineprint">The combined widget uses the weather corner. The clock follows the selected location’s time zone and updates each minute.</p>
+      {% endif %}
+      <p id="clockPreview" class="fineprint" role="status"></p>
+      <div class="weatherCurrent">
+        <strong id="weatherTemperature">—</strong>
+        <span id="weatherDescription">No weather loaded</span>
+        <span id="weatherLocation" class="fineprint">Fayetteville, AR 72701</span>
+        <span id="weatherSource" class="fineprint"></span>
+      </div>
+
+      <button id="saveWeatherButton" class="button secondary">Save Weather &amp; Clock</button>
+      <p class="fineprint">Location data: GeoNames via Open-Meteo. Selected-location weather: Open-Meteo. Default weather: National Weather Service.</p>
+      <p id="weatherStatus" class="fineprint">Unlock Steve to view weather settings.</p>
+    </section>
+
+    <section id="statusCard" class="card hidden">
+      <div class="cardHeader">
+        <div>
+          <h2>Status</h2>
+          <p>Read-only health information from Steve.</p>
+        </div>
+        <button id="refreshStatusButton" class="button secondary compact">Refresh</button>
+      </div>
+
+      <div class="statusGrid">
+        <div class="statusItem"><span>FrameOS</span><strong id="statusFrameOS">—</strong></div>
+        <div class="statusItem"><span>Current screen</span><strong id="statusScene">—</strong></div>
+        <div class="statusItem"><span>Photos</span><strong id="statusPhotos">—</strong></div>
+        <div class="statusItem"><span>Photo storage</span><strong id="statusPhotoBytes">—</strong></div>
+        <div class="statusItem"><span>Free storage</span><strong id="statusStorageFree">—</strong></div>
+        <div class="statusItem"><span>Uptime</span><strong id="statusUptime">—</strong></div>
+        <div class="statusItem"><span>Uploader</span><strong id="statusUploader">&#8212;</strong></div>
+        <div class="statusItem"><span>Network address</span><strong id="statusNetwork">&#8212;</strong></div>
+        <div class="statusItem"><span>Slideshow interval</span><strong id="statusInterval">&#8212;</strong></div>
+        <div class="statusItem"><span>Screen</span><strong id="statusScreen">&#8212;</strong></div>
+        <div class="statusItem wide"><span>Nightly backups</span><strong id="statusBackupHealth">&#8212;</strong></div>
+        <div class="statusItem wide"><span>Last backup (schedule time zone)</span><strong id="statusLastBackup">&#8212;</strong></div>
+        <div class="statusItem wide"><span>Next backup (schedule time zone)</span><strong id="statusNextBackup">&#8212;</strong></div>
+        <div class="statusItem wide"><span>Backup collection</span><strong id="statusBackupCount">&#8212;</strong></div>
+        <div class="statusItem wide"><span>Last successful upload (schedule time zone)</span><strong id="statusLastUpload">&#8212;</strong></div>
+      </div>
+      <div id="statusDrives" class="driveGrid" aria-live="polite"></div>
+      <p id="backupStatusNote" class="fineprint"></p>
+      <p id="statusMessage" class="fineprint">Unlock Steve to load status.</p>
+    </section>
+
+    <section id="startupCard" class="card hidden">
+      <h2>Startup Screen</h2>
+      <img id="startupPreview" class="startupPreview" src="{{ url_for('static', filename='startup-splash.png') }}" alt="Startup screen preview">
+      <div id="startupArtwork" class="hidden">
+        <label for="startupPreviewChoice">Preview artwork</label>
+        <select id="startupPreviewChoice"></select>
+        <button id="useStartupPreviewButton" class="button secondary" type="button" hidden>Use This Screen</button>
+        <label for="startupMode">On regular boots</label>
+        <select id="startupMode"><option value="fixed">Preferred screen</option><option value="shuffle">Shuffle regular screens</option></select>
+        <label for="startupFixed">Preferred screen</label>
+        <select id="startupFixed"></select>
+        <label class="toggleRow" for="startupHolidays"><span>Show holiday screens</span><input id="startupHolidays" type="checkbox"></label>
+        <fieldset id="startupHolidayChoices"><legend>Enabled holidays</legend></fieldset>
+      </div>
+      <label class="toggleRow" for="startupEnabled"><span>Show startup screen</span><input id="startupEnabled" type="checkbox"></label>
+      <button id="saveStartupButton" class="button secondary">Save Startup Screen</button>
+      <p id="startupMessage" class="fineprint" role="status" aria-live="polite">Unlock Steve to view startup settings.</p>
+      <p class="fineprint">Changes apply on the next startup.</p>
+    </section>
+
+    <section id="supportCard" class="card hidden">
+      <div class="cardHeader"><div><h2>Support Diagnostics</h2><p>Connection health and a private support report.</p></div>
+        <button id="refreshSupportButton" class="button secondary compact">Refresh</button></div>
+      <div class="hidden" aria-hidden="true">
+      <div class="statusGrid">
+        <div class="statusItem"><span>Tailscale</span><strong id="supportInstalled">—</strong></div>
+        <div class="statusItem"><span>Connection</span><strong id="supportConnection">—</strong></div>
+        <div class="statusItem"><span>Frame name</span><strong id="supportName">—</strong></div>
+        <div class="statusItem"><span>Support address</span><strong id="supportAddress">—</strong></div>
+        <div class="statusItem wide"><span>Last seen by Tailscale</span><strong id="supportLastSeen">—</strong></div>
+      </div>
+      <p id="supportSetupNote" class="fineprint"></p>
+      <div class="screenControlButtons">
+        <button id="pauseSupportButton" class="button secondary" disabled>Pause Remote Support</button>
+        <button id="resumeSupportButton" class="button secondary" disabled>Resume Remote Support</button>
+      </div>
+      <p class="fineprint"><a id="remoteSupportLink" class="hidden" target="_blank" rel="noopener noreferrer">Open remote SSMP</a></p>
+      <p class="fineprint">Remote SSMP uses its own passkey enrollment. Pausing blocks new remote connections; local access remains available.</p>
+      </div>
+      <h3>Services and connectivity</h3>
+      <div class="statusGrid">
+        <div class="statusItem"><span>Internet</span><strong id="supportInternet">—</strong></div>
+        <div class="statusItem"><span>Wi-Fi signal</span><strong id="supportWifi">—</strong></div>
+        <div class="statusItem"><span>Slideshow service</span><strong id="supportSlideshow">—</strong></div>
+        <div class="statusItem"><span>Uploader service</span><strong id="supportUploader">—</strong></div>
+        <div class="statusItem wide"><span>Last successful weather update</span><strong id="supportWeatherUpdate">—</strong></div>
+        <div class="statusItem wide"><span>FrameOS build</span><strong id="supportBuild">—</strong></div>
+        <div class="statusItem wide"><span>Last checked</span><strong id="supportChecked">—</strong></div>
+      </div>
+      <p class="fineprint">Storage, uptime and last upload are in Status above. Restart and power controls are below.</p>
+      <button id="downloadSupportButton" class="button secondary">Download Support Bundle</button>
+      <p class="fineprint">Includes diagnostics, presentation settings and recent event categories. Excludes photos, filenames, passwords, keys, tokens, device enrollment, location, network names and addresses. Raw log messages and configuration files are never attached.</p>
+      <p id="supportMessage" class="fineprint" role="status" aria-live="polite">Unlock Steve to view support status.</p>
+    </section>
+
+    <section id="remoteAccessCard" class="card hidden">
+      <h2>Remote Photo Access</h2>
+      <p>Use Tailscale on your phone to upload when you are away from Steve.</p>
+      <p id="remoteAccessMessage" role="status" aria-live="polite">Checking remote access.</p>
+      <p id="remoteAccountLabel"></p>
+      <img id="remoteAccessQr" class="hidden" alt="Private owner setup QR code" width="280" height="280">
+      <p><a id="remoteAccessLink" class="hidden" target="_blank" rel="noopener noreferrer">Open private setup</a></p>
+      <div class="screenControlButtons">
+        <button id="remoteRefresh" class="button secondary">Refresh</button>
+        <button id="remoteSignIn" class="button secondary">Sign in to Tailscale</button>
+        <button id="remoteCancel" class="button secondary">Cancel Sign-in</button>
+        <button id="remoteConfirm" class="button secondary" disabled>Confirm This Account</button>
+        <button id="remoteEnable" class="button secondary" disabled>Enable Remote Uploads</button>
+        <button id="remotePause" class="button secondary">Pause Remote Uploads</button>
+        <button id="remoteInvite" class="button secondary" disabled>Pair Remote Phone</button>
+        <button id="remoteSignOut" class="button danger">Sign Out of Tailscale</button>
+      </div>
+      <p class="fineprint">First sign in, confirm your account, then enable remote uploads. If requested, enable HTTPS certificates in your Tailscale account and refresh. Pair your phone once using its remote passkey. Local uploads keep working when remote access is paused. Tailscale SSH stays off.</p>
+      <p class="fineprint"><a href="https://tailscale.com/docs/how-to/set-up-https-certificates" target="_blank" rel="noopener noreferrer">Tailscale HTTPS setup instructions</a></p>
+    </section>
+
+    {% include "access_mode.html" %}
+
+    <section id="systemCard" class="card hidden">
+      <h2>System</h2>
+      {% if integrations_available %}<p><a class="button secondary" href="/integrations">Calendar &amp; Voice</a></p>{% endif %}
+      <p>Restart FrameOS, Reboot, and Shut Down require confirmation. Restart Uploader briefly reconnects SSMP.</p>
+      <div class="screenControlButtons">
+        <button id="restartFrameosButton" class="button secondary" disabled>Restart FrameOS</button>
+        <button id="restartUploaderButton" class="button secondary" disabled>Restart Uploader</button>
+        <button id="rebootSteveButton" class="button secondary" disabled>Reboot Steve</button>
+        <button id="shutdownSteveButton" class="button danger" disabled>Shut Down Steve</button>
+      </div>
+      <p id="systemControlStatus" class="fineprint" role="status" aria-live="polite">System controls await administrator installation.</p>
+      <p class="fineprint">After shutdown, Steve needs a physical power-on.</p>
+    </section>
+
+    <footer>
+      <span>FrameOS admin remains on port 8787.</span>
+    </footer>
+  </main>
+  <script src="{{ url_for('static', filename='storage-charts.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='steve5150.js') }}" defer></script>
+  <dialog id="actionConfirmation" aria-labelledby="actionConfirmationMessage">
+    <form method="dialog">
+      <p id="actionConfirmationMessage"></p>
+      <div class="confirmationButtons">
+        <button class="button secondary" value="no" autofocus>No</button>
+        <button class="button" value="yes">Yes</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

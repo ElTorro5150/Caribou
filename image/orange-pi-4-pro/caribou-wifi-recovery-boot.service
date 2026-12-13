@@ -1,0 +1,22 @@
+[Unit]
+Description=Discard an unfinished Caribou Wi-Fi recovery before connecting
+After=local-fs.target
+Before=NetworkManager.service
+ConditionPathExists=/var/lib/caribou-wifi-recovery/attempt.json
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-wifi-recovery/caribou-wifi-recovery.py boot
+StateDirectory=caribou-wifi-recovery
+StateDirectoryMode=0700
+TimeoutStartSec=20
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/etc/NetworkManager/system-connections
+RestrictAddressFamilies=AF_UNIX

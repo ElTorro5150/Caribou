@@ -1,0 +1,26 @@
+[Unit]
+Description=SteveOS Chromium and touch keyboard
+ConditionPathExists=/run/steveos-portal/display-claimed
+
+[Service]
+Type=simple
+User=steve-portal
+Group=steve-portal
+Environment=DISPLAY=:89
+Environment=XAUTHORITY=/run/steveos-portal/Xauthority
+Environment=HOME=/run/steveos-portal/home
+Environment=XDG_RUNTIME_DIR=/run/steveos-portal/home
+Environment=MB_KBD_CONFIG=/etc/steveos/portal-keyboard.xml
+Environment=TMPDIR=/run/steveos-portal/home
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steveos-portal-browser.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/run/steveos-portal/home
+InaccessiblePaths=-/run/dbus/system_bus_socket -/run/systemd/resolve
+BindReadOnlyPaths=/run/steveos-portal/resolv.conf:/etc/resolv.conf
+BindReadOnlyPaths=/run/steveos-portal/nsswitch.conf:/etc/nsswitch.conf
+TimeoutStopSec=7

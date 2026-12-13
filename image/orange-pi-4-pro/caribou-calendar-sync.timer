@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Caribou calendars every five minutes
+
+[Timer]
+OnBootSec=60s
+OnCalendar=*:0/5
+Unit=caribou-calendar-sync.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

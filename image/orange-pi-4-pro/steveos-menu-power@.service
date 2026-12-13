@@ -1,0 +1,19 @@
+[Unit]
+Description=SteveOS local touch menu request
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/steveos-menu-power.py
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+RuntimeMaxSec=45
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ReadWritePaths=/run/steve-display-control /run/steveos-wifi-picker
+ReadWritePaths=-/etc/NetworkManager/system-connections -/var/lib/steveos-ssmp -/var/lib/steveos-weather -/var/lib/steveos-first-run

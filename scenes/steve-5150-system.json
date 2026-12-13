@@ -1,0 +1,506 @@
+{
+  "id": "51505150-5150-4515-8515-53595354454d",
+  "name": "Steve 5150 System",
+  "settings": {
+    "backgroundColor": "#0b1016",
+    "refreshInterval": 3600,
+    "execution": "interpreted"
+  },
+  "fields": [],
+  "nodes": [
+    {
+      "id": "render",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "grid",
+      "type": "app",
+      "position": {
+        "x": 400,
+        "y": 0
+      },
+      "data": {
+        "keyword": "render/split",
+        "config": {
+          "rows": "3",
+          "columns": "1",
+          "gap": "20",
+          "margin": "32",
+          "width_ratios": "1",
+          "height_ratios": "1 1 1",
+          "hideEmpty": false
+        }
+      },
+      "width": 320,
+      "height": 180
+    },
+    {
+      "id": "bg-ssmp",
+      "type": "app",
+      "position": {
+        "x": 800,
+        "y": -80
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-ssmp",
+      "type": "app",
+      "position": {
+        "x": 1140,
+        "y": -80
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(38)PHONE CONTROL\n^(24)Photos & Settings",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "14",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "bg-back",
+      "type": "app",
+      "position": {
+        "x": 800,
+        "y": 100
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#70431d",
+          "endColor": "#3d2410",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-back",
+      "type": "app",
+      "position": {
+        "x": 1140,
+        "y": 100
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(40)BACK\n^(24)Main Menu",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "14",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "tap",
+      "type": "event",
+      "position": {
+        "x": 0,
+        "y": 420
+      },
+      "data": {
+        "keyword": "tap"
+      },
+      "width": 220,
+      "height": 100
+    },
+    {
+      "id": "hit-ssmp",
+      "type": "code",
+      "position": {
+        "x": 300,
+        "y": 420
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=32 && x<=992 && y>=32 && y<197; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 350,
+      "height": 100
+    },
+    {
+      "id": "if-ssmp",
+      "type": "app",
+      "position": {
+        "x": 700,
+        "y": 420
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 110
+    },
+    {
+      "id": "go-ssmp",
+      "type": "dispatch",
+      "position": {
+        "x": 980,
+        "y": 380
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "51505150-5150-4515-8515-515051505150"
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "hit-back",
+      "type": "code",
+      "position": {
+        "x": 300,
+        "y": 560
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=32 && x<=992 && y>=403 && y<568; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 350,
+      "height": 100
+    },
+    {
+      "id": "if-back",
+      "type": "app",
+      "position": {
+        "x": 700,
+        "y": 560
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 110
+    },
+    {
+      "id": "go-back",
+      "type": "dispatch",
+      "position": {
+        "x": 980,
+        "y": 560
+      },
+      "data": {
+        "keyword": "setCurrentScene",
+        "config": {
+          "sceneId": "4607bd7e-9825-5284-be7d-5e51f4815345"
+        }
+      },
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "bg-wifi",
+      "type": "app",
+      "position": {
+        "x": 800,
+        "y": -80
+      },
+      "data": {
+        "keyword": "render/gradient",
+        "config": {
+          "startColor": "#18568f",
+          "endColor": "#0c3154",
+          "angle": "135"
+        }
+      },
+      "width": 280,
+      "height": 110
+    },
+    {
+      "id": "text-wifi",
+      "type": "app",
+      "position": {
+        "x": 1140,
+        "y": -80
+      },
+      "data": {
+        "keyword": "render/text",
+        "config": {
+          "text": "^(38)WIFI CONNECT\n^(24)Choose a Network",
+          "richText": "basic-caret",
+          "position": "center",
+          "vAlign": "middle",
+          "padding": "14",
+          "fontColor": "#ffffff",
+          "fontSize": "34",
+          "borderColor": "#000000",
+          "borderWidth": "0",
+          "overflow": "fit-bounds"
+        }
+      },
+      "width": 320,
+      "height": 150
+    },
+    {
+      "id": "hit-wifi",
+      "type": "code",
+      "position": {
+        "x": 300,
+        "y": 420
+      },
+      "data": {
+        "code": "",
+        "codeJS": "(() => { const x=Number(context.payload.x),y=Number(context.payload.y); return x>=32 && x<=992 && y>=217 && y<383; })()",
+        "codeArgs": [],
+        "codeOutputs": [
+          {
+            "name": "condition",
+            "type": "boolean"
+          }
+        ]
+      },
+      "width": 350,
+      "height": 100
+    },
+    {
+      "id": "if-wifi",
+      "type": "app",
+      "position": {
+        "x": 700,
+        "y": 420
+      },
+      "data": {
+        "keyword": "logic/ifElse",
+        "config": {}
+      },
+      "width": 220,
+      "height": 110
+    },
+    {
+      "id": "launch-wifi",
+      "type": "app",
+      "position": {
+        "x": 980,
+        "y": 720
+      },
+      "data": {
+        "keyword": "steveWifiLaunch",
+        "config": {}
+      },
+      "width": 300,
+      "height": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-render-grid",
+      "source": "render",
+      "sourceHandle": "next",
+      "target": "grid",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-grid-ssmp",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[1][1]",
+      "target": "bg-ssmp",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-ssmp",
+      "source": "bg-ssmp",
+      "sourceHandle": "next",
+      "target": "text-ssmp",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-ssmp",
+      "source": "bg-ssmp",
+      "sourceHandle": "fieldOutput",
+      "target": "text-ssmp",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-grid-back",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[3][1]",
+      "target": "bg-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-back",
+      "source": "bg-back",
+      "sourceHandle": "next",
+      "target": "text-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-back",
+      "source": "bg-back",
+      "sourceHandle": "fieldOutput",
+      "target": "text-back",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-tap-flow",
+      "source": "tap",
+      "sourceHandle": "next",
+      "target": "if-ssmp",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-ssmp-cond",
+      "source": "hit-ssmp",
+      "sourceHandle": "fieldOutput",
+      "target": "if-ssmp",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-ssmp-then",
+      "source": "if-ssmp",
+      "sourceHandle": "field/thenNode",
+      "target": "go-ssmp",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-ssmp-else",
+      "source": "if-ssmp",
+      "sourceHandle": "field/elseNode",
+      "target": "if-wifi",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-back-cond",
+      "source": "hit-back",
+      "sourceHandle": "fieldOutput",
+      "target": "if-back",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-back-then",
+      "source": "if-back",
+      "sourceHandle": "field/thenNode",
+      "target": "go-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-grid-wifi",
+      "source": "grid",
+      "sourceHandle": "field/render_functions[2][1]",
+      "target": "bg-wifi",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-bg-wifi",
+      "source": "bg-wifi",
+      "sourceHandle": "next",
+      "target": "text-wifi",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-img-wifi",
+      "source": "bg-wifi",
+      "sourceHandle": "fieldOutput",
+      "target": "text-wifi",
+      "targetHandle": "fieldInput/inputImage",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-wifi-cond",
+      "source": "hit-wifi",
+      "sourceHandle": "fieldOutput",
+      "target": "if-wifi",
+      "targetHandle": "fieldInput/condition",
+      "type": "codeNodeEdge"
+    },
+    {
+      "id": "e-wifi-then",
+      "source": "if-wifi",
+      "sourceHandle": "field/thenNode",
+      "target": "launch-wifi",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    },
+    {
+      "id": "e-wifi-else",
+      "source": "if-wifi",
+      "sourceHandle": "field/elseNode",
+      "target": "if-back",
+      "targetHandle": "prev",
+      "type": "appNodeEdge"
+    }
+  ],
+  "apps": {
+    "steveWifiLaunch": {
+      "name": "Steve Wi-Fi launcher",
+      "category": "logic",
+      "description": "Request the fixed local Wi-Fi chooser.",
+      "output": [],
+      "sources": {
+        "config.json": "{\"name\": \"Steve Wi-Fi launcher\", \"category\": \"logic\", \"version\": \"1.0.0\", \"fields\": [], \"output\": []}",
+        "app.js": "export function run(app, context) {\n  if (!frameos.writeAsset(\".steve-control/wifi-request\", \"c3RhcnQK\")) { frameos.log(\"Wi-Fi chooser request failed\"); }\n  return null\n}\n"
+      }
+    }
+  }
+}

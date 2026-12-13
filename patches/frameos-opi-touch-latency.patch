@@ -1,0 +1,85 @@
+diff --git a/frameos/src/frameos/runner.nim b/frameos/src/frameos/runner.nim
+--- a/frameos/src/frameos/runner.nim
++++ b/frameos/src/frameos/runner.nim
+@@ -51,6 +51,28 @@
+ const RENDER_SLEEP_SLICE_MS = 100.0
+ # The sleep slice while a mouse cursor is on the panel: how often it can move.
+ const CURSOR_SLEEP_SLICE_MS = 33.0
++const ORANGE_PI_TOUCH_RENDER_SLICE_MS = 25.0
++const ORANGE_PI_TOUCH_INPUT_IDLE_MS = 25
++
++proc readBoardAttribute(path: string): string =
++  # procfs and sysfs attribute sizes need not match the returned bytes.
++  var attribute: File
++  if not open(attribute, path):
++    return ""
++  defer: close(attribute)
++  result = newString(256)
++  result.setLen(attribute.readBuffer(addr result[0], result.len))
++
++proc hasOrangePiTouchDisplay(frameConfig: FrameConfig): bool =
++  if frameConfig.isNil or frameConfig.device != "framebuffer":
++    return false
++  try:
++    let compatible = readBoardAttribute("/proc/device-tree/compatible").split('\0')
++    if "xunlong,orangepi-4-pro" notin compatible:
++      return false
++    return readBoardAttribute("/sys/class/drm/card0-HDMI-A-1/status").strip() == "connected"
++  except IOError:
++    return false
+ 
+ var thread: Thread[(FrameConfig, Logger, Option[SceneId])]
+ 
+@@ -243,6 +265,12 @@
+     else:
+       outImage = image
+     setLastImage(outImage)
++    # Carry a visible mouse cursor across scene repaints, after the clean
++    # scene snapshot and before the panel transform.
++    if self.cursorCanShow:
++      let state = addr self.sceneEvents.inputState
++      if state[].cursorVisible:
++        drawCursor(outImage, state[].cursorX, state[].cursorY)
+     # The local-presence code, if one is pending. Drawn AFTER the render is
+     # stored (setLastImage copies), so it reaches the panel only: the whole
+     # point is that it is readable from in front of the frame, by someone the
+@@ -300,6 +328,8 @@
+   self.sceneEvents.deliverLifecycle(scene, "open", %*{"sceneId": scene.id.string})
+ 
+ proc startRenderLoop*(self: RunnerThread, maxCycles = -1): Future[void] {.async.} =
++  let renderSleepSliceMs = if hasOrangePiTouchDisplay(self.frameConfig):
++    ORANGE_PI_TOUCH_RENDER_SLICE_MS else: RENDER_SLEEP_SLICE_MS
+   self.logger.log(%*{"event": "render:startLoop"})
+   var timer = getMonoTime()
+   var driverTimer = getMonoTime()
+@@ -583,7 +613,9 @@
+         if self.cursorCanShow and self.sceneEvents.inputState.takeCursorDirty():
+           self.presentCursor()
+         let nextSleepMs = min(remainingSleepMs,
+-          if self.sceneEvents.inputState.cursorVisible: CURSOR_SLEEP_SLICE_MS else: RENDER_SLEEP_SLICE_MS)
++          if self.sceneEvents.inputState.cursorVisible:
++            min(CURSOR_SLEEP_SLICE_MS, renderSleepSliceMs)
++          else: renderSleepSliceMs)
+         await sleepAsync(nextSleepMs)
+         remainingSleepMs -= nextSleepMs
+       if not driverRetryImage.isNil:
+@@ -803,6 +835,8 @@
+ const MessageLoopYieldEvery = DefaultDrainBudget
+ 
+ proc startMessageLoop*(self: RunnerThread, maxIterations = -1): Future[void] {.async.} =
++  let maxIdleWaitMs = if hasOrangePiTouchDisplay(self.frameConfig):
++    ORANGE_PI_TOUCH_INPUT_IDLE_MS else: 200
+   var waitTime = 10
+   var iterations = 0
+   let events = self.sceneEvents
+@@ -862,8 +896,8 @@
+       await sleepAsync(1)
+     else:
+       await sleepAsync(waitTime)
+-      if waitTime < 200:
+-        waitTime += 5
++      if waitTime < maxIdleWaitMs:
++        waitTime = min(waitTime + 5, maxIdleWaitMs)
+ 
+ proc createRunnerThread*(args: (FrameConfig, Logger, Option[SceneId])) =
+   {.cast(gcsafe).}:

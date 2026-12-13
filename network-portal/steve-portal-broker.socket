@@ -1,0 +1,13 @@
+[Unit]
+Description=Steve trusted local sign-in broker control socket
+
+[Socket]
+ListenStream=/run/steve-portal-control.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+FileDescriptorName=control
+Service=steve-portal-broker.service
+RemoveOnStop=yes
+
+# Installation must remain nonactivating until the complete session is admitted.

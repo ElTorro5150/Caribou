@@ -1,0 +1,19 @@
+[Unit]
+Description=Steve private external backup destination
+DefaultDependencies=no
+Requires=mnt-frameos.mount
+BindsTo=mnt-frameos.mount
+After=local-fs.target steve-firstboot.service mnt-frameos.mount
+Before=umount.target
+Conflicts=umount.target
+ConditionPathExists=/run/steve-provisioned
+ConditionPathIsDirectory=/mnt/frameos/.steve-current-backups-v2/snapshots
+JobRunningTimeoutSec=25s
+[Mount]
+What=/mnt/frameos/.steve-current-backups-v2/snapshots
+Where=/srv/frameos/steve5150/backups
+Type=none
+Options=bind,nosuid,nodev,noexec
+TimeoutSec=10s
+[Install]
+WantedBy=multi-user.target
