@@ -203,7 +203,7 @@ def main():
     args = parser.parse_args()
     if not 0 < args.card_bytes < 10**18 or args.card_bytes % 512:
         parser.error("Expected a positive SD capacity in 512-byte sectors, supplied in bytes")
-    if args.verify_existing_image and (args.revision not in {NATIVE_CONTROLS_RELEASE, 'caribou-beta-1.7', 'caribou-beta-1.7.1', 'caribou-beta-1.7.2', 'caribou-beta-1.7.3'} or args.artwork):
+    if args.verify_existing_image and (args.revision not in {NATIVE_CONTROLS_RELEASE, 'caribou-beta-1.7', 'caribou-beta-1.7.1', 'caribou-beta-1.7.2', 'caribou-beta-1.7.3', 'caribou-beta-2.0.0-Beta1'} or args.artwork):
         parser.error("Image verification reuses the assembled Caribou profile and artwork")
     if not args.verify_existing_image and (args.revision in CARIBOU_RELEASES) != bool(args.artwork):
         parser.error("The Caribou beta requires its verified artwork archive")

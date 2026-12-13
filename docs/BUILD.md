@@ -11,6 +11,10 @@ The released source snapshot contains the Caribou application, board staging cod
 * Caribou uses the FrameOS revision recorded in [provenance](../build/frameos-source-provenance.json). The runtime subtree under upstream/ omits example configurations, generated scene defaults, unrelated services and test credentials. The two local [patches](../patches/) for input latency and evdev hot-plug, [scene registry](../build/startup-scenes.nim), and [build profile](../image/frameos-build-profile.json) define the runtime changes. The build scripts document the pinned source archive and its intermediate stages. The final build requires the validated touch-runtime-setup-hid-pointer-half-steps directory, including BUILD.json, on the scratch volume.
 * Assemble Matter with a clean npm install from the lockfile and the ARM64 runtime listed in [the Matter instructions](../matter/README.md). The packed result belongs in Inputs/CaribouMatter18/release. No user credentials belong there.
 
+## Final pointer driver
+
+In the isolated builder, stage `patches/frameos-evdev-hotplug.patch` at `/root/frameos-evdev-half-steps.patch`. Run `build/build-opi-half-step-driver.sh` with the prepared setup HID sources directory as its argument. It expects the retained 1.3 system partition for the matching ARM64 libevdev, the original Nim build cache and the previous setup HID build. The script checks the VM hostname and refuses an existing output. The candidate uses the resulting pointer driver with SHA-256 `6c215151dca1d7b2c4866354bc1141d92d985d78e9b7b630d794d544db5326bc`.
+
 ## Assembly
 
 Once the prerequisites are present, use the controller from the checkout root. Its card capacity is a test fixture. The reset code validates the actual layout and available capacity separately.
