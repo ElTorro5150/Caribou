@@ -522,9 +522,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         route = urlsplit(self.path)
         action = route.path[1:]
-        if (action not in {"voice-cowbell", "screen-off", "shutdown", "reboot", "portal", "wifi-scan", "wifi-tap", "wifi-exit", "pair-open", "pair-status", "pair-cancel", "upload-start", "upload-status", "upload-stop", "setup-status", "setup-tap", "settings-open", "settings-open-csmp", "settings-open-calendar", "settings-open-access", "settings-access-view", "settings-open-status", "settings-status", "settings-tap", "settings-media", "settings-time-zone"} | KEYBOARD_ACTIONS
+        if (action not in {"voice-calendar-ready", "voice-cowbell", "screen-off", "shutdown", "reboot", "portal", "wifi-scan", "wifi-tap", "wifi-exit", "pair-open", "pair-status", "pair-cancel", "upload-start", "upload-status", "upload-stop", "setup-status", "setup-tap", "settings-open", "settings-open-csmp", "settings-open-calendar", "settings-open-access", "settings-access-view", "settings-open-status", "settings-status", "settings-tap", "settings-media", "settings-time-zone"} | KEYBOARD_ACTIONS
                 or self.headers.get("X-SteveOS-Action") != action or self.headers.get("Origin")
-                or ((action in {"reboot", "voice-cowbell"} or action.startswith(("pair-", "upload-"))) and
+                or ((action in {"reboot", "voice-calendar-ready", "voice-cowbell"} or action.startswith(("pair-", "upload-"))) and
                     (self.headers.get("Host") != "127.0.0.1:8788" or self.headers.get("Sec-Fetch-Site") or route.query))
                 or (action.startswith(("setup-", "settings-", "wifi-")) and
                     (self.headers.get("Host") != "127.0.0.1:8788" or self.headers.get("Sec-Fetch-Site")))
@@ -612,6 +612,13 @@ class Handler(BaseHTTPRequestHandler):
                         self.reply(409)
                         return
                     self.reply(200, touch_upload(action))
+                return
+            elif action == "voice-calendar-ready":
+                with picker_lock():
+                    if json.loads(Path("/run/steveos-wifi-picker/settings.json").read_bytes()).get("step") != "calendar":
+                        self.reply(409)
+                        return
+                self.reply(204)
                 return
             elif action == "voice-cowbell":
                 if not Path("/var/lib/caribou-matter/allow-cowbell").is_file():

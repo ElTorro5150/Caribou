@@ -20,6 +20,6 @@ For a first boot, check the splash, password prompt, network connection, time zo
 ## Known limitations
 
 * Native Matter uses test IDs and is experimental. Do not assume certification or universal commissioning.
-* Voice actions must be used from an awake slideshow. Close a calendar event view before requesting another action.
+* Voice actions require an awake slideshow, forecast or calendar agenda. Setup and calendar editing remain protected.
 * The local HTTPS issuer must be trusted before passkeys can work. A fresh installation generates new identities.
 * A public binary needs source and redistribution review for bundled components. Check the current GitHub release for binary availability.

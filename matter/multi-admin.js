@@ -46,7 +46,12 @@ try{
     assert.equal(on,value);
   }
   const hits=[];
-  device.perform=async k=>hits.push(k);
+  let view;
+  device.view=()=>view;
+  device.perform=async (k,on=true)=>{
+    if(k==='calendar')view=on?'51505150-5150-4515-8515-43414c454e44':undefined;
+    hits.push(on?k:'close-'+k);
+  };
   const {configure}=await import('./actions.js');
   async function trigger(peer,n){
     const ep=peer.parts.get(2).parts.get(n);
@@ -133,6 +138,9 @@ try{
       await third.parts.get(1).parts.get(3).act(agent=>agent.get(OnOffClient).on());
       assert.equal(hits.length,before+1);
       assert.equal(hits.at(-1),'calendar');
+      await third.parts.get(1).parts.get(3).act(agent=>agent.get(OnOffClient).off());
+      assert.equal(hits.at(-1),'close-calendar');
+      assert.equal(view,undefined);
     };
     await testBridge();
     await send('pause');

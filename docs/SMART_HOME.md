@@ -10,7 +10,7 @@ The experimental accessory uses a development Matter identity. Pairing acceptanc
 
 ## Additional actions
 
-Under **Settings → Smart Home**, enable only the actions you want. Calendar may reveal personal appointments to anyone nearby. The actions require an awake display and respect setup and editing screens. Try them from the slideshow. The momentary controls return to off automatically.
+Under **Settings → Smart Home**, enable only the actions you want. Calendar may reveal personal appointments to anyone nearby. The actions require an awake display and respect setup and editing screens. Try them from the slideshow. Weather and calendar track the active view. Turning one off returns to photos only if that view is open. Cowbell is momentary.
 
 | Control | Result |
 | --- | --- |
@@ -18,15 +18,15 @@ Under **Settings → Smart Home**, enable only the actions you want. Calendar ma
 | Lou Calendar | Displays the configured agenda on the frame |
 | More Cowbell | Requests a short local audio cue |
 
-These names are suggestions to controllers. Check the app for assigned names. If the app exposes each switch, turn it on to test it, then create a household routine using your preferred phrase. Close weather or calendar on the frame to return to photos. No voice command runs shutdown, reboot or reset.
+These names are suggestions to controllers. Check the app for assigned names. If the app exposes each switch, turn it on to test it, then create a household routine using your preferred phrase. Use **Close** or say “turn off Lou Calendar” or “turn off Lou Weather” to return to photos. No voice command runs shutdown, reboot or reset.
 
-Existing controllers may cache a device's original capabilities. Check for additional devices and refresh discovery before considering any change to a working pairing. On the development frame, Google Home discovered all three controls on an existing pairing. “Hey Google, turn on Lou Weather” and “Hey Google, turn on Lou Calendar” opened the corresponding views. A separate voice command to return to the slideshow is a follow-up. For now, use **Close** on the frame. Alexa screen power passed the reboot test. Alexa initially found only the screen plug. Leave that pairing intact.
+Existing controllers may cache a device's original capabilities. Check for additional devices and refresh discovery before considering any change to a working pairing. On the development frame, Google Home discovered all three controls on an existing pairing. “Hey Google, turn on Lou Weather” and “Hey Google, turn on Lou Calendar” opened the corresponding views. A generic “go back” command has no dedicated endpoint. Use the matching off command or **Close**. Alexa screen power passed the reboot test. Alexa initially found only the screen plug. Leave that pairing intact.
 
 ## If Alexa sees only one plug
 
 1. On the frame, open **Settings → Smart Home** and select **Pair Actions**. This opens a separate five-minute invitation for a hub that contains only the three action switches.
 2. Open Alexa, add a Matter device and scan the new code. The test Echo discovered **Caribou Lab Hub** and three devices. The screen and the action hub have separate identities. No individual action needs its own pairing code.
-3. Enable the actions you want on the frame. Test each switch in the Alexa app while the slideshow is awake. The physical test passed for all three switches. A calendar can reveal private information to people near the display.
+3. Enable the actions you want on the frame. Test each switch in the Alexa app while the slideshow is awake. The physical test passed for all three switches. “Alexa, turn on Lou Weather” and “Alexa, turn on Lou Calendar” worked by voice. A calendar can reveal private information to people near the display.
 4. If Alexa answers a weather or calendar question instead of pressing a switch, give it a distinct name and use “turn on” with that name. Voice recognition varies by household. Use an Alexa routine for a custom phrase.
 
 The optional hub uses UDP 5554. It shares the action permissions and pause switch with the main Matter service. It stores its own pairing on the frame. If you only use Google Home and already see all three switches, skip this step.

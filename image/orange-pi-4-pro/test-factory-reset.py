@@ -81,6 +81,9 @@ def lost_owner_state(root, photo_store, build_version=None):
         units = root / "etc/systemd/system"
         runtime = root / "opt/caribou-matter/current"
         assert (runtime / "node").is_file() and (runtime / "service.js").is_file()
+        assert b"louextras" in (runtime / "service.js").read_bytes()
+        assert b"voice-calendar-ready" in (runtime / "actions.js").read_bytes()
+        assert b"voice-calendar-ready" in (root / "usr/local/libexec/steveos-menu-power.py").read_bytes()
         assert (units / "multi-user.target.wants/caribou-matter.service").resolve(strict=True) == units / "caribou-matter.service"
         assert not (root / "home/steve/caribou-matter-lab").exists()
         assert not (root / "var/lib/caribou-matter").exists()
