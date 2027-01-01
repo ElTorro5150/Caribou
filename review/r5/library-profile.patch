@@ -1,0 +1,54 @@
+diff --git a/image/orange-pi-4-pro/library_pins.json b/image/orange-pi-4-pro/library_pins.json
+index 7f2476a..4ffb8bb 100644
+--- a/image/orange-pi-4-pro/library_pins.json
++++ b/image/orange-pi-4-pro/library_pins.json
+@@ -12,7 +12,7 @@
+     "usr/local/libexec/steveos-ssmp-weather.py": "b1ee37c27ffdf84b2b9adb1350607fd68dd57bd0723cbd6c8322198986713bf6"
+   },
+   "system": {
+-    "etc/systemd/system/caribou-matter.service": "dd3a0b3af54d371b94f2b46dbe049dee298139ee986fb35fdd6ddea129981a89",
++    "etc/systemd/system/caribou-matter.service": "36d0fd553ef24c1a11faaa2a9bf605620b2756a8ec41579edb649b4416aac493",
+     "etc/systemd/system/caribou-restore-backup.service": "c03b561eebe00e74fc4ecd50a3a27eaf8df9d13d93ad789885864d5b6ed4cdf3",
+     "etc/systemd/system/steve-backup.service": "fe4694f291b112ee61de6135dd9de3266891e438f591f8d790891a37c71ea23b",
+     "etc/systemd/system/steve5150-app.service": "fe90352e833759210cf7de141917ac28c88b487ccf9016d72ac5430ef797bc39",
+diff --git a/image/orange-pi-4-pro/library_profile.py b/image/orange-pi-4-pro/library_profile.py
+index 60ac3d9..beb8b20 100644
+--- a/image/orange-pi-4-pro/library_profile.py
++++ b/image/orange-pi-4-pro/library_profile.py
+@@ -5,11 +5,11 @@ from pathlib import Path
+ import stat
+ 
+ BASE = "opt/caribou-matter/"
+-RELEASE = "d02517968d27d650e220"
++RELEASE = "13707f1566a322426fc9"
+ UNIT = "etc/systemd/system/caribou-matter.service"
+ ENABLE = "etc/systemd/system/multi-user.target.wants/caribou-matter.service"
+-MANIFEST = "b09c70fa81b5b519e6285351bb658d452546294d1477d11bac0855cb1772b37d"
+-POLICY = "9f4538aedc7811b62e90fe8aec8e2ac2510737835bb88f666ee6b1d013b46a54"
++MANIFEST = "80c834d0b5959d4af05b58db7ac1ffab627bb80efa754adf20797c33d9cbfcb5"
++POLICY = "4ac2596777f36afc30fef0f0cbce0101d6b417a2147aaae1422f0658dd5f225c"
+ 
+ 
+ def require(value, name):
+@@ -30,7 +30,7 @@ def digest(fs, name, limit):
+ 
+ def verify_manifest(files):
+     data = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+-    require(len(files) == 27819 and hashlib.sha256(data).hexdigest() == MANIFEST, "Matter tree")
++    require(len(files) == 27821 and hashlib.sha256(data).hexdigest() == MANIFEST, "Matter tree")
+ 
+ 
+ def expected_link(fs, name, target):
+diff --git a/image/orange-pi-4-pro/verify-beta-image.py b/image/orange-pi-4-pro/verify-beta-image.py
+index 0681b1d..21f47ce 100644
+--- a/image/orange-pi-4-pro/verify-beta-image.py
++++ b/image/orange-pi-4-pro/verify-beta-image.py
+@@ -499,7 +499,7 @@ def verify(path, expected_sha256=None):
+         require(b"FrameOS admin remains" not in footer and b"Caribou uses FrameOS" in footer,
+                 "Obsolete renderer access instructions")
+         guard_path = board / "library_profile.py"
+-        require(hashlib.sha256(guard_path.read_bytes()).hexdigest() == "3cc8467cba2a2e080f0f7c149482d455a0edeec2510949e80d8e23a96f6cad79",
++        require(hashlib.sha256(guard_path.read_bytes()).hexdigest() == "a63147a2082db185b310330d6ef6451635fc9225f941a44b4b40f0055180c03d",
+                 "Changed LIBRARY_PROFILE checker")
+         runpy.run_path(str(guard_path))["check_image"](system, recovery)
+         print("OFFLINE_LIBRARY_PROFILE=PASS", flush=True)

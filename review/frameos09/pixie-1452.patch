@@ -1,0 +1,524 @@
+--- a/pixie/fileformats/png.nim
++++ b/pixie/fileformats/png.nim
+@@ -1,5 +1,6 @@
+ import chroma, flatty/binny, ../common, ../decodebudget, ../images,
+     ../inflatestream, ../internal, ../simd, zippy, crunchy
++from crunchy/common import CrunchyError
+ 
+ # See http://www.libpng.org/pub/png/spec/1.2/PNG-Contents.html
+ 
+@@ -416,22 +417,6 @@
+       else:
+         discard # 16-bit paletted PNG is not a valid color/bit-depth combo.
+ 
+-proc uncompressIdats(
+-  data: ptr UncheckedArray[uint8], idats: seq[(int, int)]
+-): string =
+-  if idats.len > 1:
+-    var imageData: string
+-    for (start, len) in idats:
+-      let op = imageData.len
+-      imageData.setLen(imageData.len + len)
+-      copyMem(imageData[op].addr, data[start].addr, len)
+-    result = try: uncompress(imageData) except ZippyError: failInvalid()
+-  else:
+-    let
+-      (start, len) = idats[0]
+-      p = data[start].unsafeAddr
+-    result = try: uncompress(p, len) except ZippyError: failInvalid()
+-
+ proc unfilterRow(
+   cur: var seq[uint8], prev: seq[uint8], filterType: uint8, rowBytes, bpp: int
+ ) {.raises: [PixieError].} =
+@@ -485,6 +470,65 @@
+       data: cast[ptr UncheckedArray[uint8]](data[start].unsafeAddr), len: len
+     )
+ 
++proc interlacedBytes(header: PngHeader): int =
++  ## Exact filtered Adam7 byte count, including the filter on each row.
++  ## Reject oversized plans before inflating any pass (FrameOS #1452).
++  const
++    startXs = [0, 4, 0, 2, 0, 1, 0]
++    startYs = [0, 0, 4, 0, 2, 0, 1]
++    stepXs = [8, 8, 4, 4, 2, 2, 1]
++    stepYs = [8, 8, 8, 4, 4, 2, 2]
++  var total: int64
++  for pass in 0 ..< 7:
++    let
++      passWidth = adam7Size(header.width, startXs[pass], stepXs[pass])
++      passHeight = adam7Size(header.height, startYs[pass], stepYs[pass])
++    if passWidth == 0 or passHeight == 0:
++      continue
++    total += (scanlineBytes(passWidth, header) + 1).int64 * passHeight.int64
++    if total > int32.high:
++      failInvalid()
++  total.int
++
++proc uncompressIdats(
++  data: ptr UncheckedArray[uint8], idats: seq[(int, int)], limit: int
++): string =
++  ## Standalone Pixie uses its existing fixed-window callback inflater.
++  ## Check each chunk before appending, without reserving the declared
++  ## image size or joining the compressed chunks into a single buffer.
++  var output: string
++  let onData = proc (chunk: openArray[uint8]) {.gcsafe, raises: [PixieError].} =
++    if chunk.len > 0:
++      let pos = output.len
++      if chunk.len > limit - pos:
++        failInvalid()
++      output.setLen(pos + chunk.len)
++      copyMem(output[pos].addr, chunk[0].unsafeAddr, chunk.len)
++  uncompressStreamZlib(onData, idatSlices(data, idats))
++  if output.len != limit:
++    failInvalid()
++
++  # The streaming inflater checks the header but leaves the trailer to
++  # its caller. Preserve the former zlib checksum check even when the
++  # last four bytes cross IDAT boundaries.
++  var
++    trailer: uint32
++    count = 0
++  for i in countdown(idats.high, 0):
++    let (start, size) = idats[i]
++    for j in 0 ..< min(4 - count, size):
++      let octet = data[start + size - 1 - j].uint32
++      trailer = trailer or (octet shl (8 * count))
++      inc count
++    if count == 4:
++      break
++  try:
++    if count != 4 or crunchy.adler32(output) != trailer:
++      failInvalid()
++  except CrunchyError:
++    failInvalid()
++  move(output)
++
+ type InflateRunProc = proc (
+   onData: InflateOnData
+ ) {.gcsafe, raises: [PixieError].}
+@@ -575,7 +619,7 @@
+     )
+     return move(image)
+ 
+-  var uncompressed = uncompressIdats(data, idats)
++  var uncompressed = uncompressIdats(data, idats, header.interlacedBytes)
+ 
+   block:
+     result.setLen(header.width * header.height)
+@@ -641,7 +685,7 @@
+     )
+     return move(image)
+ 
+-  var uncompressed = uncompressIdats(data, idats)
++  var uncompressed = uncompressIdats(data, idats, header.interlacedBytes)
+ 
+   block:
+     result.setLen(header.width * header.height)
+@@ -818,15 +862,14 @@
+   ## the peak is the pixel seq plus a fixed overhead; interlaced images
+   ## still inflate and unfilter whole-image scanline buffers.
+   let
++    overhead =
++      if header.interlaceMethod == 0:
++        header.streamingRowOverheadBytes
++      else:
++        2 * header.interlacedBytes.int64 + 66_000
+     pixels = header.width.int64 * header.height.int64
+     pixelBytes = pixels * (if header.bitDepth == 16: 8 else: 4)
+-    planBytes =
+-      if header.interlaceMethod == 0:
+-        pixelBytes + header.streamingRowOverheadBytes
+-      else:
+-        let scanlines = scanlineBytes(header.width, header).int64 *
+-          header.height.int64 + header.height.int64
+-        pixelBytes + 2 * scanlines
++    planBytes = pixelBytes + overhead
+   checkDecodeBudget(header, planBytes)
+ 
+ proc parsePngStructure(
+--- a/pixie/fileformats/gif.nim
++++ b/pixie/fileformats/gif.nim
+@@ -163,6 +163,11 @@
+       let
+         clearCode = 1 shl minCodeSize
+         endCode = clearCode + 1
++        # The frame's pixels are the most its codes may say, and a code is
++        # 12 bits at most, so the table never needs more than 4096 entries:
++        # a stream of codes past either grew both without end (upstream
++        # pixie 1c7581f).
++        pixelCount = imageWidth * imageHeight
+ 
+       var
+         b = BitStreamReader(
+@@ -194,26 +199,34 @@
+         let start = colorIndexes.len
+         if code < table.len: # If we have seen the code before
+           if code < clearCode:
++            if colorIndexes.len >= pixelCount:
++              failInvalid()
+             colorIndexes.add(code)
+-            if prev.len > 0:
++            if prev.len > 0 and table.len < 4096:
+               table.add((prev.offset, prev.len + 1))
+             prev = (start, 1)
+           else:
+             let (offset, len) = table[code]
++            if len > pixelCount - colorIndexes.len:
++              failInvalid()
+             for i in 0 ..< len:
+               colorIndexes.add(colorIndexes[offset + i])
+-            table.add((prev.offset, prev.len + 1))
++            if table.len < 4096:
++              table.add((prev.offset, prev.len + 1))
+             prev = (start, len)
+         else:
+           if prev[1] == 0:
+             failInvalid()
++          if prev.len >= pixelCount - colorIndexes.len:
++            failInvalid()
+           for i in 0 ..< prev[1]:
+             colorIndexes.add(colorIndexes[prev[0] + i])
+           colorIndexes.add(colorIndexes[prev[0]])
+-          table.add((start, prev.len + 1))
++          if table.len < 4096:
++            table.add((start, prev.len + 1))
+           prev = (start, prev.len + 1)
+ 
+-      if colorIndexes.len != imageWidth * imageHeight:
++      if colorIndexes.len != pixelCount:
+         failInvalid()
+ 
+       let image = newImage(imageWidth, imageHeight)
+--- a/pixie/images.nim
++++ b/pixie/images.nim
+@@ -520,8 +520,8 @@
+ proc getRgbaSmooth*(
+   image: Image, x, y: float32, wrapped = false
+ ): ColorRGBX {.raises: [].} =
+-  ## Gets a interpolated color with float point coordinates.
+-  ## Pixels outside the image are transparent.
++  ## Gets an interpolated color with floating point coordinates.
++  ## Pixels outside the image are transparent unless wrapped is true.
+   let
+     x0 = x.floor.int
+     y0 = y.floor.int
+@@ -532,10 +532,24 @@
+ 
+   var x0y0, x1y0, x0y1, x1y1: ColorRGBX
+   if wrapped:
+-    x0y0 = image.unsafe[x0 mod image.width, y0 mod image.height]
+-    x1y0 = image.unsafe[x1 mod image.width, y0 mod image.height]
+-    x0y1 = image.unsafe[x0 mod image.width, y1 mod image.height]
+-    x1y1 = image.unsafe[x1 mod image.width, y1 mod image.height]
++    # Wrapped into the image whatever the sign: `mod` alone kept a negative
++    # coordinate negative, and `unsafe` read before the image (a tiled paint
++    # turned or moved left or up; upstream pixie 418c455, 6fc2781).
++    template wrapCoordinate(value, size: int): int =
++      block:
++        var coordinate = value mod size
++        if coordinate < 0:
++          coordinate += size
++        coordinate
++    let
++      x0 = wrapCoordinate(x0, image.width)
++      x1 = if x0 + 1 < image.width: x0 + 1 else: 0
++      y0 = wrapCoordinate(y0, image.height)
++      y1 = if y0 + 1 < image.height: y0 + 1 else: 0
++    x0y0 = image.unsafe[x0, y0]
++    x1y0 = image.unsafe[x1, y0]
++    x0y1 = image.unsafe[x0, y1]
++    x1y1 = image.unsafe[x1, y1]
+   else:
+     x0y0 = image[x0, y0]
+     x1y0 = image[x1, y0]
+--- a/pixie/fontformats/opentype.nim
++++ b/pixie/fontformats/opentype.nim
+@@ -2239,11 +2239,28 @@
+     result.markFilteringSet = buf.readUint16(i).swap()
+ 
+   for subTableOffset in result.subTableOffsets:
+-    if result.lookupType == 2:
+-      let pairPos = parsePairPos(buf, offset + subTableOffset.int)
+-      if pairPos.glyphPairAdjustments.len > 0 or
++    # Pair positioning can be direct (type 2) or behind a type 9 extension.
++    var subTablePosition = offset + subTableOffset.int
++    case result.lookupType:
++    of 2:
++      discard
++    of 9:
++      buf.eofCheck(subTablePosition + 8)
++      if buf.readUint16(subTablePosition).swap() != 1:
++        failUnsupported("positioning extension format")
++      if buf.readUint16(subTablePosition + 2).swap() != 2:
++        continue
++      let extensionOffset = buf.readUint32(subTablePosition + 4).swap()
++      if extensionOffset < 8 or
++          extensionOffset.uint64 > (buf.len - subTablePosition).uint64:
++        failUnsupported("positioning extension offset")
++      subTablePosition += extensionOffset.int
++    else:
++      continue
++    let pairPos = parsePairPos(buf, subTablePosition)
++    if pairPos.glyphPairAdjustments.len > 0 or
+         pairPos.classPairAdjustments.len > 0:
+-        pairPosTables.add(pairPos)
++      pairPosTables.add(pairPos)
+ 
+ proc parseLookupList(buf: string, offset: int): LookupList =
+   var i = offset
+--- a/pixie/paths.nim
++++ b/pixie/paths.nim
+@@ -1470,9 +1470,12 @@
+           blendNormal(rgb565ToRgbx(data16[idx]), rgbx * coverage))
+       inc idx
+   of MaskBlend:
++    # A full pixel of an opaque mask leaves the pixel; a translucent mask
++    # scales it there too (upstream pixie 5348cdb).
++    let opaque = rgbx.a == 255
+     for i in 0 ..< coverages.len:
+       let coverage = coverages[i]
+-      if coverage != 255:
++      if coverage != 255 or not opaque:
+         data16[idx] = rgbxToRgb565(
+           blendMask(rgb565ToRgbx(data16[idx]), rgbx * coverage))
+       inc idx
+@@ -1519,7 +1522,7 @@
+ ) {.hasSimd.} =
+   for i in 0 ..< len:
+     let coverage = coverages[i]
+-    if coverage == 255:
++    if coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)
+@@ -1709,22 +1712,39 @@
+   windingRule: WindingRule,
+   blendMode: BlendMode
+ ) =
++  template hasCoverage(area: float32): bool =
++    # Whether an edge pixel is covered at all, apart from the paint's alpha
++    # (a transparent overwrite, `clearRect`, still clears what it covers),
++    # rounded as the source's conversion rounds on this backend. From
++    # upstream pixie (a70a34b).
++    when allowSimd and defined(amd64):
++      mm_cvtss_si32(mm_set_ss(area * 255)) != 0
++    else:
++      round(area * 255) != 0
++
+   # Figure out the total bounds of all the shapes,
+   # rasterize only within the total bounds
+   let
+     rgbx = color.asRgbx()
++    # A mask clears what it does not cover; every other blend leaves it.
++    clearsUncovered = blendMode == MaskBlend
+     segments = shapes.shapesToSegments()
+     bounds = computeBounds(segments).snapToPixels()
+     startX = max(0, bounds.x.int)
+-    startY = max(0, bounds.y.int)
++    startY = clamp(bounds.y.int, 0, image.height)
+     pathWidth =
+       if startX < image.width:
+         min(bounds.w.int, image.width - startX)
+       else:
+         0
+-    pathHeight = min(image.height, (bounds.y + bounds.h).int)
++    pathHeight = clamp((bounds.y + bounds.h).int, 0, image.height)
+ 
+   if pathWidth == 0:
++    if blendMode == MaskBlend:
++      # A mask wholly beside the image still masks: without this the mask
++      # before it survived and a clip off the canvas clipped nothing
++      # (upstream pixie bb0d51d).
++      image.clearUnsafe(0, 0, 0, image.height)
+     return
+ 
+   if pathWidth < 0:
+@@ -1921,7 +1941,10 @@
+                       applyOpacity(vecRgbx, area)
+                     else:
+                       rgbx * area
+-                image.setPixel(dataIndex, blender(backdrop, source))
++                # An edge pixel the shape does not reach is not written: an
++                # overwrite wrote it transparent (upstream pixie ad3bffd).
++                if hasCoverage(area) or clearsUncovered:
++                  image.setPixel(dataIndex, blender(backdrop, source))
+ 
+             block: # Right-side partial coverage
+               let
+@@ -1959,7 +1982,10 @@
+                       applyOpacity(vecRgbx, area)
+                     else:
+                       rgbx * area
+-                image.setPixel(dataIndex, blender(backdrop, source))
++                # An edge pixel the shape does not reach is not written: an
++                # overwrite wrote it transparent (upstream pixie ad3bffd).
++                if hasCoverage(area) or clearsUncovered:
++                  image.setPixel(dataIndex, blender(backdrop, source))
+ 
+             let
+               fillBegin = leftCoverEnd.clamp(0, image.width)
+--- a/pixie/simd/avx2.nim
++++ b/pixie/simd/avx2.nim
+@@ -470,6 +470,9 @@
+     rgbxOdd = mm256_and_si256(rgbxVec, oddMask)
+   rgbxEven = mm256_mulhi_epu16(rgbxEven, unpacked)
+   rgbxOdd = mm256_mulhi_epu16(rgbxOdd, unpacked)
++  # Rounded, as the scalar `rgbx * coverage` is (sse2.nim's applyCoverage).
++  rgbxEven = mm256_add_epi16(rgbxEven, mm256_set1_epi16(127))
++  rgbxOdd = mm256_add_epi16(rgbxOdd, mm256_set1_epi16(127))
+   rgbxEven = mm256_srli_epi16(mm256_mulhi_epu16(rgbxEven, div255), 7)
+   rgbxOdd = mm256_srli_epi16(mm256_mulhi_epu16(rgbxOdd, div255), 7)
+ 
+@@ -519,7 +522,21 @@
+           mm_srli_si128(coverageHi, 8),
+         ]
+       for j in 0 ..< 4:
+-        mm256_store_si256(line[i].addr, rgbxVec.applyCoverage(coverages[j]))
++        # A pixel with no coverage keeps what it was, as the scalar loop
++        # leaves it (upstream pixie 89064a7).
++        let
++          preserve = mm256_cmpeq_epi32(
++            mm256_cvtepu8_epi32(coverages[j]), vecZero
++          )
++          source = rgbxVec.applyCoverage(coverages[j])
++          backdrop = mm256_load_si256(line[i].addr)
++        mm256_store_si256(
++          line[i].addr,
++          mm256_or_si256(
++            mm256_and_si256(preserve, backdrop),
++            mm256_andnot_si256(preserve, source)
++          )
++        )
+         i += 8
+ 
+   for i in i ..< len:
+@@ -717,7 +734,7 @@
+     let coverage = coverages[i]
+     if coverage == 0:
+       line[i] = rgbx(0, 0, 0, 0)
+-    elif coverage == 255:
++    elif coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)
+@@ -737,7 +754,9 @@
+       15, -1, 15, -1, 11, -1, 11, -1, 7, -1, 7, -1, 3, -1, 3, -1,
+       15, -1, 15, -1, 11, -1, 11, -1, 7, -1, 7, -1, 3, -1, 3, -1
+     )
+-  while i < len - 16:
++  # 32 coverages a pass, so 32 must be left: `len - 16` read and wrote up to
++  # 15 pixels past the row (upstream pixie 2221cfc, 8f06f1b).
++  while i <= len - 32:
+     let
+       coverage = mm256_loadu_si256(coverages[i].addr)
+       eqZero = mm256_cmpeq_epi8(coverage, vecZero)
+@@ -769,7 +788,7 @@
+     let coverage = coverages[i]
+     if coverage == 0:
+       line[i] = rgbx(0, 0, 0, 0)
+-    elif coverage == 255:
++    elif coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)
+--- a/pixie/simd/neon.nim
++++ b/pixie/simd/neon.nim
+@@ -507,11 +507,14 @@
+     elif mask255 == uint64.high:
+       vst4q_u8(line[i].addr, vecRgbx)
+     else:
++      # A pixel with no coverage keeps what it was, as the scalar loop
++      # leaves it (upstream pixie 89064a7).
++      let backdrop = vld4q_u8(line[i].addr)
+       var source: uint8x16x4
+-      source.val[0] = multiplyDiv255(vecRgbx.val[0], coverage)
+-      source.val[1] = multiplyDiv255(vecRgbx.val[1], coverage)
+-      source.val[2] = multiplyDiv255(vecRgbx.val[2], coverage)
+-      source.val[3] = multiplyDiv255(vecRgbx.val[3], coverage)
++      for c in 0 ..< 4:
++        source.val[c] = vbslq_u8(
++          eqZero, backdrop.val[c], multiplyDiv255(vecRgbx.val[c], coverage)
++        )
+       vst4q_u8(line[i].addr, source)
+ 
+     i += 16
+@@ -694,7 +697,7 @@
+     let coverage = coverages[i]
+     if coverage == 0:
+       line[i] = rgbx(0, 0, 0, 0)
+-    elif coverage == 255:
++    elif coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)
+@@ -739,7 +742,7 @@
+     let coverage = coverages[i]
+     if coverage == 0:
+       line[i] = rgbx(0, 0, 0, 0)
+-    elif coverage == 255:
++    elif coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)
+--- a/pixie/simd/sse2.nim
++++ b/pixie/simd/sse2.nim
+@@ -562,6 +562,12 @@
+     rgbxOdd = mm_and_si128(rgbxVec, oddMask)
+   rgbxEven = mm_mulhi_epu16(rgbxEven, unpacked)
+   rgbxOdd = mm_mulhi_epu16(rgbxOdd, unpacked)
++  # Rounded, as the scalar `rgbx * coverage` (common.nim) is: truncated, a
++  # pixel came out one step darker here than in the scalar loop beside it,
++  # and which loop drew a pixel follows the row's 16-byte alignment, so the
++  # same element drew differently in two buffers (test_coverage_rounding.nim).
++  rgbxEven = mm_add_epi16(rgbxEven, mm_set1_epi16(127))
++  rgbxOdd = mm_add_epi16(rgbxOdd, mm_set1_epi16(127))
+   rgbxEven = mm_srli_epi16(mm_mulhi_epu16(rgbxEven, div255), 7)
+   rgbxOdd = mm_srli_epi16(mm_mulhi_epu16(rgbxOdd, div255), 7)
+ 
+@@ -598,10 +604,26 @@
+         mm_store_si128(line[i].addr, rgbxVec)
+         i += 4
+     else:
+-      var coverage = coverage
++      # A pixel with no coverage keeps what it was, as the scalar loop
++      # leaves it (upstream pixie 89064a7).
++      var
++        coverage = coverage
++        eqZero = eqZero
+       for _ in 0 ..< 4:
+-        mm_store_si128(line[i].addr, rgbxVec.applyCoverage(coverage))
++        var preserve = mm_unpacklo_epi8(eqZero, eqZero)
++        preserve = mm_unpacklo_epi16(preserve, preserve)
++        let
++          source = rgbxVec.applyCoverage(coverage)
++          backdrop = mm_load_si128(line[i].addr)
++        mm_store_si128(
++          line[i].addr,
++          mm_or_si128(
++            mm_and_si128(preserve, backdrop),
++            mm_andnot_si128(preserve, source)
++          )
++        )
+         coverage = mm_srli_si128(coverage, 4)
++        eqZero = mm_srli_si128(eqZero, 4)
+         i += 4
+ 
+   for i in i ..< len:
+@@ -769,7 +791,7 @@
+     let coverage = coverages[i]
+     if coverage == 0:
+       line[i] = rgbx(0, 0, 0, 0)
+-    elif coverage == 255:
++    elif coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)
+@@ -807,7 +829,7 @@
+     let coverage = coverages[i]
+     if coverage == 0:
+       line[i] = rgbx(0, 0, 0, 0)
+-    elif coverage == 255:
++    elif coverage == 255 and rgbx.a == 255:
+       discard
+     else:
+       line[i] = blendMask(line[i], rgbx * coverage)

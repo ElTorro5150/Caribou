@@ -10,7 +10,7 @@ import tempfile
 UNIT = "caribou-matter.service"
 NODE = "node-linux-arm64-24.24.0.tgz"
 NODE_SHA = "0d3ea9c292fb3bb66eac4ab36ae3faf70f195c352874fff273b9cbaa8f91cdf8"
-CODE = ("actions.js", "screen.js", "panel.js", "service.js", "package.json", "package-lock.json")
+CODE = ("actions.js", "screen.js", "panel.js", "service.js", "local-fetch.mjs", "config.json", "package.json", "package-lock.json")
 
 
 def sha(path):

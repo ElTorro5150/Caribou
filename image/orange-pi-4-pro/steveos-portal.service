@@ -1,7 +1,14 @@
 [Unit]
-Description=SteveOS guest Wi-Fi sign-in
+Description=Caribou guest Wi-Fi sign-in
 After=NetworkManager.service
 ConditionPathExists=/var/lib/steveos/owner-ready
+ConditionPathExists=!/var/lib/steveos-first-run/pending
+ConditionPathExists=!/run/caribou-terminal/display-claimed
+ConditionPathExists=!/run/caribou-updates/installing
+ConditionPathExists=!/var/lib/caribou-restore/request
+ConditionPathExists=/usr/bin/firefox-esr
+ConditionPathExists=/etc/firefox/policies/policies.json
+ConditionPathExists=/usr/share/firefox-esr/distribution/policies.json
 
 [Service]
 Type=simple

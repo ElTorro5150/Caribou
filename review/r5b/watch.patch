@@ -1,0 +1,33 @@
+--- a/watch-b/monitor/runtime_watch.py
++++ b/watch-b/monitor/runtime_watch.py
+@@ -32,6 +32,7 @@
+     'matterrelease': 'https://registry.npmjs.org/@matter%2fmain/latest',
+     'heif': 'https://api.github.com/repos/strukturag/libheif/security-advisories',
+     'matter': 'https://api.github.com/repos/matter-js/matter.js/security-advisories',
++    'sqlite3': DEBIAN+'sqlite3', 'openssh': DEBIAN+'openssh',
+     'libheif': DEBIAN+'libheif', 'libde265': DEBIAN+'libde265', 'libwebp': DEBIAN+'libwebp',
+ }
+ PACKAGES = {'libheif': ('libheif1','libheif-examples','libheif-plugin-libde265'),
+@@ -189,6 +190,22 @@
+             and components['heif_version']==installed['libheif1'],'Unexpected private HEIF components')
+     decoder={'packages':installed, 'sources':{}}
+     upstream=runpy.run_path(str(ROOT/'source/build/fetch-upstream.py'))
++
++    # Compare Debian source-level evidence separately from binary scanner matches.
++    # A changed or truncated page cannot silently close a pending item.
++    result['source_watch']={}
++    for source,(versions,pin,total) in {'sqlite3': [{'trixie': '3.46.1-7+deb13u2'}, '48fd56578b2c3c622a71fb968dbb4adf31124e626ab6a04ce5f14a710820b516', 52], 'openssh': [{'trixie': '1:10.0p1-7+deb13u4', 'trixie (security)': '1:10.0p1-7+deb13u2'}, 'e2a21a7fd0efed7c1a810abaaeb084ab2812640f6ee4a65467041b7031f61c6b', 82]}.items():
++        upstream['TRACKERS'][source]=DEBIAN+source
++        info=upstream['debian'](feeds[source],source)
++        rows=info['open_for_trixie']
++        current={r['id']:r['status'] for r in rows}
++        require(current and len(current)==len(rows),'Empty or duplicate source records for '+source)
++        digest=hashlib.sha256(json.dumps(current,sort_keys=True,separators=(',',':')).encode()).hexdigest()
++        changed=info['versions']!=versions or digest!=pin or len(current)!=total
++        result['source_watch'][source]={'versions':info['versions'],'issues':current,'changed':changed}
++        if changed:
++            reasons.append('Review changed Debian '+source+' list or package version. Recheck embedded copies separately.')
++        reasons.append(f'Review {len(current)} Debian {source} source records. Installed features and delivered fixes need separate review.')
+     for name,group in PACKAGES.items():
+         upstream['TRACKERS'][name]=DEBIAN+name
+         info=upstream['debian'](feeds[name],name)

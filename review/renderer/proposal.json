@@ -1,0 +1,32 @@
+{
+  "pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/png.nim": {
+    "before": "16a0de39b2699137da1868f6bfd757f7885af9c1bca13650b0ddda362e062b22",
+    "after": "7de3627f3763201453ca22acf0a9f5d889cfc6ab5d4bc17bac49e6c991175896",
+    "base": "png.nim"
+  },
+  "pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/gif.nim": {
+    "before": "cf62eebeecc85c723cee747ea0b5c5441f1ac8fca000e910b4aeccff5ac2bd41",
+    "after": "0768f590de4b44e823a4d5f033bf9ed7bcf705663bf29c2a1218a5bf1b92fb45",
+    "base": "gif.nim"
+  },
+  "pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/svg.nim": {
+    "before": "fc026d8daa58e2fa65efe57109089f52b161860630fac9f429c18c5d55c995f8",
+    "after": "6043ccb7399da58ff58d7ea31b213852167e5e8c6aebed395f254ebfcc6055bd",
+    "base": "svg.nim"
+  },
+  "pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie.nim": {
+    "before": "0010bfca1829a04e6755bac56463ec46187f8d760dad62ed130f5337b1eda2e2",
+    "after": "f7edb1f7b916608695f02eaf6414648a7c8f0aad7631b297731fd9780a2d1fc3",
+    "base": "pixie.nim"
+  },
+  "pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/imagebase64.nim": {
+    "before": "586730b7af0bac9a4432dec8a21d073820e44b665221599c7e38cdbe150c61c9",
+    "after": "232f3c3500bc165e87bd3906716e3d2070bd5ac3b28973a0845da7e8a7930a6c",
+    "base": "imagebase64.nim"
+  },
+  "mummy-0.4.8-7c431abc28bbc3e411c385000d7dadf3549af240/mummy.nim": {
+    "before": "e92173130845b133c3281d75058e82f7581906b430aa216397f9ba92c96923fb",
+    "after": "9ce7fcb7ffcf2c72dfe58be942d3e375344954535f4fd700998c52b3f9c142ac",
+    "base": "020dfe59fd112bef4b711684c41fe9f678f56889.nim"
+  }
+}

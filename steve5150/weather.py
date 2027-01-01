@@ -11,9 +11,9 @@ import urllib.request
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-DEFAULT_LATITUDE = 36.0626
-DEFAULT_LONGITUDE = -94.1574
-DEFAULT_LOCATION = "Fayetteville, AR 72701"
+DEFAULT_LATITUDE = 41.8864
+DEFAULT_LONGITUDE = -87.6186
+DEFAULT_LOCATION = "Chicago, IL 60601"
 DEFAULT_CORNER = "lower-right"
 ALLOWED_CORNERS = ("upper-left", "upper-right", "lower-left", "lower-right", "random")
 USER_AGENT = "Steve5150Frame/1.0 (personal picture frame)"

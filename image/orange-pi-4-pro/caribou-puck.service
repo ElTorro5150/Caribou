@@ -1,0 +1,39 @@
+[Unit]
+Description=Caribou Punk Wolf wheel and microphone controls
+After=systemd-tmpfiles-setup.service steveos-menu-power.socket
+ConditionPathExists=/usr/local/libexec/caribou-cowbell.py
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-puck.py
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=5s
+RuntimeDirectory=caribou-puck
+RuntimeDirectoryMode=0700
+StateDirectory=caribou-audio
+StateDirectoryMode=0755
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+ReadWritePaths=/run/steveos-wifi-picker
+# The qualified OPi kernel uses static ALSA minors, 32 per card.
+# Only mixer control nodes are needed. No microphone or speaker PCM access.
+DevicePolicy=closed
+DeviceAllow=char-input r
+DeviceAllow=/dev/char/116:0 rw
+DeviceAllow=/dev/char/116:32 rw
+DeviceAllow=/dev/char/116:64 rw
+DeviceAllow=/dev/char/116:96 rw
+DeviceAllow=/dev/char/29:0 rw
+
+[Install]
+WantedBy=multi-user.target

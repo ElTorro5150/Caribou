@@ -1,0 +1,91 @@
+{
+  "baselineRuntimeSha256": "162da8de6250985941e289b19952d09bbff20963e675c5be5b52756cdf2b8048",
+  "binarySha256": "2f582f97f2b7efdb58a6d839f3896d1713beb7bc13f7f556055b2d71912fe305",
+  "buildProfile": "Orange Pi 4 Pro framebuffer runtime with setup HID cursor",
+  "caribouRenderer": {
+    "budgetRefreshVerified": true,
+    "decoderPatchSha256": "c9a663a74fdef4ed8953f4caac133a9740d43bf4b75b3093debe788d56f5a509",
+    "decoderSourcesSha256": "47b0903b74ae862e101e31ae08685410bb76607078f58e0164dfc48bdf4a2b32",
+    "dependencyNotices": {
+      "LICENSE-Mummy": "c8783feaa3b34e3497a5bc08ef99d38a287140039714ba25508dbb26175c9d89",
+      "LICENSE-Pixie": "3407610e363be878f7c4acbcbf98f732d7dc3486d09837ce5028b40537a0571f"
+    },
+    "frameosFix": "ef904236f4a08255df0a1608f274dddec82717a9",
+    "layerSha256": {
+      "access5": "db047667e4a8f56f56fa5c1a53c393578a295052671f7463a5922fa2ab421690",
+      "arm5": "fc8d518c8b65c8487e65d7f4cd62331f2b425a822ce650e74d01a6dc81ebe75c",
+      "extra5": "3071db8cd754e93fe4ca062a5a614246cf0bf69f1f563bd95b1a61a0990c027d",
+      "rc1": "819dea7acc2895cbb5148f83bf9a0ae96d2f124e528b32e7ac8bcdf90a7e1511",
+      "sec09": "c7cf693c019811fe1e72ea7d5d58c9fb07fdceb94f88a7ad661ae2d9474d6c12",
+      "src05": "77173dac82d46d8b92c6dc8061369323e0319c44c7576256e346c220f5a8590a",
+      "tests5": "fc6e6ad3a28dee5eed4fcdc684a084f6d51b2e6d27c1e35ba3dabd0ea6de62cd",
+      "thread5b": "a28f784b766fa3554ba9d64c48613a00fc2210518f58de3361dab06543ea0427",
+      "transition5": "899bf84bcfbd3464ecc1a0e0e982d84c03aa0827a7209f9c9f235e9959f8a0d3"
+    },
+    "linkTraceSha256": "0228321f460492aee6a5bb7246c625eeb914f8d2d5ee696b0013af33249d8ac8",
+    "mummyBase": "020dfe59fd112bef4b711684c41fe9f678f56889",
+    "mummyFix": "2182414f7aa1c53e6cbebb0d999b2d63e3994bca",
+    "mummyReference": "a52a8dc8e5c972889bc78109debaff8e54afbbaf",
+    "needed": [
+      "libc.so.6",
+      "libm.so.6"
+    ],
+    "originalScenesSha256": "6923bd1023bb4ad563c414938361f393b72271adb62e6c2a44db8e7ba5f0ce82",
+    "pixieBackport": "32bab30d4edce07993a59877bf9344c7a4eabab0",
+    "pixieBase": "fe417a0757d35d9d1ba494cc197eb08c3aefd0be",
+    "pixiePatchSha256": "26c0f2d219347a152b982b23af2a29e38dcb45c62ad2d899ddf3c3d0316b2453",
+    "previousReceiptSha256": "54375cb1841ed05f1e83004281e8c4034a4ff1ad6db6e8dc7ce46493a506fd9a",
+    "previousRendererSha256": "7c3923d907a2e2f85b2180b722c01d3bf2a9a7dffe5eed08cf741d7c216df656",
+    "profile": "r5c",
+    "quickts": "2026-06-04-quickts.5",
+    "quicktsStaticSha256": "00a3de65c6ee73d5c429ca218b79c99722d82a4da57b2a87a1ef74d2338f6e5e",
+    "r5cEvdevLoadReceiptSha256": "0e068f3f11f05bc3332ce6735f2e7949590e12340b431309f3a7f9a5b53dce30",
+    "r5cPatchSha256": {
+      "font.patch": "bb10e834e282c0f204ca69ca95d08d54e44e502a4dc39f72cbc9cea357bc508d",
+      "response.patch": "f0628745f1aa79ae0a5659836fe79a485b23365d93aa56b3f43be89f13b03064"
+    },
+    "r5cReceiptSha256": "a27163141931447656c09f310ab5f4b6e256a03c346e37083c3e2b96e65855dd",
+    "r5cSourceChanges": {
+      "home/.nimble/pkgs2/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fontformats/opentype.nim": {
+        "new": "3b32c304d327bcd3b87bf5b99e0a331386622bd75f3f8e6af3961ed46ce75594",
+        "old": "808601512b58535381c5484e88f03cc1ad4f4e00010692589cdf9f6793fbd366"
+      },
+      "sources/frameos/src/frameos/utils/http_client.nim": {
+        "new": "5fece0e7eac942ae5b6e98fd6d37c35919e6294f1b7adf56ecf5a8594cc94d38",
+        "old": "ca5498f4e981b7460866af9517f8e7d7f0e3efb57f5d29890f8eaa127146f0fc"
+      }
+    },
+    "r5cTestsSha256": "73cb3706b8d665f908ca2ed7203fd4d05fefc266154e98ad6641c3abe003e311",
+    "rc1PatchSha256": "0d9228313ed04ceea59fb3d996c7475cce23d62250edcb16c83071dbede8cdbc",
+    "rc1ResultsSha256": "6b355e87d055991c0ea17f22a46a8dacdfce5d18908bc9035ae22f73015d51f5",
+    "rc1SourceChanges": 6,
+    "rc1SourcesSha256": "78d592ce397b58fce545d92bca752c0a0ccf9c01c44d58a5404bdf215ebdfb7b",
+    "rc1TestsSha256": "ac3ff0c8b707166cadef3a21750b580e5bd03a82ae48237829e1322189636989",
+    "sceneFileSha256": "b60f9ee05fbbf16365b3b6938b71d39054016fa289616154418cd21a15b8adeb",
+    "sourceListSha256": "d575b688f8263e3699899400785142c199a7009d7098bcf75fbe5747b88351fe"
+  },
+  "compiler": "12.2.0",
+  "correspondingLocalRevision": "d553cc9a4ec6ee8c8a0f22310f0cd2051211d699",
+  "evdevHotplugPatchSha256": "da7e6d4db1a8b702d1e38707fe1b020f0d3a0cb0c9a4ef84b47a26f8bfed461a",
+  "files": {
+    "FRAMEOS-LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+    "evdev.so": "6c215151dca1d7b2c4866354bc1141d92d985d78e9b7b630d794d544db5326bc",
+    "frameos": "2f582f97f2b7efdb58a6d839f3896d1713beb7bc13f7f556055b2d71912fe305",
+    "frameos-evdev-hotplug.patch": "da7e6d4db1a8b702d1e38707fe1b020f0d3a0cb0c9a4ef84b47a26f8bfed461a",
+    "frameos-opi-touch-latency.patch": "8540104c3758b93da05a0459242d9bb1f9084705a950b369f1bcead5dcb56c1a"
+  },
+  "frameosVersion": "2026.9.23-caribou270101b1-review30",
+  "hardwareTested": false,
+  "retainedDriverHashes": {
+    "evdev.so": "6c215151dca1d7b2c4866354bc1141d92d985d78e9b7b630d794d544db5326bc",
+    "frameBuffer.so": "18e68be454e492f85f4eb23559e21224f6c264621744e31c2f28e16172c801b0"
+  },
+  "schema": 1,
+  "sourceArchiveSha256": "c05fec26c979dc0dc404fc76e8a83408556ee84513729a80181a3f16045defbc",
+  "startupRegistrySha256": "505fc6efe7ba1251a55beb8c66ff470cdd77352531a729d421caee96c23ea421",
+  "touchLatencyPatchSha256": "8540104c3758b93da05a0459242d9bb1f9084705a950b369f1bcead5dcb56c1a",
+  "upstream": "https://github.com/FrameOS/frameos",
+  "upstreamCommit": "c4aa43beae820167b46eda60ea605ce26f61af05",
+  "verifiedAarch64Cli": true,
+  "verifiedAarch64Evdev": true
+}

@@ -1,4 +1,9 @@
 #!/bin/sh
 set -eu
 [ "$#" -eq 2 ] || exit 64
-exec /usr/bin/env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/srv/frameos/tools/heif-modern-v1/lib LIBHEIF_PLUGIN_PATH=/srv/frameos/tools/heif-modern-v1/plugins /srv/frameos/tools/heif-modern-v1/bin/heif-dec --quiet --png-compression-level 1 "$1" "$2"
+# Serialize conversion per installed decoder, including across separate upload workers.
+# Opening the shared, root-owned executable read-only avoids per-user lock files.
+# Keep descriptor 8 across exec. The last close releases the advisory lock.
+exec 8</srv/frameos/tools/heif-modern-v1/bin/heif-dec
+/usr/bin/env -i PATH=/usr/bin:/bin /usr/bin/flock -x -w 25 -E 75 8
+exec /usr/bin/env -i PATH=/usr/bin:/bin /usr/bin/prlimit --cpu=25:25 --core=0:0 --as=2147483648:2147483648 --fsize=536870912:536870912 -- /usr/bin/env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/srv/frameos/tools/heif-modern-v1/lib LIBHEIF_PLUGIN_PATH=/srv/frameos/tools/heif-modern-v1/plugins /srv/frameos/tools/heif-modern-v1/bin/heif-dec --quiet --codec-threads 2 --tile-threads 1 --png-compression-level 1 -- "$1" "$2"

@@ -8,7 +8,7 @@ import json
 import os
 import secrets
 import stat
-from bundle import limit
+from bundle import limit, local_limit
 import hashlib
 
 MAX_JOURNAL = 8 * 1024**2
@@ -29,9 +29,22 @@ def digest(directory, name):
         return sha.hexdigest()
 
 
+def merge_slideshow(before, preferences):
+    """Only import public fields. Keep this frame's other persisted scene state."""
+    scene = json.loads(before) if before is not None else {}
+    settings = json.loads(preferences)
+    if not isinstance(scene, dict) or not isinstance(settings, dict) or set(settings) != {'interval', 'imageOrder'}:
+        raise ValueError('Unexpected slideshow settings')
+    scene.update(cycleSeconds=settings['interval'], imageOrder=settings['imageOrder'])
+    if 'refreshInterval' in scene:
+        scene['refreshInterval'] = settings['interval']
+    return json.dumps(scene, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
+
+
 class Transaction:
     def __init__(self, roots, checkpoint, *, owner_uid=1000, owner_gid=1000,
-                 database_name='steve5150.sqlite3', weather_root=None):
+                 database_name='steve5150.sqlite3', weather_root=None, frame_root=None):
+        self.frame_root = frame_root
         self.roots, self.store = {}, None
         self.owner_uid, self.owner_gid = owner_uid, owner_gid
         if database_name not in ('steve5150.sqlite3', 'ssmp.sqlite3'):
@@ -48,7 +61,7 @@ class Transaction:
             self.close(); raise
 
     @staticmethod
-    def directory(path, owners):
+    def directory(path, owners, *, modes=(0o700,)):
         from pathlib import Path
         path=Path(path)
         if not path.is_absolute() or '..' in path.parts:raise ValueError('absolute fixed directory required')
@@ -59,7 +72,7 @@ class Transaction:
                 os.close(fd);fd=child
         except BaseException:os.close(fd);raise
         info = os.fstat(fd)
-        if info.st_uid not in owners or stat.S_IMODE(info.st_mode) != 0o700:
+        if info.st_uid not in owners or stat.S_IMODE(info.st_mode) not in modes:
             os.close(fd); raise ValueError('private restore directory required')
         return fd
 
@@ -70,7 +83,16 @@ class Transaction:
 
     def target(self, key):
         if key == 'database/steve5150.sqlite3': return self.roots['settings'], self.database_name, 262144
-        cap = limit(key)
+        if self.frame_root is not None and key == 'settings/slideshow.json':
+            if 'frame' not in self.roots:
+                # The systemd FrameOS StateDirectory can be 0755. Only this
+                # fixed file may be replaced. Reject group/other write access.
+                uid = self.owner_uid if os.geteuid() == 0 else os.geteuid()
+                self.roots['frame'] = self.directory(self.frame_root, {uid}, modes=(0o700, 0o750, 0o755))
+            # The local before-image may contain a large playlist. The archive
+            # only supplies a separately bounded interval and order.
+            return self.roots['frame'], 'scene-7a78b1af-7446-4c63-9ac2-1a07a52d5c72.json', 16 * 1024**2
+        cap = local_limit(key) if self.frame_root is not None else limit(key)
         role, name = key.split('/')
         if key == 'settings/weather_settings.json' and 'weather' in self.roots:
             role = 'weather'
@@ -139,6 +161,15 @@ class Transaction:
                 with os.fdopen(fd, 'rb') as stream: self.write(self.store, 'before-%d' % index, stream, cap, os.geteuid())
                 if digest(self.store, 'before-%d' % index) != before or digest(directory, name) != before:
                     raise ValueError('source changed before checkpoint')
+            if self.frame_root is not None and key == 'settings/slideshow.json':
+                if not isinstance(value, bytes) or len(value) > local_limit(key):
+                    raise ValueError('Invalid slideshow preference data')
+                current = None
+                if before is not None:
+                    fd = os.open('before-%d' % index, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=self.store)
+                    with os.fdopen(fd, 'rb') as stream:
+                        current = stream.read(cap)
+                value = merge_slideshow(current, value)
             after = None
             if value is not None:
                 stream = io.BytesIO(value) if isinstance(value, bytes) else os.fdopen(os.open(value, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb')

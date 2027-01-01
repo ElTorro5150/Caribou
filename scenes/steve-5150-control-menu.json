@@ -622,7 +622,7 @@
       "data": {
         "keyword": "render/text",
         "config": {
-          "text": "^(31)START UPLOAD WI-FI\n^(22)Scan to add photos",
+          "text": "^(31)Start Upload Wi-Fi\n^(22)Scan to add photos",
           "richText": "basic-caret",
           "position": "center",
           "vAlign": "middle",

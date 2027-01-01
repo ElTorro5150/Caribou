@@ -28,7 +28,7 @@ for(let y=0;y<600;y++)for(let x=0;x<1024;x++){
  }assert(total<=1,'Overlapping menu actions');
 }
 assert(nodes['menu-status-text'].data.config.text.includes('STATUS'));
-assert(nodes['menu-direct-text'].data.config.text.includes('START UPLOAD WI-FI'));
+assert(nodes['menu-direct-text'].data.config.text.includes('Start Upload Wi-Fi'));
 let writes=[];const frameos={writeAsset:(...args)=>(writes.push(args),true),log:()=>{}};
 const code=scene.apps.steveUploadWifiLaunch.sources['app.js'].replace('export function run','function run');
 new Function('frameos',code+'; return run({},{});')(frameos);

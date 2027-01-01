@@ -105,7 +105,8 @@ def ensure_same_filesystem(staging_dir: Path, assets_dir: Path) -> None:
 
 def publish_upload(staging_path: Path, final_path: Path, *, byte_count: int, min_free_bytes: int) -> None:
     try:
-        os.replace(staging_path, final_path)
+        # Claim the name atomically. The caller removes staging_path in its finally block.
+        os.link(staging_path, final_path, follow_symlinks=False)
         return
     except OSError as exc:
         if exc.errno != errno.EXDEV:
@@ -113,7 +114,7 @@ def publish_upload(staging_path: Path, final_path: Path, *, byte_count: int, min
 
     # systemd ReadWritePaths creates separate bind mounts even on the same disk.
     # Copy validated bytes to a hidden, non-image file on the destination mount,
-    # then rename there so FrameOS only sees the complete published image.
+    # then link it there without replacement so FrameOS only sees the complete published image.
     if shutil.disk_usage(final_path.parent).free < min_free_bytes + byte_count:
         raise UploadRejected("Not enough free space to safely publish the upload")
     temporary = final_path.parent / f".steve5150-upload-{secrets.token_urlsafe(16)}.part"
@@ -126,7 +127,7 @@ def publish_upload(staging_path: Path, final_path: Path, *, byte_count: int, min
                 shutil.copyfileobj(source, target, length=256 * 1024)
             target.flush()
             os.fsync(target.fileno())
-        os.replace(temporary, final_path)
+        os.link(temporary, final_path, follow_symlinks=False)
     finally:
         if created:
             temporary.unlink(missing_ok=True)
@@ -180,8 +181,6 @@ def store_upload(
             raise UploadRejected("File content does not match an accepted image type")
 
         display_name = Path(cleaned).stem + ".jpg"
-        stored_name = collision_safe_name(assets_dir, display_name)
-        final_path = assets_dir / stored_name
         optimized_path = staging_dir / f".optimized-{secrets.token_urlsafe(16)}.jpg"
         try:
             try:
@@ -189,16 +188,32 @@ def store_upload(
                     staging_path,
                     optimized_path,
                     kind=kind,
+                    min_free_bytes=min_free_bytes,
                 )
             except ImageOptimizationError as exc:
                 raise UploadRejected(str(exc)) from exc
 
-            publish_upload(
-                optimized_path,
-                final_path,
-                byte_count=optimized.byte_count,
-                min_free_bytes=min_free_bytes,
-            )
+            # Two requests may finish rendering the same display name together.
+            # A collision must never replace the first completed image.
+            for _ in range(20):
+                stored_name = collision_safe_name(assets_dir, display_name)
+                final_path = assets_dir / stored_name
+                try:
+                    publish_upload(
+                        optimized_path,
+                        final_path,
+                        byte_count=optimized.byte_count,
+                        min_free_bytes=min_free_bytes,
+                    )
+                except FileExistsError:
+                    continue
+                except OSError as exc:
+                    if exc.errno in (errno.EPERM, errno.EOPNOTSUPP, errno.EMLINK):
+                        raise UploadRejected("Storage cannot safely publish the upload") from exc
+                    raise
+                break
+            else:
+                raise UploadRejected("Could not safely claim a photo filename")
         finally:
             optimized_path.unlink(missing_ok=True)
 

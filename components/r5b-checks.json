@@ -1,0 +1,41 @@
+{
+  "image": {
+    "app_delta_checks": 17,
+    "direct_notice_paths_checked": 503,
+    "independent_whole_build": false,
+    "kernel": "6.6.98-sun60iw2-caribou.k13",
+    "kernel_files": 337,
+    "kernel_member_checks": 674,
+    "kernel_modules": 321,
+    "matter_files_rebuilt_and_compared": 27812,
+    "matter_rebuilt_modules_tgz": "f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127",
+    "matter_release": "49acee8e10bcf201a125",
+    "package_labels_match": 516,
+    "package_status_sha256": "8b980e48736b7056e6024c3729fda3e12effec339bc6807bbcc065ddc89c771d",
+    "production": false,
+    "renderer_elf": "7c3923d907a2e2f85b2180b722c01d3bf2a9a7dffe5eed08cf741d7c216df656",
+    "rescue_dpkg_status": false,
+    "scope": "Private R5B source to image comparison, offline",
+    "sha256": "8a87530ca4b640d3b85fff8bab3f1faa88bc7a98b8b67ad8f1b6ffcbb052a0bd",
+    "system_and_seed": "bc72e2c5063d6cb30f6adf7103a1d25a8b73cad18ce5b788c2b7a0fff021172a",
+    "web_assets": 107
+  },
+  "kernel_build_id": "0004af721d7585c0f3ce3ad1ddb6796f6ca1e295",
+  "mapping": {
+    "early_module_table": 4,
+    "firmware_files": 118,
+    "image": "8a87530ca4b640d3b85fff8bab3f1faa88bc7a98b8b67ad8f1b6ffcbb052a0bd",
+    "matched_recovery_elf": 2203,
+    "module_count": 321,
+    "package_notices": 516,
+    "panel_entries": 76,
+    "symlinks": 12
+  },
+  "production": false,
+  "source_layers": {
+    "PRIVATE-R4-expanded-review.zip": "13adf2300f255518fc235e46099d094a390f84a4310db7649a589502829017e8",
+    "PRIVATE-R5-source-changes.zip": "bf335e7c263ce7b2f3572c40b36a58214b139bbe0ca27a2210f0e46f4907908e",
+    "PRIVATE-R5B-source-changes.zip": "d874b7af2086bac28dff2ebd33c607ca7050578c145022c3e1dd02ca9fd29df2",
+    "PRIVATE-web-inputs.zip": "f1114ccf20e571c716b32cc61050bf8680795efc52467bae1304720498a40e90"
+  }
+}

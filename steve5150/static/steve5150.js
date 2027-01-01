@@ -163,8 +163,8 @@
       [uploadCard, managePhotosLinkCard, slideshowCard, scheduleCard, weatherCard, statusCard, systemCard].forEach((card) => card.classList.add("hidden"));
       managePhotosCard.classList.remove("hidden");
       document.querySelector("h1").textContent = "Manage Photos";
-      document.title = "Manage Photos - Steve";
-      document.querySelector(".hero p").textContent = "Browse Steve's display copies.";
+      document.title = "Manage Photos - Caribou";
+      document.querySelector(".hero p").textContent = "Browse Caribou's display copies.";
       void loadPhotos();
       return;
     }
@@ -192,6 +192,7 @@
     scheduleCard.classList.add("hidden");
     weatherCard.classList.add("hidden");
     statusCard.classList.add("hidden");
+    renderSecurityUpdates(null);
     systemCard.classList.add("hidden");
     lockedCard.classList.remove("hidden");
   }
@@ -308,12 +309,12 @@
     clearRemoteQr();
     try {
       const data=await jsonFetch("/api/remote-access"),r=data.remoteAccess;
-      const messages={unavailable:"Remote access needs the administrator update.","needs-sign-in":"Sign in to your Tailscale account.","signing-in":"Scan the private sign-in code, then refresh.",disconnected:"Tailscale is disconnected. Check Steve's Internet connection.","confirm-account":"Check the account below, then confirm it.","https-setup-required":"Enable HTTPS certificates in your Tailscale account, then refresh.",paused:"Remote uploads are paused.",connected:"Remote uploads are ready. Connect your phone to Tailscale."};
+      const messages={unavailable:"Remote access needs the administrator update.","needs-sign-in":"Sign in to your Tailscale account.","signing-in":"Scan the private sign-in code, then refresh.",disconnected:"Tailscale is disconnected. Check Caribou's Internet connection.","confirm-account":"Check the account below, then confirm it.","https-setup-required":"Enable HTTPS certificates in your Tailscale account, then refresh.",paused:"Remote uploads are paused.",connected:"Remote uploads are ready. Connect your phone to Tailscale."};
       $("remoteAccessMessage").textContent=messages[r.state]||"Remote access unavailable.";
-      if(r.state==="device-approval-required") $("remoteAccessMessage").textContent="Approve Steve in your Tailscale admin console, then Refresh.";
+      if(r.state==="device-approval-required") $("remoteAccessMessage").textContent="Approve Caribou in your Tailscale admin console, then Refresh.";
       if(r.state==="pause-pending") $("remoteAccessMessage").textContent="Pausing has not finished. Try Pause Remote Uploads again.";
       if(r.state==="web-unavailable") $("remoteAccessMessage").textContent="Tailscale is connected but the uploader is not ready. Try Enable Remote Uploads.";
-      $("remoteAccountLabel").textContent=data.localOwner ? (r.accountLabel||"") : "Manage remote access from Steve's local address.";
+      $("remoteAccountLabel").textContent=data.localOwner ? (r.accountLabel||"") : "Manage remote access from Caribou's local address.";
       remoteNodeId=r.nodeId||null;
       $("remoteSignIn").disabled=!data.localOwner||!r.installed||r.connected||r.state==="device-approval-required";
       $("remoteCancel").disabled=!data.localOwner||r.state!=="signing-in";
@@ -340,12 +341,12 @@
 
   async function remoteAction(action,confirmation) {
     const descriptions = {
-      "begin-login": "Start signing Steve in to Tailscale?",
+      "begin-login": "Start signing Caribou in to Tailscale?",
       "cancel-login": "Cancel the pending Tailscale sign-in?",
-      "confirm-account": "Approve this Tailscale account for Steve?",
+      "confirm-account": "Approve this Tailscale account for Caribou?",
       "enable-web": "Enable photo uploads from your Tailscale network?",
-      "disable-web": "Pause remote photo uploads? Steve will stay signed in.",
-      "sign-out": "Sign Steve out of Tailscale? Remote uploads will stop."
+      "disable-web": "Pause remote photo uploads? Caribou will stay signed in.",
+      "sign-out": "Sign Caribou out of Tailscale? Remote uploads will stop."
     };
     if (!await confirmAction(descriptions[action])) return;
     const payload={action,confirmation};if(action==="confirm-account")payload.nodeId=remoteNodeId;
@@ -504,7 +505,7 @@
       formatBytes(photos.reduce((total, photo) => total + Number(photo.bytes || 0), 0));
     photoGrid.textContent = "";
     if (!photos.length) {
-      photoManagerStatus.textContent = "No photos are stored on Steve.";
+      photoManagerStatus.textContent = "No photos are stored on Caribou.";
       return;
     }
 
@@ -548,7 +549,7 @@
       photoGrid.appendChild(card);
     }
     photoManagerStatus.textContent =
-      photos.length === 1 ? "1 photo on Steve." : photos.length + " photos on Steve.";
+      photos.length === 1 ? "1 photo on Caribou." : photos.length + " photos on Caribou.";
   }
 
   async function loadPhotos() {
@@ -561,7 +562,7 @@
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       photoManagerStatus.textContent = "Could not load photos.";
@@ -572,7 +573,7 @@
 
   async function deletePhoto(filename, button) {
     const confirmed = window.confirm(
-      'Delete "' + filename + '" from Steve?\n\nThis removes only Steve\'s optimized display copy.'
+      'Delete "' + filename + '" from Caribou?\n\nThis removes only Caribou\'s optimized display copy.'
     );
     if (!confirmed) return;
 
@@ -583,17 +584,17 @@
         method: "POST",
         body: JSON.stringify({ filename, confirmName: filename }),
       });
-      showNotice('Deleted "' + payload.deleted + '" from Steve.', "success");
+      showNotice('Deleted "' + payload.deleted + '" from Caribou.', "success");
       await loadPhotos();
       void loadStatus();
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       if (error.status === 409) {
-        showNotice("Steve keeps at least one photo. Upload another photo before deleting the last one.", "error");
+        showNotice("Caribou keeps at least one photo. Upload another photo before deleting the last one.", "error");
       } else {
         showNotice(error.message || "Could not delete that photo.", "error");
       }
@@ -615,7 +616,7 @@
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       slideshowStatus.textContent = "Could not load slideshow settings.";
@@ -648,13 +649,13 @@
       });
       slideshowInterval.value = String(slideshow.intervalSeconds);
       slideshowStatus.textContent =
-        "Saved. Steve is running at " + intervalLabel(slideshow.intervalSeconds) + ".";
+        "Saved. Caribou is running at " + intervalLabel(slideshow.intervalSeconds) + ".";
       showNotice("Slideshow interval saved.", "success");
       void loadStatus();
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       slideshowStatus.textContent = "Slideshow interval was not saved.";
@@ -676,7 +677,7 @@
     widgetControls();
     weatherCorner.value = payload.corner || "lower-right";
     weatherUnits.value = payload.units || "fahrenheit";
-    weatherLocation.textContent = payload.location || "Fayetteville, AR 72701";
+    weatherLocation.textContent = payload.location || "Chicago, IL 60601";
     weatherQuery.value=payload.locationQuery || "";
     weatherTimezone.textContent="Weather time zone: "+(payload.timezone || "America/Chicago");
     weatherMatches.replaceChildren(new Option(payload.location || "Current location", payload.selectedLocation ? String(payload.selectedLocation.id) : ""));
@@ -754,7 +755,7 @@
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       weatherStatus.textContent = "Could not load weather settings.";
@@ -790,7 +791,7 @@
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       showNotice(error.message || "Could not save weather settings.", "error");
@@ -813,7 +814,7 @@
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
       weatherStatus.textContent = "Weather refresh failed; the previous reading is unchanged.";
@@ -844,9 +845,14 @@
   async function loadSystemControl() {
     try {
       const capability = await jsonFetch("/api/system-control");
-      systemButtons.forEach((button) => { button.disabled = !capability.ready; });
-      restartUploaderButton.disabled = !capability.ready || !(capability.actions || []).includes("restart-uploader");
-      systemControlStatus.textContent = capability.ready ? "Ready. Choose an action, then confirm."
+      const allowed = (action) => capability.ready && (capability.actions || []).includes(action);
+      restartFrameosButton.disabled = !allowed("restart-frameos");
+      restartUploaderButton.disabled = !allowed("restart-uploader");
+      rebootSteveButton.disabled = !allowed("reboot");
+      shutdownSteveButton.disabled = !allowed("shutdown");
+      systemControlStatus.textContent = capability.powerPaused
+        ? "Reboot and shutdown are paused during security updates. Refresh Status to check again."
+        : capability.ready ? "Ready. Choose an action, then confirm."
         : "System controls require the administrator service update.";
     } catch (error) {
       systemButtons.forEach((button) => { button.disabled = true; });
@@ -858,7 +864,7 @@
   async function requestSystemControl(action) {
     clearNotice();
     const phrases = { "restart-frameos": "Restart", "restart-uploader": "Restart Uploader", reboot: "Reboot", shutdown: "Shut Down" };
-    const descriptions = { "restart-frameos": "Restart the slideshow service?", "restart-uploader": "Restart local and remote SSMP? Finish any uploads first. SSMP will briefly disconnect; the slideshow keeps running.", reboot: "Reboot Steve? He will briefly go offline.", shutdown: "Shut down Steve? He will need a physical power-on." };
+    const descriptions = { "restart-frameos": "Restart the slideshow service?", "restart-uploader": "Restart local and remote CSMP? Finish any uploads first. CSMP will briefly disconnect; the slideshow keeps running.", reboot: "Reboot Caribou? He will briefly go offline.", shutdown: "Shut down Caribou? He will need a physical power-on." };
     if (!await confirmAction(descriptions[action])) return;
     systemButtons.forEach((button) => { button.disabled = true; });
     systemControlStatus.classList.remove("resultBad");
@@ -867,9 +873,9 @@
       const outcome = await jsonFetch("/api/system-control", { method: "POST", body: JSON.stringify({ action, confirmation: phrases[action] }) });
       if (!outcome.ok) throw new Error("The action was not confirmed.");
       systemControlStatus.textContent = action === "restart-frameos" ? "FrameOS restarted. Power controls pause for one minute."
-        : action === "restart-uploader" ? "Uploader restart scheduled. SSMP will briefly disconnect; refresh in a few seconds."
-        : action === "reboot" ? "Reboot requested. Reopen SSMP after Steve comes back online."
-        : "Shutdown requested. Steve will need a physical power-on.";
+        : action === "restart-uploader" ? "Uploader restart scheduled. CSMP will briefly disconnect; refresh in a few seconds."
+        : action === "reboot" ? "Reboot requested. Reopen CSMP after Caribou comes back online."
+        : "Shutdown requested. Caribou will need a physical power-on.";
       if (action === "restart-frameos" || action === "restart-uploader") {
         void loadStatus();
         if (action === "restart-uploader") setTimeout(async () => {
@@ -886,7 +892,7 @@
               await new Promise(resolve => setTimeout(resolve, 1000));
             }
           }
-          systemControlStatus.textContent = "Still waiting for SSMP. Refresh this page shortly.";
+          systemControlStatus.textContent = "Still waiting for CSMP. Refresh this page shortly.";
         }, 4000);
         setTimeout(loadSystemControl, 60000);
       }
@@ -895,6 +901,7 @@
       await loadSystemControl();
       systemControlStatus.classList.add("resultBad");
       systemControlStatus.textContent = error.status === 429 ? "Power controls are temporarily paused. Try again shortly."
+        : error.message === "security_update_in_progress" ? "Keep the frame on until the security update finishes."
         : error.message === "system_control_not_ready" ? "System controls need the administrator helper update."
         : "The system action was not confirmed. Refresh status before trying again.";
     }
@@ -1064,7 +1071,7 @@
       await jsonFetch("/api/support/action", {method:"POST", body:JSON.stringify({action,confirmation:word})});
       await loadSupport();
     } catch (_) {
-      $("supportMessage").textContent = "Request not confirmed. Refresh from local SSMP to check remote access.";
+      $("supportMessage").textContent = "Request not confirmed. Refresh from local CSMP to check remote access.";
     }
   }
   $("pauseSupportButton").addEventListener("click", () => changeSupportAccess("pause"));
@@ -1084,11 +1091,34 @@
     finally { button.disabled = false; }
   });
 
+  function renderSecurityUpdates(updates) {
+    const panel = $("securityUpdates");
+    if (!panel) return;
+    const labels = {
+      idle: "Waiting for first check", checking: "Checking", queued: "Queued",
+      installing: "Installing", current: "No pending fixes", pending: "Updates available",
+      scheduled: "Scheduled", review: "Review needed", error: "Check failed",
+      reboot: "Restart needed", unavailable: "Unavailable"
+    };
+    const known = updates && Object.prototype.hasOwnProperty.call(labels, updates.state);
+    const attention = known && (updates.attention || updates.rebootRequired);
+    panel.classList.toggle("attention", Boolean(attention));
+    $("updatesBadge").textContent = !known ? "Unavailable" : updates.rebootRequired
+      ? "Restart needed" : attention ? "Action needed" : labels[updates.state];
+    $("updatesMessage").textContent = known ? updates.message : "Could not read update status. Try Refresh.";
+    $("updatesDetails").classList.toggle("hidden", !known || updates.state === "unavailable");
+    $("updatesCount").textContent = known && (updates.lastCheck || updates.available)
+      ? String(updates.available) : "—";
+    $("updatesChecked").textContent = known && updates.lastCheck || "No successful check yet";
+    $("updatesNext").textContent = known && updates.nextRun || "Not scheduled";
+  }
+
   async function loadStatus() {
     refreshStatusButton.disabled = true;
     statusMessage.textContent = "Refreshing…";
     try {
       const status = await jsonFetch("/api/status");
+      renderSecurityUpdates(status.securityUpdates);
       const frame = status.frameos || {};
       const photos = status.photos || {};
       const storage = status.storage || {};
@@ -1115,7 +1145,7 @@
       $("statusLastBackup").textContent = backupDate(backups.lastBackupAt);
       $("statusNextBackup").textContent = backups.timerActive ? backupDate(backups.nextRunAt) : "Not scheduled";
       $("statusBackupCount").textContent = backups.count == null ? "Unavailable" : backups.count + " bundles · " + formatBytes(Number(backups.bytes || 0)) + " · keeps newest " + backups.retainedLimit;
-      $("backupStatusNote").textContent = !backups.available ? "Refresh status to check again." : backups.lastScheduledAt == null ? "First automatic nightly run pending. Bundles are verified when created and remain private on Steve." : "Automatic timer has run. Bundles are verified when created and remain private on Steve.";
+      $("backupStatusNote").textContent = !backups.available ? "Refresh status to check again." : backups.lastScheduledAt == null ? "First automatic nightly run pending. Bundles are verified when created and remain private on Caribou." : "Automatic timer has run. Bundles are verified when created and remain private on Caribou.";
       const display = status.display || {};
       statusScreen.textContent = !display.ready ? "Helper unavailable" : !display.applied ? "Needs attention"
         : display.screenAwake == null ? "Automatic control off" : display.screenAwake ? "On" : "Off";
@@ -1123,13 +1153,14 @@
         : new Date(status.lastUploadAt * 1000).toLocaleString([], { timeZone: (status.display && status.display.timezone) || activeTimezone, year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
       statusMessage.textContent = frame.available
         ? "Live status loaded."
-        : "SSMP is online, but FrameOS did not answer the status request.";
+        : "CSMP is online, but FrameOS did not answer the status request.";
     } catch (error) {
       if (error.status === 401) {
         setLocked();
-        showNotice("Your SSMP session expired. Unlock again.", "error");
+        showNotice("Your CSMP session expired. Unlock again.", "error");
         return;
       }
+      renderSecurityUpdates(null);
       statusMessage.textContent = "Could not load status.";
     } finally {
       refreshStatusButton.disabled = false;
@@ -1317,20 +1348,20 @@
         fileInput.value = "";
         selection.classList.add("hidden");
         uploadButton.classList.add("hidden");
-        showNotice("Photos sent to Steve.", "success");
+        showNotice("Photos sent to Caribou.", "success");
         if (photoPage) void loadPhotos();
         void loadStatus();
       } else {
         progressText.textContent = "Upload failed.";
         if (payload.results) renderResults(payload);
-        showNotice(payload.error || "Steve rejected the upload.", "error");
+        showNotice(payload.error || "Caribou rejected the upload.", "error");
       }
     };
 
     xhr.onerror = () => {
       uploadButton.disabled = false;
       progressText.textContent = "Network error.";
-      showNotice("Could not reach Steve.", "error");
+      showNotice("Could not reach Caribou.", "error");
     };
 
     xhr.send(form);
@@ -1355,7 +1386,7 @@
       if (payload.pairing) {
         lockedCard.classList.add("hidden");
         pairCard.classList.remove("hidden");
-        deviceName.value = "Dave iPhone";
+        deviceName.value = "My phone";
       } else {
         showNotice("That pairing link is expired or already used.", "error");
       }
@@ -1377,7 +1408,10 @@
   saveOrderButton.addEventListener("click", savePhotoOrder);
   saveWeatherButton.addEventListener("click", saveWeather);
   refreshWeatherButton.addEventListener("click", refreshWeather);
-  refreshStatusButton.addEventListener("click", loadStatus);
+  refreshStatusButton.addEventListener("click", () => {
+    void loadStatus();
+    void loadSystemControl();
+  });
   restartFrameosButton.addEventListener("click", () => requestSystemControl("restart-frameos"));
   restartUploaderButton.addEventListener("click", () => requestSystemControl("restart-uploader"));
   rebootSteveButton.addEventListener("click", () => requestSystemControl("reboot"));

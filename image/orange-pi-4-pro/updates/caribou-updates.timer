@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Caribou's security update schedule
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=2s
+Unit=caribou-updates.service
+
+[Install]
+WantedBy=timers.target

@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "board": "orange-pi-4-pro",
-  "version": "1.23.6-2~deb13u1",
-  "zipSha256": "3fa293af52e24e5d9616476a5c244df4621bb8c73d79ead4ae9030b07551a67d",
+  "version": "1.23.7-2~deb13u1",
+  "zipSha256": "b08c245ad1c16dc2bc7c4c44660d1ae2061e87acad42cd3c89e7abc06b3387fb",
   "files": {
-    "bin/heif-dec": "55daf9b9e80792b2530273344562ff30aabe961e6adc418290a91ded9a2ca4ec",
+    "bin/heif-dec": "27995d29fe7bc2691b0f5ccc49c220236140def4b0477f08ca9c5c7bab6e91ae",
     "lib/libde265.so.0": "8f2f28b1c12e51eaab28b3583cf197f40afa5515d4267476c7418244ef73a502",
-    "lib/libheif.so.1": "edec47d78c88e85709baf6821b8ae0d0ee6aae6bf5e68fed8a7d1947d5182ff9",
+    "lib/libheif.so.1": "cb98dc83dc1293b62e6690768f4616f06c1d06dc55e7e825aaf523c901ebb27b",
     "lib/libsharpyuv.so.0": "b68429dfdfad881c8b22915d9cc70085c641ac04476445e79bbf6ea9190afe72",
     "lib/libwebp.so.7": "979c17adab6dff218b8bae090e8ec9a1ca1af0116f6c7e0e107f670eacddaed4",
     "lib/libwebpmux.so.3": "c5916a3ca1d5c2572c9da12ccd25f78e33079fc24c96045db980f15876e3ae78",
@@ -17,7 +17,7 @@
     "licenses/libsharpyuv0.copyright": "725344c9200f6e6dad88d1ea88add2d673cdf1d8fbc3961bcd2693ab0c26d30d",
     "licenses/libwebp7.copyright": "725344c9200f6e6dad88d1ea88add2d673cdf1d8fbc3961bcd2693ab0c26d30d",
     "licenses/libwebpmux3.copyright": "725344c9200f6e6dad88d1ea88add2d673cdf1d8fbc3961bcd2693ab0c26d30d",
-    "origin.json": "41b180666a66a82f84f94ce73612421799678e8daae0894a8a0c3d121a422f79",
-    "plugins/libheif-libde265.so": "5b414f909bfa66e5160eaf080ea583a067caa96625fb3a9bfaf8e8955722826f"
+    "origin.json": "e100e76cd401c3676b60dc747395a0db6203a8cd0d2644e11b7e6301e93f4834",
+    "plugins/libheif-libde265.so": "2b8e5ef48455c5cac1abda43b64ae75c4f1fb256a44342e7edeaaa23b5667546"
   }
 }

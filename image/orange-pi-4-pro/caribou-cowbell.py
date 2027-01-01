@@ -1,22 +1,134 @@
-"""Play one local About cue. No network, shell, microphone or mixer changes."""
+"""Play local frame audio. No network, shell, microphone or mixer changes."""
 from array import array
 import ctypes as ct
 import hashlib
+import json
 import math
 import os
 from pathlib import Path
 import random
 import stat
 import sys
+import tempfile
 import time
 import wave
 
 CLIPS = Path("/usr/local/share/caribou/cowbell")
 STATE = Path("/var/lib/caribou-cowbell")
-DEVICE = "plughw:CARD=allwinnerhdmi,DEV=0"
 RATE = 48000
 MAX_FRAMES = RATE * 60
 LIMIT = 7200  # about -13 dBFS
+
+
+PREFERENCES = Path("/var/lib/caribou-audio/volume.json")
+DEFAULT_VOLUME = 35
+ASOUND = Path("/proc/asound")
+DRM = Path("/sys/class/drm")
+SOUND = Path("/dev/snd")
+
+
+def _validate(volume, muted):
+    if type(volume) is not int or not 0 <= volume <= 100 or type(muted) is not bool:
+        raise ValueError("Invalid audio setting")
+    return {"volume": volume, "muted": muted}
+
+
+def _preferences():
+    try:
+        with PREFERENCES.open("rb") as stream:
+            data = stream.read(257)
+        value = json.loads(data) if len(data) <= 256 else None
+        if not isinstance(value, dict) or set(value) != {"volume", "muted"}:
+            raise ValueError
+        return _validate(**value)
+    except FileNotFoundError:
+        return _validate(DEFAULT_VOLUME, False)
+    except (ValueError, OSError):
+        # Damage or a permissions error must not unmute the frame.
+        return _validate(DEFAULT_VOLUME, True)
+
+
+def _hdmi_active():
+    for port in DRM.glob("card*-HDMI-*"):
+        try:
+            if ((port / "status").read_text().strip() == "connected"
+                    and (port / "enabled").read_text().strip() == "enabled"):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def _output():
+    """Prefer active HDMI, then USB playback, then Lou's onboard ES8389."""
+    choices = []
+    # Keep these limits in sync with the service's playback-only allowlist.
+    for card in range(4):
+        path = ASOUND / f"card{card}"
+        try:
+            name = (path / "id").read_text(encoding="ascii").strip()
+        except (OSError, UnicodeError):
+            continue
+        if (path / "usbid").is_file():
+            priority, label = 1, "USB audio"
+        elif name == "sndi2s4":
+            priority, label = 2, "3.5 mm jack"
+        elif name == "allwinnerhdmi" and _hdmi_active():
+            priority, label = 0, "HDMI"
+        else:
+            continue
+        for dev in (0, 1):
+            # A capture stream alone is never an output. Pass only numeric IDs
+            # to ALSA, including when a USB device supplies the card name.
+            if (SOUND / f"pcmC{card}D{dev}p").is_char_device():
+                choices.append((priority, card, dev, label))
+                break
+    if not choices:
+        return None, "Unavailable"
+    _, card, dev, label = min(choices)
+    return f"plughw:CARD={card},DEV={dev}", label
+
+
+def audio_status():
+    device, label = _output()
+    return dict(_preferences(), output=label, available=device is not None)
+
+
+def set_audio(*, volume=None, muted=None):
+    """Called by the root touch handler with its existing picker lock held."""
+    previous = _preferences()
+    updated = _validate(previous["volume"] if volume is None else volume,
+                        previous["muted"] if muted is None else muted)
+    if updated != previous:
+        # The menu has the only writable mount. An atomic replacement is safe
+        # even when the unprivileged player is reading during a long clip.
+        fd, name = tempfile.mkstemp(dir=PREFERENCES.parent)
+        pending = Path(name)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(json.dumps(updated).encode("ascii"))
+                stream.flush()
+                pending.chmod(0o644)
+                os.fsync(stream.fileno())
+            pending.replace(PREFERENCES)
+        finally:
+            pending.unlink(missing_ok=True)
+    return audio_status()
+
+
+def _level():
+    prefs = _preferences()
+    return 0 if prefs["muted"] else prefs["volume"]
+
+
+def _attenuate(pcm, level):
+    # Inputs have already been peak-limited. Even 100% never amplifies them.
+    if level == 100:
+        return pcm
+    if not level:
+        return bytes(len(pcm))
+    gain = level / 100
+    return array("h", (int(sample * gain) for sample in array("h", pcm))).tobytes()
 
 
 def strike():
@@ -94,8 +206,14 @@ def choose(clips, previous):
     return (only, previous) if only is not None else (flourish(), None)
 
 
-def play(pcm, device=DEVICE):
+def play(pcm, device=None):
     """Wait through hardware drain. The service holds its lock until this returns."""
+    if not _level():
+        return False
+    if device is None:
+        device, _ = _output()
+        if device is None:
+            raise OSError("No playback device")
     lib = ct.CDLL("libasound.so.2")
     ptr, integer, uint = ct.c_void_p, ct.c_int, ct.c_uint
     def bind(name, result, *args):
@@ -117,17 +235,23 @@ def play(pcm, device=DEVICE):
     try:
         check(nonblock(handle, 0))
         check(setup(handle, 2, 3, 2, RATE, 1, 60000))  # S16_LE, RW_INTERLEAVED, stereo
-        buf = ct.create_string_buffer(pcm, len(pcm))
-        pos, frames, retries = 0, len(pcm) // 4, 0
-        while pos < frames:
-            count = write(handle, ct.byref(buf, 4 * pos), frames - pos)
-            if count > 0:
-                pos += count
-            elif count < 0 and retries < 3:
-                check(recover(handle, count, 1))
-                retries += 1
-            else:
-                raise OSError("PCM write failed")
+        # Limit queued audio so changes during a quote take effect promptly.
+        # Continue with silence when muted mid-clip, allowing unmute to resume.
+        block = RATE * 4 // 25
+        retries = 0
+        for offset in range(0, len(pcm), block):
+            chunk = _attenuate(pcm[offset:offset + block], _level())
+            buf = ct.create_string_buffer(chunk, len(chunk))
+            pos, frames = 0, len(chunk) // 4
+            while pos < frames:
+                count = write(handle, ct.byref(buf, 4 * pos), frames - pos)
+                if count > 0:
+                    pos += count
+                elif count < 0 and retries < 3:
+                    check(recover(handle, count, 1))
+                    retries += 1
+                else:
+                    raise OSError("PCM write failed")
         check(drain(handle))
     finally:
         close(handle)
@@ -155,6 +279,8 @@ def claim(lock, cue):
 def run(cue, state=STATE, clips=CLIPS, player=play):
     if cue not in ("ring", "quote") or sys.byteorder != "little":
         raise ValueError
+    if not _level():
+        return
     with (state / "play.lock").open("a+b") as lock:
         if not claim(lock, cue):
             return
@@ -164,7 +290,8 @@ def run(cue, state=STATE, clips=CLIPS, player=play):
         last = state / "last"
         previous = last.read_bytes()[:64].decode("ascii", "ignore") if last.is_file() else ""
         pcm, digest = choose(clips, previous)
-        player(pcm)
+        if player(pcm) is False:
+            return
         if digest is not None:
             pending = state / "last.new"
             pending.write_bytes(digest.encode("ascii"))

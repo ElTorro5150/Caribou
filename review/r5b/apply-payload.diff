@@ -1,0 +1,25 @@
+--- a/matter/pack.py
++++ b/matter/pack.py
+@@ -23,12 +23,12 @@
+     if modules is None:
+         with tarfile.open(target,"w:gz") as archive:
+             archive.add(HERE/"node_modules",arcname="node_modules")
+-    elif sha(modules)=="eca5a46dc9d5e70e886a44a717719ac9bb71d236800c9dc9fcf2e3bdd80b15b8":
+-        # The reviewed 0.18.2 tar contains node_modules only. Pin its matching package and lock independently.
++    elif sha(modules)=="f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127":
++        # The Caribou SQLite-hardened 0.18.2 tar contains node_modules only. Pin its matching package and lock independently.
+         if sha(HERE/"package-lock.json")!="91a85f1b559b5dd06bcc8acf9196d403b556c62a159fb2870fe5b129fffc8029" or sha(HERE/"package.json")!="38972a654033957fa18306e96f42b3d16359e78dc9dc4142c42bd689b1b1cf56":
+             raise ValueError("Unexpected package or lock for the reviewed Matter archive")
+         shutil.copyfile(modules,target)
+-        if sha(target)!="eca5a46dc9d5e70e886a44a717719ac9bb71d236800c9dc9fcf2e3bdd80b15b8":
++        if sha(target)!="f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127":
+             raise ValueError("Matter archive changed during copy")
+     else:
+         # Reuse the exact dependencies exercised during the first Google Home trial.
+--- a/matter/matter.json
++++ b/matter/matter.json
+@@ -1 +1 @@
+-{"actions.js": "9f6922a2624a185e1507901ee137fbb23a88cb8d5c6a71865c7cb6b0fbd9f566", "caribou-matter.service": "36d0fd553ef24c1a11faaa2a9bf605620b2756a8ec41579edb649b4416aac493", "config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356", "local-fetch.mjs": "f54bf4a223f75374fb88bc64173d5b687888babba9d5e7ebc451bdc6a3144a65", "modules.tgz": "eca5a46dc9d5e70e886a44a717719ac9bb71d236800c9dc9fcf2e3bdd80b15b8", "package-lock.json": "91a85f1b559b5dd06bcc8acf9196d403b556c62a159fb2870fe5b129fffc8029", "package.json": "38972a654033957fa18306e96f42b3d16359e78dc9dc4142c42bd689b1b1cf56", "panel.js": "0c66582bb16305aeb4bb93d336ba2300bde8ee4cc5861904b14b8f59d28f8364", "screen.js": "49db3edab447f7cd61853bf231163955b19b80dfcd2c676a3859d1be7a50cbaa", "service.js": "9ae5c9d63b0a2a8783ecf43858fc050102a4e3f802e9457f79ba17683ffe955f"}
+\ No newline at end of file
++{"actions.js": "9f6922a2624a185e1507901ee137fbb23a88cb8d5c6a71865c7cb6b0fbd9f566", "caribou-matter.service": "36d0fd553ef24c1a11faaa2a9bf605620b2756a8ec41579edb649b4416aac493", "config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356", "local-fetch.mjs": "f54bf4a223f75374fb88bc64173d5b687888babba9d5e7ebc451bdc6a3144a65", "modules.tgz": "f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127", "package-lock.json": "91a85f1b559b5dd06bcc8acf9196d403b556c62a159fb2870fe5b129fffc8029", "package.json": "38972a654033957fa18306e96f42b3d16359e78dc9dc4142c42bd689b1b1cf56", "panel.js": "0c66582bb16305aeb4bb93d336ba2300bde8ee4cc5861904b14b8f59d28f8364", "screen.js": "49db3edab447f7cd61853bf231163955b19b80dfcd2c676a3859d1be7a50cbaa", "service.js": "9ae5c9d63b0a2a8783ecf43858fc050102a4e3f802e9457f79ba17683ffe955f"}
+\ No newline at end of file

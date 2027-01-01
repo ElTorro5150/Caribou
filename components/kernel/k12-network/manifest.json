@@ -1,0 +1,250 @@
+{
+  "scope": "Private source trial only. Requires a clean, exact K11 tree. No boot or public release qualification.",
+  "source_archive": "20ff82334eb2e634b465da3933e0677bc423603d",
+  "k11_config_sha256": "b1358caffc11c607faab98a21114fda9607f6b3bd5e4bb7bf4e0af6084c842da",
+  "steps": [
+    {
+      "step": 1,
+      "label": "CVE-2026-72421",
+      "patch": "01-CVE-2026-72421.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/49eaf1403201357762d745a35882fb734107d763",
+      "trial_sha256": "40acf9056c005eb7d87c8c6150de4a31327853ab6ba97e3d958f9b2edfc096c6"
+    },
+    {
+      "step": 2,
+      "label": "CVE-2026-74612",
+      "patch": "02-CVE-2026-74612.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/2f2a7f3f8b9f1bffc9b0488aa02b6951b2aec139",
+      "trial_sha256": "816384af68d4e84499ff8b7f968d56c3859e1fc2ef0cb2ca5f7c745c61d698ed"
+    },
+    {
+      "step": 3,
+      "label": "CVE-2026-74705",
+      "patch": "03-CVE-2026-74705.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/1ae134c012e10384cdac420b5cc6e0615cde0b55",
+      "trial_sha256": "78f329613b95cf2a7282ff45c8673dfb067dce2840967e09b7cf75751fa45955"
+    },
+    {
+      "step": 4,
+      "label": "CVE-2026-23293",
+      "patch": "04-CVE-2026-23293.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/5f93e6b4d12bd3a4517a6d447ea675f448f21434",
+      "trial_sha256": "4a72b765065805ccf0246837eeeaa40bdac2d354a516f9ab4421983722fbfe22"
+    },
+    {
+      "step": 5,
+      "label": "CVE-2026-80681",
+      "patch": "05-CVE-2026-80681.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/2355c8c26d2aa1b4385b369e67202e47d460d555",
+      "trial_sha256": "c4677922d88015b6950bfcfbc5ae59a2fbbe1a8ed88fe8d6876f45f040b63e43"
+    },
+    {
+      "step": 6,
+      "label": "vxlan-prerequisite",
+      "patch": "06-vxlan-prerequisite.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/cbb154b2d71ef6fb37ad93e9973504a6bc6b8060",
+      "trial_sha256": "d75d01c82c0fb6b5a1a5279f64a0bdea827821da4a5302a2370e019e0e308a9c"
+    },
+    {
+      "step": 7,
+      "label": "CVE-2026-74475",
+      "patch": "07-CVE-2026-74475.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/d08e8ac13f2e228cc7fc3c70b5ebe71557b624a0",
+      "trial_sha256": "a52e70b4cf09ad3197be72191e83220972b35ca3b7369de388ddb0e28cbc624d"
+    },
+    {
+      "step": 8,
+      "label": "CVE-2026-74473",
+      "patch": "08-CVE-2026-74473.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/42887be7c4cf283cce02cd0fb6411221167c8b6c",
+      "trial_sha256": "9dd821fc329039ced5af91a235bf257d959d16d063024edfee5d4695836d1094"
+    },
+    {
+      "step": 9,
+      "label": "CVE-2026-63829",
+      "patch": "09-CVE-2026-63829.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/e54c05ed3d9c28733fb9e5837219aca3691defa3",
+      "trial_sha256": "ce2d2cb21cac3b6a6bc09f9a745973c1182634f82de4a024e34c48bf224111ac"
+    },
+    {
+      "step": 10,
+      "label": "CVE-2026-63993",
+      "patch": "10-CVE-2026-63993.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/dc3bfa050f873371e745bdf478b1f5b738e5733d",
+      "trial_sha256": "4444d9d3ff571fad382c50f315a8441568775f8aa590755f96bb23de852e36dd"
+    },
+    {
+      "step": 11,
+      "label": "CVE-2026-74406",
+      "patch": "11-CVE-2026-74406.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/f79c80f173fda9545b220c1f094b65fc06c252d0",
+      "trial_sha256": "8bec97b7f29e1d9fd5d843e0f2c1c6a9ac3cc5556b4b98dd1d140ecfd90d3bc3"
+    },
+    {
+      "step": 12,
+      "label": "CVE-2026-68432",
+      "patch": "12-CVE-2026-68432.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/b3793d7dccb192ffff29894d11824db6251acdd5",
+      "trial_sha256": "0a2a7b84b249e5de1124ce95cacd04f3e9abfedb4727f67363d283961c31ba8b"
+    },
+    {
+      "step": 13,
+      "label": "CVE-2026-74615",
+      "patch": "13-CVE-2026-74615.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/619dd29045e439d0b0f8c6d4fec1af447a050680",
+      "trial_sha256": "c7fe5b1fee38b540dff2e04937e1848de7d8ef5483144fbe4dc0ac8a35667305"
+    },
+    {
+      "step": 14,
+      "label": "CVE-2026-80613",
+      "patch": "14-CVE-2026-80613.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/83090f5e7b54721d71875a6c224d2490b9e73050",
+      "trial_sha256": "af872f654f0081d186e1015fda00c0a42505c41ccaccbfaef50272ce8f39bc04"
+    },
+    {
+      "step": 15,
+      "label": "CVE-2026-98381",
+      "patch": "15-CVE-2026-98381.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/f0e8dba8c224981e53c792c6b3dbb7604fb2c2c6",
+      "trial_sha256": "2660f014c3040c26a88f176ac0e093a85919f7b7d81e64dbcfa11d3132d14f3a"
+    },
+    {
+      "step": 16,
+      "label": "CVE-2026-74289",
+      "patch": "16-CVE-2026-74289.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/7907a395701b339c2d68f37456d395e953c74795",
+      "upstream_sha256": "48222a96987720f8add8710f9606d234d1ffcd9ea8f65e60edd13f04a2514454",
+      "reason": "unmodified stable",
+      "trial_sha256": "48222a96987720f8add8710f9606d234d1ffcd9ea8f65e60edd13f04a2514454",
+      "paths": [
+        "include/net/ip_fib.h",
+        "net/ipv4/fib_trie.c"
+      ],
+      "updated_sha256": {
+        "include/net/ip_fib.h": "72160d5d9533864c3f7e372314d5e6a751e60211b919d0a7d79ec552490dd1e6",
+        "net/ipv4/fib_trie.c": "2da4621d77b291b97c6bf18114f1002a06e16ec59c4151fc713a2f56d65ab2cd"
+      }
+    },
+    {
+      "step": 17,
+      "label": "CVE-2026-74474",
+      "patch": "17-CVE-2026-74474.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/bb01c51950c3ff3c76acdd54b85ab38ccc2a8bb4",
+      "upstream_sha256": "5bfbab7339e3db01e16a883b2d91cc57950b3b4a4721dce38cc34f36dd83d6d7",
+      "reason": "context only",
+      "trial_sha256": "c30ef0512a3927bf761bcae2cc96ccaa013f481b04d5382abcbf293981240c3f",
+      "paths": [
+        "drivers/net/vxlan/vxlan_core.c",
+        "drivers/net/vxlan/vxlan_mdb.c"
+      ],
+      "updated_sha256": {
+        "drivers/net/vxlan/vxlan_core.c": "48b02cb63720499afbc16f73ee1f9d968f1a10e42cb990ce34ec32612d79b0a3",
+        "drivers/net/vxlan/vxlan_mdb.c": "177fa11f91b04163d9dc6f2a81111f3dad010b11d32a7cb91f67ab980f14c31e"
+      }
+    },
+    {
+      "step": 18,
+      "label": "CVE-2026-74476",
+      "patch": "18-CVE-2026-74476.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/04958dba44dc795dc79ce2fcbc117821bbbd6542",
+      "upstream_sha256": "222531d097c026290adc1261747d292e3e9034d00cb515cb1b188f5b90995d8e",
+      "reason": "unmodified stable",
+      "trial_sha256": "222531d097c026290adc1261747d292e3e9034d00cb515cb1b188f5b90995d8e",
+      "paths": [
+        "drivers/net/veth.c"
+      ],
+      "updated_sha256": {
+        "drivers/net/veth.c": "2cb19b51dd7574f3418ce6676349af6a2da33a063dbc12c3b25837e552090948"
+      }
+    },
+    {
+      "step": 19,
+      "label": "CVE-2026-98023",
+      "patch": "19-CVE-2026-98023.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/b2a8e165ddb6cd72176890b2954c52b0f6dbce1a",
+      "upstream_sha256": "c13273eb9a2119cb3c58fd13c67ad362838a9fa9b89e44187fa604cfcc7477ec",
+      "reason": "context only",
+      "trial_sha256": "d86fa5a71199a1d1512c59d163d08ab8ee484bb050133b59a664549ee0f7acff",
+      "paths": [
+        "drivers/net/vxlan/vxlan_core.c",
+        "tools/testing/selftests/net/fib_nexthops.sh"
+      ],
+      "updated_sha256": {
+        "drivers/net/vxlan/vxlan_core.c": "7bf986f901e557e57e01ae2f9507f3f22afc5747c506f3c08c57c4af916f57c9",
+        "tools/testing/selftests/net/fib_nexthops.sh": "c81f9bd959ce3916ba2462940485c1b1270ad96f1548368d4bc9555a4bef3100"
+      }
+    },
+    {
+      "step": 20,
+      "label": "CVE-2025-39851",
+      "patch": "20-CVE-2025-39851.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/18e4b315e359fa0505eee318a0cb745240122e2f",
+      "upstream_sha256": "08e6b0149d8d2eaec360ce8ec0b4f462006c29e0c5834fec81c8c5092fbf5f45",
+      "reason": "unmodified stable",
+      "trial_sha256": "08e6b0149d8d2eaec360ce8ec0b4f462006c29e0c5834fec81c8c5092fbf5f45",
+      "paths": [
+        "drivers/net/vxlan/vxlan_core.c",
+        "drivers/net/vxlan/vxlan_private.h"
+      ],
+      "updated_sha256": {
+        "drivers/net/vxlan/vxlan_core.c": "6fe7b9dd07c6a3b812f4b243ff4cfaa15862490d6f4f45b0bc3500ee4d1019c6",
+        "drivers/net/vxlan/vxlan_private.h": "76c093cef99eb2a235daf5a291c38add4b43bd17ea747654e7fb860c582b77e0"
+      }
+    },
+    {
+      "step": 21,
+      "label": "CVE-2026-143136",
+      "patch": "21-CVE-2026-143136.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/90978c00ed9f8f51d88818ebff2ff62f9ddd2d73",
+      "upstream_sha256": "08230fcba62a0733da4f08101030880bfad27b05feb337ccf17d1276c38f5fb8",
+      "reason": "unmodified stable",
+      "trial_sha256": "08230fcba62a0733da4f08101030880bfad27b05feb337ccf17d1276c38f5fb8",
+      "paths": [
+        "include/net/gro.h",
+        "net/core/gro.c",
+        "net/ipv4/esp4_offload.c",
+        "net/ipv4/udp_offload.c",
+        "net/ipv6/esp6_offload.c"
+      ],
+      "updated_sha256": {
+        "include/net/gro.h": "ec264d985722b28aaca6e3218aad6fd3e469c2c6fdd9dfe2056f53a98fa1d665",
+        "net/core/gro.c": "fc3e96dba604b1eaec180791f159aa58513dc17fa9e53b01e4655dfb22acb42f",
+        "net/ipv4/esp4_offload.c": "91d32386a92bd8192972447dbb5c77753504341f2000cfa5a08d84b754139aa7",
+        "net/ipv4/udp_offload.c": "8e0c5f1385a0ec9a7dec84f4cf048a026402f5094733cc00cae792f2948341b7",
+        "net/ipv6/esp6_offload.c": "e93ca8ccbbb8fcdfd8147329636ec9f1a336b84c3b923924e25eb37f87af55fa"
+      }
+    },
+    {
+      "step": 22,
+      "label": "forwarding-filter-udp-only",
+      "patch": "22-forwarding-filter-udp-only.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/2cbef9ea5a0ac51863ede35c45f26931a85d3888",
+      "upstream_sha256": "da84dce3687986229cec5fdf7292915a70f8122b54fd78e08f7a8c0478875c51",
+      "reason": "two complete file diffs, no TCP fraglist in this exact branch",
+      "trial_sha256": "2e60ad4a1ea59fff1e7b28bb0f45bac709f386556758c2bec3e4d7276f515b23",
+      "paths": [
+        "net/core/filter.c",
+        "net/ipv4/udp_offload.c"
+      ],
+      "updated_sha256": {
+        "net/core/filter.c": "8740c6596efa15775f69346a07b1eae41bc42f4ca422c46780196ef1634c924c",
+        "net/ipv4/udp_offload.c": "31b405ac85666f70b54cbeabf184c24ecb8f1ba22dc0510e27be82ad02ca65d2"
+      }
+    },
+    {
+      "step": 23,
+      "label": "CVE-2026-145951",
+      "patch": "23-CVE-2026-145951.patch",
+      "upstream": "https://github.com/gregkh/linux/commit/e06afd55963d99ef91b116a842d3fcd34049ee2d",
+      "upstream_sha256": "4641a6c4c17c6e0a6e02ea5245b9b83af1c95e8653355baf9cc4f7447827ed2b",
+      "reason": "unmodified stable",
+      "trial_sha256": "4641a6c4c17c6e0a6e02ea5245b9b83af1c95e8653355baf9cc4f7447827ed2b",
+      "paths": [
+        "net/ipv4/udp_offload.c"
+      ],
+      "updated_sha256": {
+        "net/ipv4/udp_offload.c": "5a484a084ceda7fda7ac3fe0aa266054c7508c763ce3e3c82fda02b4691a00dd"
+      }
+    }
+  ]
+}

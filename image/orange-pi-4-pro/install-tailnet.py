@@ -34,7 +34,7 @@ def install(root, source, *, live_trial=False):
             text = text.replace("Requires=steve-firstboot.service\n", f"Requires={IDENTITY}\n")
             text = text.replace("Requires=steve-backup-recover.service\n", f"Requires={IDENTITY}\n")
             text = text.replace("After=local-fs.target\n", f"After=local-fs.target {IDENTITY}\n")
-            text = text.replace("User=sonic", "User=steve").replace("Group=sonic", "Group=steve")
+            text = text.replace("User=sonic", "User=admin").replace("Group=sonic", "Group=admin")
             if name.endswith("steve5150-tailnet.service"):
                 text = text.replace("/srv/frameos/steve5150/config.env", "/etc/steveos/ssmp.env")
                 text = text.replace(

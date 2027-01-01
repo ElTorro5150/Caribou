@@ -1,5 +1,6 @@
 """Local first-run state and FrameOS launcher for a fresh Orange Pi image."""
 import argparse
+from contextlib import contextmanager, ExitStack
 import base64
 import datetime as dt
 import json
@@ -193,7 +194,7 @@ def weather_search(query, zone):
         "query,country=json.load(sys.stdin);print(json.dumps(search_locations(query, country=country)))"
     )
     result = subprocess.run(
-        ["/usr/bin/setpriv", "--reuid=steve", "--regid=steve", "--clear-groups",
+        ["/usr/bin/setpriv", "--reuid=admin", "--regid=admin", "--clear-groups",
          "/usr/bin/python3", "-I", "-B", "-c", script],
         input=json.dumps([query, country_for_zone(zone)]), capture_output=True, text=True, check=True, timeout=12
     )
@@ -263,7 +264,7 @@ def save_timezone(zone):
         except (OSError, ValueError):
             canonical_zone = zone
         try:
-            write(schedule, {**(previous_schedule or {}), "timezone": canonical_zone}, pwd.getpwnam("steve"))
+            write(schedule, {**(previous_schedule or {}), "timezone": canonical_zone}, pwd.getpwnam("admin"))
         except OSError:
             if previous_zone in available_timezones() and previous_zone != zone:
                 subprocess.run([*command, previous_zone], check=True, timeout=8)
@@ -273,7 +274,7 @@ def save_timezone(zone):
 def save_weather(location):
     if WEATHER.parent.is_dir():
         write(WEATHER, {**read(WEATHER, {}), "enabled": location is not None,
-                        "location": location}, pwd.getpwnam("steve"))
+                        "location": location}, pwd.getpwnam("admin"))
 
 
 def commit(state):
@@ -337,6 +338,7 @@ def request(action, coordinates=None, *, keyboard=None):
             "keyboardFocus": keyboard_focus(state, buttons), "complete": False}
 
 
+SETTINGS_SCENE = "51505150-5150-4515-8515-534554555032"
 MENU_SCENE = "4607bd7e-9825-5284-be7d-5e51f4815345"
 PAIRING_SCENE = "51505150-5150-4515-8515-504149523031"
 POWER_SCENE = "51505150-5150-4515-8515-504f57455230"
@@ -380,6 +382,11 @@ CALENDAR_STEPS = {"calendar", "calendar-guide", "calendar-connect"}
 CALENDAR_SHORTCUT = "https://caribou.local:5150/?open=calendar"
 TERMINAL_UNIT = Path("/etc/systemd/system/caribou-terminal.service")
 ACCESS_SCENE = "51505150-5150-4515-8515-414343455353"
+UPDATES_SCENE = "51505150-5150-4515-8515-555044415445"
+UPDATES_CLIENT = Path("/usr/local/libexec/caribou-updates/client.py")
+UPDATES_STEPS = {"updates", "update-time"}
+UPDATE_INSTALLING = Path("/run/caribou-updates/installing")
+UPDATE_BUSY = "An update is in progress. Please try again when it finishes."
 ACCESS_PATH = "/internal/touch/access-mode"
 ACCESS_ENABLED = Path("/etc/caribou/home-access-mode")
 CALENDAR_PROVIDERS = (("google", "Google Calendar"), ("outlook", "Outlook"))
@@ -446,7 +453,7 @@ print(json.dumps([[int(qr.get_module(x,y)) for x in range(n)] for y in range(n)]
 """
     try:
         result = subprocess.run(
-            ["/usr/bin/setpriv", "--reuid=steve", "--regid=steve", "--clear-groups",
+            ["/usr/bin/setpriv", "--reuid=admin", "--regid=admin", "--clear-groups",
              "/usr/bin/python3", "-I", "-B", "-c", script, vendor, CALENDAR_SHORTCUT],
             check=True, capture_output=True, timeout=3)
         matrix = json.loads(result.stdout)
@@ -829,6 +836,104 @@ def smart_home(state, coordinates=None):
     return page
 
 
+AUDIO_CONTROL = Path("/usr/local/libexec/caribou-cowbell.py")
+VOLUME_TRACK = (208, 335, 864, 110)
+
+
+def volume_buttons(info):
+    ready = info is not None
+    muted = ready and info["muted"]
+    level = info["volume"] if ready else 0
+    playable = ready and info["available"] and not muted and level > 0 and BELL_PLAYER.is_file()
+    # Keep a generous touch target on either side of the tappable level bar.
+    return [
+        (68, 335, 110, 110, "-", "lower", level == 0),
+        (1102, 335, 110, 110, "+", "raise", not ready or level == 100),
+        (68, 492, 560, 84, "Unmute" if muted else "Mute", "mute", not ready),
+        (652, 492, 560, 84, "Test Sound", "test", not playable),
+        (32, 685, 316, 72, "Back to Settings", "back", False),
+    ]
+
+
+def volume_info(value):
+    if (not isinstance(value, dict) or type(value.get("volume")) is not int
+            or not 0 <= value["volume"] <= 100 or not isinstance(value.get("muted"), bool)
+            or not isinstance(value.get("output"), str) or not isinstance(value.get("available"), bool)):
+        raise ValueError("Invalid audio status")
+    return {key: value[key] for key in ("volume", "muted", "available", "output")}
+
+
+def volume_page(state, coordinates=None, keyboard=None):
+    """Only explicit user actions may write a level or play the short test sound."""
+    try:
+        audio = runpy.run_path(str(AUDIO_CONTROL))
+        info = volume_info(audio["audio_status"]())
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError, subprocess.SubprocessError):
+        info = None
+
+    rows = volume_buttons(info)
+    active = [row[:-1] for row in rows if not row[-1]]
+    option = level = None
+    if coordinates is not None:
+        state.pop("focusAction", None)
+        x, y = coordinates
+        left, top, width, height = VOLUME_TRACK
+        if info and left <= x < left + width and top <= y < top + height:
+            level = round(100 * (x - left) / (width - 1))
+        else:
+            option = next((key for l, t, w, h, _, key in active if l <= x < l + w and t <= y < t + h), None)
+    elif keyboard:
+        key = keyboard.get("key")
+        if key in KEYBOARD_MOVES or keyboard.get("text") == "m":
+            option = ("mute" if not key else "raise" if key in {"ArrowUp", "ArrowRight"} else "lower")
+            state.pop("focusAction", None)
+        else:
+            option = keyboard_choice(state, active, keyboard, None)
+    if option == "back":
+        return None
+
+    notice = state.get("notice", "") if time.monotonic() < state.get("noticeUntil", 0) else ""
+    if coordinates is not None or keyboard:
+        notice = ""
+    if info:
+        if option in {"raise", "lower"}:
+            level = min(100, max(0, info["volume"] + (5 if option == "raise" else -5)))
+        try:
+            if level is not None and level != info["volume"]:
+                # Raising the saved level never overrides an explicit mute.
+                info = volume_info(audio["set_audio"](volume=level))
+            elif option == "mute":
+                info = volume_info(audio["set_audio"](muted=not info["muted"]))
+            elif option == "test":
+                subprocess.run(["/usr/bin/systemctl", "start", "caribou-cowbell@ring.service"],
+                               timeout=2, check=True, capture_output=True)
+        except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError):
+            notice = ("Could not start the test sound." if option == "test"
+                      else "Could not confirm the new volume. Check the level and try again.")
+
+    rows = volume_buttons(info)
+    active = [row[:-1] for row in rows if not row[-1]]
+    if not keyboard_focus(state, active):
+        state.pop("focusAction", None)
+    if coordinates is not None or keyboard:
+        if notice:
+            state.update(notice=notice, noticeUntil=time.monotonic() + 5)
+        else:
+            state.pop("notice", None)
+            state.pop("noticeUntil", None)
+        write(SETTINGS_DRAFT, state)
+    return {"step": "volume", "audio": info, "track": VOLUME_TRACK,
+            "message": notice, "keyboardFocus": keyboard_focus(state, active),
+            "buttons": [[*rect, label, key == "mute" and bool(info and info["muted"]), disabled]
+                        for *rect, label, key, disabled in rows]}
+
+
+def open_volume():
+    state = {"step": "volume"}
+    write(SETTINGS_DRAFT, state)
+    return volume_page(state)
+
+
 def organized_home(step):
     """Modern frames have a separate, dedicated CSMP tile on the main menu."""
     if step not in {"settings", "csmp"} or not ACCESS_ENABLED.is_file():
@@ -845,13 +950,19 @@ def organized_home(step):
             device.append(("pointer", "Pointer Speed"))
         if MATTER_UNIT.is_file():
             device.append(("smart-home", "Smart Home"))
+        if AUDIO_CONTROL.is_file():
+            device.append(("volume", "Volume"))
         utilities = [("support", "Support Diagnostics"), ("system", "System Services")]
         if TERMINAL_UNIT.is_file():
             utilities.append(("terminal", "Terminal"))
-        utilities.append(("about", "About"))
+        if UPDATES_CLIENT.is_file():
+            utilities.insert(0, ("updates", "Security & Updates"))
+        else:
+            utilities.append(("about", "About"))
         return [
             *row(262, *device),
             *row(360, *utilities),
+            *([(1000, 690, 248, 72, "About", "about")] if utilities[0][0] == "updates" else []),
             *row(535, ("reset-keep", "System Reset"), ("reset-delete", "Full System Reset")),
         ]
     controls = [
@@ -949,6 +1060,8 @@ def settings_buttons(state, zones):
         elif all(key in CONTROL_MENUS and CONTROL_MENUS[key].is_file()
                  for key in ("photos", "support", "system", "remote")):
             buttons.append((32, 650, 380, 70, "More Controls", "more"))
+        if AUDIO_CONTROL.is_file():
+            buttons.append((450, 650, 380, 70, "Volume", "volume"))
         return buttons
     if step == "about":
         return [(32, 685, 366, 72, "Back to Settings", "back")]
@@ -1016,7 +1129,28 @@ def factory_reset_available():
         return False
 
 
+@contextmanager
+def update_interlock():
+    """Prevent a new install from starting between a power/reset check and dispatch."""
+    with ExitStack() as stack:
+        if UPDATES_CLIENT.is_file():
+            try:
+                stack.enter_context(runpy.run_path(str(UPDATES_CLIENT))["transaction"]())
+            except (KeyError, ImportError, ValueError, OSError):
+                yield False
+                return
+        yield not UPDATE_INSTALLING.exists()
+
+
 def start_factory_reset(state):
+    with update_interlock() as allowed:
+        if allowed:
+            prepare_reset(state)
+        else:
+            state["message"] = UPDATE_BUSY
+
+
+def prepare_reset(state):
     if not state.get("resetQueued"):
         photos = "keep" if state["keepPhotos"] else "delete"
         try:
@@ -1076,7 +1210,7 @@ def startup_response(state, coordinates=None):
             try:
                 current = storage["preferences"](path, catalog)
                 if current == state["splashBaseline"]:
-                    owner = pwd.getpwnam("steve")
+                    owner = pwd.getpwnam("admin")
                     saved = draft["preferences"]
                     storage["save"](path, saved, catalog, owner=(owner.pw_uid, owner.pw_gid))
                     state["splashBaseline"] = saved
@@ -1148,7 +1282,13 @@ def controls_response(state, coordinates=None, *, opening=None):
                          city="", weatherCountry=selected.get("country") or country_for_zone(state["timezone"]))
             write(SETTINGS_DRAFT, state)
             return settings_request("settings-status")
-        if job and action == "yes":
+        if section == "owner-restore" and action == "apply":
+            with update_interlock() as allowed:
+                if allowed:
+                    menu["tap"](draft, action, frame_settings_api)
+                else:
+                    draft["message"] = UPDATE_BUSY
+        elif job and action == "yes":
             job["start_remote_job"](draft)
         elif action:
             menu["tap"](draft, action, frame_settings_api)
@@ -1191,9 +1331,131 @@ def settings_home(from_csmp=False):
     return state
 
 
+def update_status():
+    """Read only the local updater snapshot. A view must never trigger a network check."""
+    try:
+        info = runpy.run_path(str(UPDATES_CLIENT))["status"]()
+        if isinstance(info, dict) and isinstance(info.get("state"), str):
+            return info
+    except (OSError, KeyError, TypeError, ValueError, ImportError):
+        pass
+    return {"state": "unavailable", "message": "The update service is unavailable. Try again shortly."}
+
+
+def update_rows(editing):
+    if not editing:
+        return [
+            (32, 685, 284, 72, "Back to Settings", "back"),
+            (336, 685, 256, 72, "Check Now", "check"),
+            (612, 685, 356, 72, "Choose Date & Time", "pick"),
+            (988, 685, 260, 72, "Update Now", "now"),
+        ]
+    rows = []
+    for x, width, field in ((32, 536, "day"), (588, 320, "hour"), (928, 320, "minute")):
+        rows.extend([(x, 350, 80, 86, "-", field + "-down"),
+                     (x + width - 80, 350, 80, 86, "+", field + "-up")])
+    return [*rows, (32, 501, 392, 70, "In 30 Minutes", "half-hour"),
+            (444, 501, 392, 70, "In 1 Hour", "hour"), (856, 501, 392, 70, "Tomorrow", "tomorrow"),
+            (32, 685, 284, 72, "Cancel", "back"), (882, 685, 366, 72, "Schedule Update", "schedule")]
+
+
+def update_page(state, coordinates=None, keyboard=None):
+    """A separate local scene keeps tap and keyboard routes out of setup and reset screens."""
+    info = update_status()
+    editing = state["step"] == "update-time"
+    now = dt.datetime.now(ZoneInfo(state["timezone"])).replace(tzinfo=None, second=0, microsecond=0)
+    selected = dt.datetime.fromisoformat(state["when"]) if editing else now + dt.timedelta(minutes=30)
+    rows = update_rows(editing)
+    disabled = update_disabled(info)
+    option = None
+    if coordinates is not None:
+        x, y = coordinates
+        option = next((key for a, b, w, h, _, key in rows if a <= x < a+w and b <= y < b+h), None)
+    elif keyboard:
+        active = [row for row in rows if row[-1] not in disabled]
+        option = keyboard_choice(state, active, keyboard, "back")
+    if option:
+        state.pop("focusAction", None)
+        state.pop("error", None)
+        if option == "back":
+            if not editing:
+                SETTINGS_DRAFT.unlink(missing_ok=True)
+                return {"_scene": SETTINGS_SCENE}
+            editing = False
+        elif option in disabled:
+            state["error"] = "Update status changed. Check the latest status before continuing."
+        elif option == "pick":
+            editing = True
+        elif option in {"half-hour", "hour", "tomorrow"}:
+            selected = now + dt.timedelta(minutes={"half-hour": 30, "hour": 60, "tomorrow": 1440}[option])
+        elif option in {"check", "now", "schedule"}:
+            try:
+                submit = runpy.run_path(str(UPDATES_CLIENT))["request"]
+                if option == "schedule":
+                    # A concurrent CSMP edit must never silently reinterpret the chosen time.
+                    zone = current_settings()["timezone"]
+                    if zone != state["timezone"]:
+                        state["timezone"] = zone
+                        raise ValueError("Time zone changed. Check your update time and try again.")
+                    info = submit("schedule", selected.isoformat(timespec="minutes"))
+                else:
+                    info = submit(option)
+            except ValueError as error:
+                state["error"] = str(error)
+            except (OSError, ImportError, KeyError, TypeError):
+                state["error"] = "Could not confirm the update request. Check the status and try again."
+            else:
+                editing = False
+        elif editing:
+            field, direction = option.split("-")
+            delta = 1 if direction == "up" else -1
+            if field == "day":
+                other = selected + dt.timedelta(days=delta)
+                if 0 <= (other.date() - now.date()).days <= 30:
+                    selected = other
+                else:
+                    state["error"] = "Choose a date from today through the next 30 days."
+            elif field == "hour":
+                selected = selected.replace(hour=(selected.hour+delta) % 24)
+            elif field == "minute":
+                selected = selected.replace(minute=(selected.minute+delta) % 60)
+        state["step"] = "update-time" if editing else "updates"
+        if editing:
+            state["when"] = selected.isoformat(timespec="minutes")
+        else:
+            state.pop("when", None)
+    if option or keyboard:
+        write(SETTINGS_DRAFT, state)
+    rows = update_rows(editing)
+    disabled = update_disabled(info)
+    data = {key: info.get(key) for key in ("state", "attention", "message", "lastCheck", "nextRun",
+                                          "rebootRequired", "available")}
+    return {"step": state["step"], "title": "Schedule Update" if editing else "Security & Updates",
+            "description": (f"Choose a time within 30 days. Local time is {now:%H:%M} in {state['timezone']}."
+                            if editing else "A display schedule lets Caribou install security updates while the screen sleeps."),
+            "update": data, "date": selected.strftime("%a, %b %d, %Y"),
+            "hour": selected.strftime("%H"), "minute": selected.strftime("%M"),
+            "message": state.get("error", ""), "stayOpen": True,
+            "buttons": [[*box, label, key in {"now", "schedule"}, key in disabled] for *box, label, key in rows],
+            "keyboardFocus": keyboard_focus(state, rows),
+            "countdownRefresh": 3 if info["state"] in {"checking", "installing", "queued"} else 30}
+
+
+def update_disabled(info):
+    if info["state"] in {"checking", "installing", "queued", "unavailable"}:
+        return {"check", "pick", "now", "schedule"}
+    if info["state"] != "scheduled" and not info.get("available"):
+        return {"pick", "now", "schedule"}
+    return set()
+
+
 def settings_request(action, coordinates=None, *, keyboard=None):
     if PENDING.is_file():
         return {"_scene": SETUP_SCENE}
+    if action == "settings-open-updates":
+        state = {"step": "updates", "timezone": current_settings()["timezone"]}
+        write(SETTINGS_DRAFT, state)
+        return update_page(state)
     if action == "settings-open-calendar":
         if not CALENDAR.is_file():
             return {"_scene": MENU_SCENE}
@@ -1228,6 +1490,20 @@ def settings_request(action, coordinates=None, *, keyboard=None):
             return controls_response(state, opening="status")
         return {"_scene": MENU_SCENE}
     state = read(SETTINGS_DRAFT, None) or current_settings()
+    if action in {"settings-updates-key", "settings-updates-tap", "settings-updates-status"}:
+        if state["step"] not in UPDATES_STEPS:
+            return {}
+        if coordinates and 1000 <= coordinates[0] < 1248 and 25 <= coordinates[1] < 89:
+            SETTINGS_DRAFT.unlink(missing_ok=True)
+            return {"_scene": SLIDESHOW}
+        return update_page(state, coordinates, keyboard)
+    if state["step"] in UPDATES_STEPS:
+        return {}
+    if action == "settings-volume-key":
+        if state["step"] == "settings" and keyboard.get("text") == "v" and AUDIO_CONTROL.is_file():
+            return open_volume()
+        if state["step"] != "volume":
+            return {}
     if action == "settings-matter-key" and state["step"] not in {"matter-names", "matter-edit"}:
         return {}
     if action == "settings-calendar-key":
@@ -1266,6 +1542,12 @@ def settings_request(action, coordinates=None, *, keyboard=None):
                 matter_request("cancel")
             SETTINGS_DRAFT.unlink(missing_ok=True)
             return {"_scene": SLIDESHOW if state["step"] in CALENDAR_STEPS else MENU_SCENE}
+    if state["step"] == "volume":
+        page = volume_page(state, coordinates, keyboard)
+        if page is not None:
+            return page
+        state, action = settings_home(), "settings-status"
+        write(SETTINGS_DRAFT, state)
     if state["step"] in {"matter-names", "matter-edit"}:
         return matter_names_page(state, coordinates, keyboard)
     if state["step"] == "smart-home":
@@ -1298,6 +1580,10 @@ def settings_request(action, coordinates=None, *, keyboard=None):
                        if item[0] <= x < item[0]+item[2] and item[1] <= y < item[1]+item[3]), None)
         option = target[-1] if target else None
         step = state["step"]
+        if step == "settings" and option == "updates":
+            return {"_scene": UPDATES_SCENE}
+        if step == "settings" and option == "volume":
+            return open_volume()
         if option == "access-mode":
             return {"_scene": ACCESS_SCENE}
         if step == "access-mode":
@@ -1442,7 +1728,11 @@ def settings_request(action, coordinates=None, *, keyboard=None):
     reset_queued = state.get("resetQueued", False)
     if state["step"] == "reset":
         available = factory_reset_available()
-        if available:
+        if UPDATE_INSTALLING.exists():
+            available = False
+            countdown_refresh = 5
+            message = UPDATE_BUSY
+        elif available:
             remaining = state.get("resetStarted", now) + RESET_COUNTDOWN - time.monotonic()
             countdown = max(0, math.ceil(remaining))
             if countdown:
@@ -1475,7 +1765,7 @@ def settings_request(action, coordinates=None, *, keyboard=None):
     elif state["step"] == "terminal":
         lines.extend([
             [32, 302, "1.  Open Terminal to pause the slideshow."],
-            [32, 371, "2.  Enter the password for steve. Nothing appears while you type."],
+            [32, 371, "2.  Enter the password for admin. Nothing appears while you type."],
             [32, 440, "3.  Type exit and press Enter to return to the slideshow."],
             [32, 555, "If you don’t sign in within 60 seconds, the slideshow resumes."],
         ])

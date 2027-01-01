@@ -272,7 +272,7 @@
       "data": {
         "keyword": "render/text",
         "config": {
-          "text": "^(38)WIFI CONNECT\n^(24)Choose a Network",
+          "text": "^(38)Wi-Fi Connect\n^(24)Choose a Network",
           "richText": "basic-caret",
           "position": "center",
           "vAlign": "middle",

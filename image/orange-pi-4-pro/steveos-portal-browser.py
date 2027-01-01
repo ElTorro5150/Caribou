@@ -1,44 +1,75 @@
-"""Run the full browser and the on-screen keyboard in a disposable session."""
+"""Run Firefox ESR and the on-screen keyboard in a disposable session."""
 import ctypes
+import http.client
 import ipaddress
-import os
 from pathlib import Path
-import re
 import subprocess
 import time
 from threading import Event, Thread
 
 
-def mobile_browser_flags():
-    try:
-        version = subprocess.check_output(["/usr/bin/chromium", "--version"], text=True, timeout=5)
-    except (OSError, subprocess.SubprocessError):
-        return []
-    match = re.match(r"Chromium (\d+)\.", version)
-    if not match:
-        return []
-    return [
-        "--user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 "
-        f"(KHTML, like Gecko) Chrome/{match[1]}.0.0.0 Mobile Safari/537.36",
-        "--disable-features=UserAgentClientHint",
-    ]
+SESSION = Path("/run/steveos-portal")
+FIREFOX = "/usr/bin/firefox-esr"
+POLICY = Path("/etc/firefox/policies/policies.json")
+DISTRIBUTION_POLICY = Path("/usr/share/firefox-esr/distribution/policies.json")
+PROBE = "network-test.debian.org"
 
 
 def sign_in_url():
-    session = Path("/run/steveos-portal")
-    gateway = ipaddress.IPv4Address((session / "gateway").read_text().strip())
-    if (session / "ssid").read_text().rstrip("\n") == "Steve-Test-WiFi":
-        return f"http://{gateway}/"
-    probe = "network-test.debian.org"
+    # Prompt the actual network for its login redirect. Never reuse a prior
+    # SSID, a test portal address or another network's login URL.
     try:
-        lookup = subprocess.run(["/usr/bin/getent", "ahostsv4", probe],
+        lookup = subprocess.run(["/usr/bin/getent", "ahostsv4", PROBE],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 timeout=4, check=False)
         if lookup.returncode == 0:
-            return f"http://{probe}/nm"
+            return f"http://{PROBE}/nm"
     except subprocess.TimeoutExpired:
         pass
+    gateway = ipaddress.IPv4Address((SESSION / "gateway").read_text().strip())
     return f"http://{gateway}/"
+
+
+def firefox_argv():
+    # The visible address bar lets the user inspect the destination. Only
+    # the protected root service can create this disposable runtime home.
+    if not POLICY.samefile(DISTRIBUTION_POLICY):
+        raise RuntimeError("Firefox policy installation needs attention.")
+    profile = SESSION / "home" / "firefox"
+    profile.mkdir(mode=0o700, exist_ok=False)
+    return [FIREFOX, "-profile", str(profile), "-private-window", sign_in_url()]
+
+
+def online():
+    # Same fixed HTTPS endpoint as Status. No system proxies, redirects,
+    # cookies or portal URL logging. This process is restricted to wlan0
+    # and its DNS servers, unlike the system-wide connectivity indicator.
+    conn = http.client.HTTPSConnection("connectivitycheck.gstatic.com", timeout=3)
+    try:
+        conn.request("GET", "/generate_204", headers={"Connection": "close"})
+        with conn.getresponse() as response:
+            return response.status == 204
+    except (OSError, http.client.HTTPException, ValueError):
+        return False
+    finally:
+        conn.close()
+
+
+def watch_sign_in(close):
+    # Some guest networks allow the check host before login. Don't close a
+    # manually opened page unless the Wi-Fi connection actually recovers.
+    previously_limited = False
+    successes = 0
+    while not close.is_set():
+        if not online():
+            previously_limited = True
+            successes = 0
+        elif previously_limited:
+            successes += 1
+            if successes >= 2:
+                close.set()
+                return
+        close.wait(5)
 
 
 class WindowAttributes(ctypes.Structure):
@@ -182,6 +213,7 @@ def keyboard_controls(ready, toggle, visible, close):
 
 def main():
     processes = []
+    close = Event()
     try:
         manager = subprocess.Popen([
             "/usr/bin/matchbox-window-manager", "-use_titlebar", "yes", "-use_cursor", "no",
@@ -197,7 +229,7 @@ def main():
             time.sleep(0.15)
         else:
             raise RuntimeError("The portal window manager did not register.")
-        ready, toggle, visible, close = Event(), Event(), Event(), Event()
+        ready, toggle, visible = Event(), Event(), Event()
         visible.set()
         controls = Thread(target=keyboard_controls, args=(ready, toggle, visible, close), daemon=True)
         controls.start()
@@ -207,13 +239,10 @@ def main():
                          "--rowspacing", "2", "--colspacing", "3"]
         keyboard = subprocess.Popen(keyboard_args)
         processes.append(keyboard)
-        browser = subprocess.Popen([
-            "/usr/bin/chromium", "--disable-gpu", "--disable-background-networking",
-            "--disable-background-mode", "--no-first-run", "--no-default-browser-check",
-            "--touch-events=enabled", "--password-store=basic", *mobile_browser_flags(),
-            "--user-data-dir=" + os.environ["HOME"] + "/chromium", sign_in_url(),
-        ])
+        browser = subprocess.Popen(firefox_argv(), stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
         processes.append(browser)
+        Thread(target=watch_sign_in, args=(close,), daemon=True).start()
         while browser.poll() is None:
             if close.is_set():
                 return 0
@@ -233,6 +262,7 @@ def main():
                 raise RuntimeError("The portal touch keyboard exited early.")
         return browser.returncode
     finally:
+        close.set()
         for process in reversed(processes):
             if process.poll() is None:
                 process.terminate()

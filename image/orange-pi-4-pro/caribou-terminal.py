@@ -52,11 +52,11 @@ def open_login():
     fcntl.ioctl(0, KDSETMODE, KD_TEXT)
     activate(8)
     os.write(1, b"\x1b[0m\x1b[2J\x1b[H\x1b[?25hCaribou Terminal\r\n\r\n"
-                b"Sign in as steve with your frame password. Typing is hidden.\r\n"
+                b"Sign in as admin with your frame password. Typing is hidden.\r\n"
                 b"Type exit after signing in to return to the slideshow.\r\n"
                 b"Without a login, the slideshow resumes in 60 seconds.\r\n\r\n")
     # Use the system's login and PAM stack. Do not read credentials in Python.
-    os.execv("/bin/login", ["login", "steve"])
+    os.execv("/bin/login", ["login", "admin"])
 
 
 def return_to_frame():

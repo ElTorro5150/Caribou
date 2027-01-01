@@ -178,7 +178,7 @@ def diagnostics_rows(response):
     service_labels = {"active": "Running", "inactive": "Stopped", "failed": "Failed",
                       "activating": "Starting", "deactivating": "Stopping"}
     return [
-        ("Internet", {"online": "Online", "portal-or-limited": "Sign-in or limited connection"}.get(
+        ("Internet", {"online": "Online", "portal-or-limited": "Limited · try Wi-Fi → Guest Sign-in"}.get(
             health.get("internet"), "Could not verify",
         )),
         ("Wi-Fi signal", network),

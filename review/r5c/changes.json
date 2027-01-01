@@ -1,0 +1,17 @@
+{
+  "base": "427371c84ef2e9b04a3c185784fa4c31e5ef0fb470f3073d6dfc1ec06bec65cd",
+  "build": "d90f42736864b42af7a47b043c8ab7c616ac31c0f54ec92f2872fe31f9bf9bf7",
+  "changed": {
+    "components/renderer/delta/deps/pkgs2/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fontformats/opentype.nim": {
+      "new": "3b32c304d327bcd3b87bf5b99e0a331386622bd75f3f8e6af3961ed46ce75594",
+      "old": "808601512b58535381c5484e88f03cc1ad4f4e00010692589cdf9f6793fbd366"
+    },
+    "components/renderer/delta/sources/frameos/src/frameos/utils/http_client.nim": {
+      "new": "5fece0e7eac942ae5b6e98fd6d37c35919e6294f1b7adf56ecf5a8594cc94d38",
+      "old": "ca5498f4e981b7460866af9517f8e7d7f0e3efb57f5d29890f8eaa127146f0fc"
+    }
+  },
+  "delta": "b8e2cad898e9eb979aaab85e107c69377e9e61772cca5d696ff12a90035ad061",
+  "image": "b1b5d98a9cd510abadcd5e157b321d438356dadbf58d6cad96441e4851e0b27b",
+  "renderer": "2f582f97f2b7efdb58a6d839f3896d1713beb7bc13f7f556055b2d71912fe305"
+}

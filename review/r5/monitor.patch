@@ -1,0 +1,237 @@
+diff --git a/monitor/private_components.py b/monitor/private_components.py
+index bddfe5e..1a63a0d 100644
+--- a/monitor/private_components.py
++++ b/monitor/private_components.py
+@@ -129,7 +129,80 @@ class _Partition:
+         return b"".join(self.fs.chunks(number))
+ 
+ 
+-def _inspect(tree, profile):
++PRELOAD = "13707f1566a322426fc9"
++MATTER_PROFILES = {
++    RELEASE12: {
++        "members": 27819, "scripts": 6586, "unit": UNIT_SHA256,
++        "tree": "b09c70fa81b5b519e6285351bb658d452546294d1477d11bac0855cb1772b37d",
++        "js": "753213103b04a8e921a24480bc53d36c8a27aba389b6a906cc5c92048932bdab",
++    },
++    PRELOAD: {
++        "members": 27821, "scripts": 6587,
++        "unit": "36d0fd553ef24c1a11faaa2a9bf605620b2756a8ec41579edb649b4416aac493",
++        "tree": "80c834d0b5959d4af05b58db7ac1ffab627bb80efa754adf20797c33d9cbfcb5",
++        "js": "00b9da22c860b5a02cc723759ef4ddabe1cc3c019862541ed21f8e81e33fb1a2",
++    },
++}
++MATTER_PACKAGE = "38972a654033957fa18306e96f42b3d16359e78dc9dc4142c42bd689b1b1cf56"
++MATTER_LOCK = "91a85f1b559b5dd06bcc8acf9196d403b556c62a159fb2870fe5b129fffc8029"
++
++
++def _matter_manifest(values):
++    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++
++
++def _check_exposure(markers, release):
++    direct, loopback, redirect, captured = markers
++    _require(release in MATTER_PROFILES, "Unreviewed release")
++    guarded = {"local-fetch.mjs"} if release == PRELOAD else set()
++    _require(direct == loopback == {"actions.js"}, "Unexpected local HTTP caller")
++    _require(redirect == {"actions.js"} | guarded, "Unexpected redirect guard location")
++    _require(captured == guarded, "Unexpected global fetch capture")
++
++
++def _matter_members(tree, release, node):
++    """Match the entire installed release, including scripts and all dependency files."""
++    spec = MATTER_PROFILES[release]
++    prefix = f"{MATTER}/{release}/"
++    expected = {"package.json": MATTER_PACKAGE, "package-lock.json": MATTER_LOCK, "node": NODE_SHA256}
++    if release == PRELOAD:
++        expected.update({
++            "local-fetch.mjs": "f54bf4a223f75374fb88bc64173d5b687888babba9d5e7ebc451bdc6a3144a65",
++            "config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
++        })
++    members, scripts = {}, {}
++    direct, loopback, redirect, captured = set(), set(), set(), set()
++    for path in tree.paths:
++        if not path.startswith(prefix) or tree.is_dir(path):
++            continue
++        key = path[len(prefix):]
++        _require(len(members) < spec["members"], "Extra Matter files")
++        _require(not key.endswith((".node", ".so", ".wasm", ".dll")), "Unexpected native module")
++        body = node if key == "node" else tree.content(path)
++        members[key] = hashlib.sha256(body).hexdigest()
++        if key in expected:
++            _require(members[key] == expected[key], f"Changed Matter input {key}")
++        if not key.endswith((".js", ".mjs", ".cjs")):
++            continue
++        scripts[key] = members[key]
++        if b"redirect" in body and re.search(rb"""redirect:\s*['"]error['"]""", body):
++            redirect.add(key)
++        if b"http://127.0.0.1:8787/" in body or b"http://127.0.0.1:8788/" in body:
++            loopback.add(key)
++        if "/" not in key:
++            if re.search(rb"""\bfetch\s*\(|['"](?:node:)?(?:undici|http2)['"]""", body, re.I):
++                direct.add(key)
++            if b"globalThis.fetch" in body:
++                captured.add(key)
++    _require(set(expected) <= members.keys(), "Missing Matter inputs")
++    _check_exposure((direct, loopback, redirect, captured), release)
++    _require(len(members) == spec["members"] and len(scripts) == spec["scripts"], "Matter count mismatch")
++    _require(_matter_manifest(scripts) == spec["js"], "Matter JavaScript changed")
++    _require(_matter_manifest(members) == spec["tree"], "Matter runtime changed")
++    return dict(spec)
++
++
++def _inspect(tree, profile, *, expected_release=RELEASE12):
+     # The HEIF policy already pins origin.json, all companion libraries, the
+     # decoder and plugin, the launcher and the redistribution notices.
+     paths = tree.paths
+@@ -142,11 +215,11 @@ def _inspect(tree, profile):
+ 
+     _require(CURRENT in roots, "Missing active Matter link")
+     release = tree.link(CURRENT)
+-    _require(release == RELEASE12, "Wrong Matter release")
++    _require(release == expected_release and release in MATTER_PROFILES, "Wrong Matter release")
++    unit_pin = MATTER_PROFILES[release]["unit"]
+     binary = f"{MATTER}/{release}/node"
+-    decoder_policy = POLICY12 if release == RELEASE12 else POLICY
+-    if release == RELEASE12:
+-        _require(hashlib.sha256((decoder_policy/"heif_security.py").read_bytes()).hexdigest()
++    decoder_policy = POLICY12
++    _require(hashlib.sha256((decoder_policy/"heif_security.py").read_bytes()).hexdigest()
+                  == "875447acd73cbc039514d472cbad583d6c3db8cd572c009ca04e4b95f198e851",
+                  "Unknown decoder verification profile")
+     policy = runpy.run_path(str(decoder_policy / "heif_security.py"))
+@@ -156,7 +229,7 @@ def _inspect(tree, profile):
+     expected = {prefix + name: digest for name, digest in pins.items()}
+     expected[launcher] = policy["WRAPPER_SHA256"]
+     expected["usr/bin/flock"] = "27b9fb0c1691e39498cefc4fe2fba863ef71fa13be1a86056ea8cff5fc06840a"
+-    expected.update({binary: NODE_SHA256, UNIT: UNIT_SHA256})
++    expected.update({binary: NODE_SHA256, UNIT: unit_pin})
+     required = set(expected) | {CURRENT, ENABLED}
+     absent = sorted(required - paths.keys())
+     _require(not absent, "Missing required private component(s): " + ", ".join(absent))
+@@ -172,7 +245,7 @@ def _inspect(tree, profile):
+     _require(tree.link(CURRENT) == release, f"Wrong {CURRENT} target. Review active Matter release.")
+     _require(tree.link(ENABLED) == "../caribou-matter.service", f"Wrong service target at {ENABLED}")
+     versions = policy["check_installed"](manifest, tree)
+-    _require(hashlib.sha256(tree.content(UNIT)).hexdigest() == UNIT_SHA256,
++    _require(hashlib.sha256(tree.content(UNIT)).hexdigest() == unit_pin,
+              f"Changed {UNIT}. Verify which Matter binary is started.")
+     node = tree.content(binary, 128 << 20)
+     _require(hashlib.sha256(node).hexdigest() == NODE_SHA256,
+@@ -180,19 +253,20 @@ def _inspect(tree, profile):
+     _require(f"v{NODE_VERSION}\0".encode() in node and f"OpenSSL {OPENSSL_VERSION} ".encode() in node,
+              f"Version markers disagree with reviewed Node and OpenSSL pins in {binary}")
+     return {"profile": profile, "files": expected, "matter_current": release,
++            "matter_baseline": _matter_members(tree, release, node),
+             "node_version": NODE_VERSION, "openssl_version": OPENSSL_VERSION,
+             "heif_version": versions["libheif1"], "heif_packages": versions}
+ 
+ 
+-def inspect_directory(root: Path, profile="system") -> dict:
++def inspect_directory(root: Path, profile="system", *, expected_release=RELEASE12) -> dict:
+     """Check an installed directory. A recovery tree alone cannot verify the reset seed."""
+     try:
+-        return _inspect(_Directory(root), profile)
++        return _inspect(_Directory(root), profile, expected_release=expected_release)
+     except (OSError, KeyError, ValueError, RecursionError) as exc:
+         raise ValueError(f"Verify the installed {profile} tree and private component pins: {exc}") from exc
+ 
+ 
+-def inspect_image(image: Path, expected_sha256: str, additional_check=None) -> dict:
++def inspect_image(image: Path, expected_sha256: str, additional_check=None, *, expected_release=RELEASE12) -> dict:
+     """Bind to the full image, validate both roots and prove the reset seed is identical."""
+     _require(isinstance(expected_sha256, str) and re.fullmatch(r"[a-fA-F0-9]{64}", expected_sha256),
+              "Supply the expected whole-image SHA-256 as 64 hexadecimal digits")
+@@ -208,7 +282,7 @@ def inspect_image(image: Path, expected_sha256: str, additional_check=None) -> d
+             _require(digest == expected_sha256.lower(), "Image SHA-256 mismatch. Check the selected build.")
+             _, system, recovery = reader["partitions"](raw)
+             active_view, rescue_view = _Partition(system), _Partition(recovery)
+-            result = _inspect(active_view, "system")
++            result = _inspect(active_view, "system", expected_release=expected_release)
+             if additional_check is not None:
+                 result["matter_version"] = additional_check(system)
+             _inspect(rescue_view, "recovery")
+diff --git a/monitor/runtime_watch.py b/monitor/runtime_watch.py
+index 2774c84..6738541 100644
+--- a/monitor/runtime_watch.py
++++ b/monitor/runtime_watch.py
+@@ -42,7 +42,7 @@ require(set(PIN)=={'general','main','model','node','nodejs','protocol','types'},
+ 
+ PIN12=json.loads((HERE/'matter-0182.json').read_bytes())
+ require(set(PIN12)==set(PIN), 'Missing Matter.js 0.18.2 component')
+-VERSIONS={private_components.RELEASE:MATT,private_components.RELEASE12:'0.18.2'}
++VERSIONS={r:'0.18.2' for r in private_components.MATTER_PROFILES}
+ 
+ def utc():
+     return datetime.now(timezone.utc)
+@@ -69,17 +69,16 @@ def runtime_policy():
+         HERE/'private_components.py',HERE/'runtime_upstream.py',ROOT/'source/build/fetch-upstream.py',HERE/'matter-manifests.json',HERE/'runtime_watch.py',
+         HERE/'matter-0182.json',private_components.POLICY12/'heif_security.py',private_components.POLICY12/'heif-components.json',op/'verify-beta-image.py',op/'heif_security.py',op/'heif-components.json')])
+ 
+-def check_matter(fs):
++def check_matter(fs, *, expected_release=private_components.RELEASE12):
+     base=private_components.MATTER+'/'
+     releases=[r for r in VERSIONS if base+r+'/node' in fs.paths]
+     require(len(releases)==1, 'Unexpected Matter runtime layout')
+     release=releases[0]
++    require(release == expected_release, 'Unexpected Matter profile')
+     prefix=base+release+'/node_modules/@matter/'
+-    trusted=PIN12 if release==private_components.RELEASE12 else PIN
+-    if release==private_components.RELEASE12:
+-        lock=fs.content(base+release+'/package-lock.json')
+-        require(hashlib.sha256(lock).hexdigest()=='91a85f1b559b5dd06bcc8acf9196d403b556c62a159fb2870fe5b129fffc8029',
+-                'Unreviewed Matter dependency graph')
++    trusted=PIN12
++    for path,digest in [('package.json',private_components.MATTER_PACKAGE),('package-lock.json',private_components.MATTER_LOCK)]:
++        require(hashlib.sha256(fs.content(base+release+'/'+path)).hexdigest()==digest,'Unreviewed Matter '+path)
+     found={k[len(prefix):].split('/')[0] for k in fs.paths
+            if k.startswith(prefix) and k.endswith('/package.json') and k[len(prefix):].count('/')==1}
+     require(found==set(PIN), 'Unexpected Matter.js package list. Review the bundled installation.')
+@@ -90,13 +89,15 @@ def check_matter(fs):
+                 pkg['name']=='@matter/'+name, 'Changed Matter.js package '+name)
+     return VERSIONS[release]
+ 
+-def inspect(digest, image, folder):
++def inspect(digest, image, folder, *, expected_release=private_components.RELEASE12):
++    require(expected_release in VERSIONS,'Unknown Matter profile')
+     path=folder/'runtime-inventory.json'
+     if image is not None:
+         image=Path(image)
+         require(image.is_absolute() and image.resolve()==image and image.is_relative_to(ROOT) and
+                 image.suffix.lower()=='.img','Use an unredirected factory image inside work-01')
+-        components=private_components.inspect_image(image,digest,additional_check=check_matter)
++        components=private_components.inspect_image(image,digest,expected_release=expected_release,
++            additional_check=lambda fs:check_matter(fs,expected_release=expected_release))
+         save(path,protected({'policy':runtime_policy(),'components':components,'checked_utc':utc().isoformat()}))
+     else:
+         require(path.is_file(),'Run Watch-Candidate with the exact disk image for an initial private runtime inventory.')
+@@ -104,7 +105,10 @@ def inspect(digest, image, folder):
+     require(verified['policy']==runtime_policy(),'Changed private component policy. Recheck the whole image.')
+     c=verified['components']
+     require(c['image_sha256']==digest and c['seed_sha256']==c['system_sha256'] and c['recovery_checked'] and
+-            c['matter_current'] in VERSIONS and c['matter_version']==VERSIONS[c['matter_current']] and c['node_version']==private_components.NODE_VERSION and
++            c['matter_current']==expected_release and
++            c['matter_baseline']==private_components.MATTER_PROFILES[expected_release] and
++            c['files'][private_components.UNIT]==private_components.MATTER_PROFILES[expected_release]['unit'] and
++            c['files'][f'{private_components.MATTER}/{expected_release}/node']==private_components.NODE_SHA256 and c['matter_version']==VERSIONS[c['matter_current']] and c['node_version']==private_components.NODE_VERSION and
+             c['openssl_version']==private_components.OPENSSL_VERSION,'Mismatched private component receipt')
+     return c
+ 
+@@ -259,7 +263,7 @@ def collect(components, refresh, path, snapshot=None):
+     return data
+ 
+ 
+-def check(digest,image,refresh,folder,snapshot=None):
++def check(digest,image,refresh,folder,snapshot=None,*,expected_release=private_components.RELEASE12):
+     require(re.fullmatch('[0-9a-f]{64}',digest),'Invalid runtime image identity')
+     latest=folder/'runtime-latest.json'
+     complete=folder/'runtime-last-complete.json'
+@@ -267,7 +271,7 @@ def check(digest,image,refresh,folder,snapshot=None):
+          'refresh':refresh,'whole_image_read':image is not None}
+     save(latest,run)
+     try:
+-        components=inspect(digest,image,folder)
++        components=inspect(digest,image,folder,expected_release=expected_release)
+         data=collect(components,refresh,folder/'runtime-feeds.json',snapshot)
+         summary=data['summary']
+         changes=[]

@@ -47,7 +47,7 @@ WIFI_DIR = Path("/run/steveos-wifi-picker")
 DRAFT = WIFI_DIR / "draft.json"
 PROFILES = Path("/etc/NetworkManager/system-connections")
 SETUP_CONTROL = "/usr/local/libexec/steveos-first-run.py"
-KEYBOARD_ACTIONS = {"setup-key", "wifi-setup-key", "settings-calendar-key", "settings-access-key", "settings-matter-key"}
+KEYBOARD_ACTIONS = {"setup-key", "wifi-setup-key", "settings-calendar-key", "settings-access-key", "settings-matter-key", "settings-volume-key", "settings-updates-key"}
 KEYS = (
     ("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"),
     ("!@#$%^&*()", "-_=+[]{}\\|", ";:'\",.<>/?", "`~"),
@@ -187,6 +187,44 @@ def start_wifi_recovery(state, request):
     state.update(recoveryRequest=request, recoveryStarted=started, message="")
 
 
+PORTAL_SERVICE = "steveos-portal.service"
+PORTAL_INPUTS = tuple(Path(name) for name in (
+    "/etc/systemd/system/" + PORTAL_SERVICE, "/etc/systemd/system/steveos-portal-browser.service",
+    "/usr/bin/firefox-esr", "/etc/firefox/policies/policies.json", "/usr/share/firefox-esr/distribution/policies.json",
+))
+PORTAL_BUSY = tuple(Path(name) for name in (
+    "/var/lib/steveos-first-run/pending", "/run/caribou-terminal/display-claimed",
+    "/var/lib/caribou-restore/request", "/run/steveos-portal/display-claimed",
+))
+
+
+def guest_available(state):
+    return (state.get("selected") is None and not state.get("confirmRecovery")
+            and not state.get("joinStarted") and not wifi_recovery_status(state)[0]
+            and any(row["active"] for row in state["networks"]) and OWNER_READY.is_file()
+            and not any(path.exists() for path in PORTAL_BUSY)
+            and all(path.is_file() for path in PORTAL_INPUTS))
+
+
+def open_guest(state):
+    if not guest_available(state):
+        return "Connect to Wi-Fi and finish setup before signing in."
+    try:
+        if touch_upload("upload-status").get("state") not in ("idle", "stopped"):
+            return "End Upload Wi-Fi before signing in."
+        if not nm("-g", "GENERAL.STATE", "device", "show", "wlan0").startswith("100 "):
+            return "Wi-Fi disconnected. Scan again."
+        setup = runpy.run_path(SETUP_CONTROL)
+        with setup["update_interlock"]() as allowed:
+            if not allowed:
+                return setup["UPDATE_BUSY"]
+        # The service independently claims the display and interlocks with updates.
+        command("/usr/bin/systemctl", "--no-block", "start", PORTAL_SERVICE)
+        return "Opening Guest Sign-in…"
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        return "Sign-in unavailable. Check Wi-Fi and try again."
+
+
 def picker_layout(state):
     buttons = []
     def button(x, y, w, h, label, action):
@@ -213,6 +251,9 @@ def picker_layout(state):
         button(474, 700, 160, 66, "Lowercase" if state["shift"] else "Uppercase", "shift")
         button(652, 700, 150, 66, "Space", " ")
     else:
+        # The existing scene draws and routes these buttons for both touch and mouse.
+        if guest_available(state):
+            button(710, 25, 270, 64, "Guest Sign-in", "guest-sign-in")
         page = state["page"]
         for i, network in enumerate(state["networks"][page * 7:page * 7 + 7]):
             annotation = ("Connected" if network["active"] else
@@ -220,15 +261,15 @@ def picker_layout(state):
             button(32, 124 + i * 79, 1216, 68,
                    f'{network["ssid"]}   ·   {annotation}   ·   {network["signal"]}%', page * 7 + i)
         if page:
-            button(268, 700, 220, 66, "Previous", "previous")
+            button(370, 700, 172, 66, "Previous", "previous")
         if (page + 1) * 7 < len(state["networks"]):
-            button(508, 700, 220, 66, "Next", "next")
+            button(558, 700, 120, 66, "Next", "next")
         if RECOVERY_READY.is_file() and OWNER_READY.is_file():
             if any(row["active"] for row in state["networks"]):
-                button(32, 700, 220, 66, "Save Current Wi-Fi", "save-wifi")
+                button(32, 700, 322, 66, "Save Current Wi-Fi", "save-wifi")
             if RECOVERY_BASELINE.is_file():
-                button(748, 700, 240, 66, "Restore Saved Wi-Fi", "restore-wifi")
-        button(1008, 700, 240, 66, "Scan again", "scan")
+                button(694, 700, 338, 66, "Restore Saved Wi-Fi", "restore-wifi")
+        button(1048, 700, 200, 66, "Scan again", "scan")
     return buttons
 
 
@@ -247,8 +288,6 @@ def picker_payload(state):
         "passwordVisible": bool(network and state.get("passwordVisible")),
         "secured": bool(network and network["mode"] == "personal"),
         "message": recovery_message or state["message"],
-        "portalAvailable": (index is None and any(row["active"] for row in state["networks"])
-                            and Path("/etc/systemd/system/steveos-portal.service").is_file()),
         "buttons": [row[:5] for row in buttons],
         "keyboardFocus": next((row[:2] for row in buttons
                                if row[-1] == state.get("focusAction")), None),
@@ -315,7 +354,9 @@ def picker_tap(x, y):
 def picker_action(state, action):
     if action == "scan":
         return picker_scan(), None
-    if action == "save-wifi":
+    if action == "guest-sign-in":
+        state["message"] = open_guest(state)
+    elif action == "save-wifi":
         start_wifi_recovery(state, "capture")
     elif action == "restore-wifi":
         state.pop("recoveryRequest", None)
@@ -417,7 +458,7 @@ PAIRING = WIFI_DIR / "pairing.json"
 
 
 def touch_pairing(action):
-    invocation = ["/usr/bin/setpriv", "--reuid=steve", "--regid=steve", "--clear-groups",
+    invocation = ["/usr/bin/setpriv", "--reuid=admin", "--regid=admin", "--clear-groups",
                   "/usr/local/bin/steveos-ssmp", "touch-pairing"]
     with picker_lock():
         data = load_json(PAIRING)
@@ -443,7 +484,7 @@ def touch_upload(action):
     password = state.pop("password", None)
     if password:
         process = subprocess.run(
-            ["/usr/bin/setpriv", "--reuid=steve", "--regid=steve", "--clear-groups",
+            ["/usr/bin/setpriv", "--reuid=admin", "--regid=admin", "--clear-groups",
              "/usr/local/bin/steveos-ssmp", "touch-upload-qr"],
             input=password + "\n", text=True, check=True, timeout=6, capture_output=True)
         state["matrix"] = json.loads(process.stdout)
@@ -475,7 +516,16 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.flush()
 
     def do_GET(self):
-        if self.path == "/display-status":
+        if self.path == "/updates-status":
+            if (self.headers.get("Host") != "127.0.0.1:8788" or self.headers.get("X-SteveOS-Action") != "updates-status"
+                    or any(key in self.headers for key in ("Origin", "Sec-Fetch-Site", "X-Forwarded-For"))):
+                self.reply(403)
+                return
+            setup = runpy.run_path(SETUP_CONTROL)
+            info = {} if setup["PENDING"].is_file() else setup["update_status"]()
+            self.reply(200, {"attention": info.get("attention") is True,
+                             "rebootRequired": info.get("rebootRequired") is True})
+        elif self.path == "/display-status":
             self.reply(200, {"allowForecast": display_allows_forecast()})
         elif self.path == "/status":
             try:
@@ -522,7 +572,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         route = urlsplit(self.path)
         action = route.path[1:]
-        if (action not in {"voice-calendar-ready", "voice-cowbell", "screen-off", "shutdown", "reboot", "portal", "wifi-scan", "wifi-tap", "wifi-exit", "pair-open", "pair-status", "pair-cancel", "upload-start", "upload-status", "upload-stop", "setup-status", "setup-tap", "settings-open", "settings-open-csmp", "settings-open-calendar", "settings-open-access", "settings-access-view", "settings-open-status", "settings-status", "settings-tap", "settings-media", "settings-time-zone"} | KEYBOARD_ACTIONS
+        if (action not in {"voice-calendar-ready", "voice-cowbell", "screen-off", "shutdown", "reboot", "wifi-scan", "wifi-tap", "wifi-exit", "pair-open", "pair-status", "pair-cancel", "upload-start", "upload-status", "upload-stop", "setup-status", "setup-tap", "settings-open", "settings-open-csmp", "settings-open-calendar", "settings-open-access", "settings-access-view", "settings-open-status",
+                           "settings-open-updates", "settings-updates-status", "settings-updates-tap", "settings-status", "settings-tap", "settings-media", "settings-time-zone"} | KEYBOARD_ACTIONS
                 or self.headers.get("X-SteveOS-Action") != action or self.headers.get("Origin")
                 or ((action in {"reboot", "voice-calendar-ready", "voice-cowbell"} or action.startswith(("pair-", "upload-"))) and
                     (self.headers.get("Host") != "127.0.0.1:8788" or self.headers.get("Sec-Fetch-Site") or route.query))
@@ -530,6 +581,8 @@ class Handler(BaseHTTPRequestHandler):
                     (self.headers.get("Host") != "127.0.0.1:8788" or self.headers.get("Sec-Fetch-Site")))
                 or ((action in KEYBOARD_ACTIONS or action == "settings-access-view") and (route.query or "Origin" in self.headers
                     or "Sec-Fetch-Site" in self.headers or self.headers.get("Host") != "127.0.0.1:8788"))
+                or (action.startswith(("settings-open-updates", "settings-updates-")) and
+                    any(key in self.headers for key in ("Origin", "Sec-Fetch-Site", "X-Forwarded-For")))
                 or "Transfer-Encoding" in self.headers
                 or (action not in KEYBOARD_ACTIONS and self.headers.get("Content-Length", "0") != "0")):
             self.reply(403)
@@ -578,7 +631,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             elif action.startswith(("setup-", "settings-")):
                 coordinates = None
-                if action in {"setup-tap", "settings-tap"}:
+                if action in {"setup-tap", "settings-tap", "settings-updates-tap"}:
                     query = parse_qs(route.query, strict_parsing=True, max_num_fields=2)
                     if set(query) != {"x", "y"} or any(len(values) != 1 for values in query.values()):
                         raise ValueError("Invalid setup coordinates")
@@ -589,7 +642,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Unexpected setup query")
                 setup = setup or runpy.run_path(SETUP_CONTROL)
                 with picker_lock():
-                    if action in {"settings-calendar-key", "settings-access-key", "settings-matter-key"}:
+                    if action in {"settings-calendar-key", "settings-access-key", "settings-matter-key", "settings-volume-key", "settings-updates-key"}:
                         response = setup["settings_request"](action, keyboard=keyboard)
                     elif keyboard is not None:
                         response = setup["request"](action, keyboard=keyboard)
@@ -628,9 +681,12 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "screen-off":
                 request_sleep()
             elif action in {"shutdown", "reboot"}:
-                command("/usr/bin/systemctl", "--no-block", "poweroff" if action == "shutdown" else "reboot")
-            elif action == "portal":
-                command("/usr/bin/systemctl", "--no-block", "start", "steveos-portal.service")
+                setup = runpy.run_path(SETUP_CONTROL)
+                with setup["update_interlock"]() as allowed:
+                    if not allowed:
+                        self.reply(409, {"error": setup["UPDATE_BUSY"]})
+                        return
+                    command("/usr/bin/systemctl", "--no-block", "poweroff" if action == "shutdown" else "reboot")
             else:
                 with picker_lock():
                     if action == "wifi-scan":

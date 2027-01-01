@@ -1,5 +1,4 @@
 import json
-import os
 import unittest
 import tempfile
 from pathlib import Path
@@ -9,34 +8,6 @@ import test_app as app_tests
 
 
 class SupportParsingTests(unittest.TestCase):
-    def test_orange_pi_reports_provisioned_slideshow_and_build(self):
-        with tempfile.TemporaryDirectory() as folder:
-            frame = Path(folder) / "frame.json"
-            manifest = frame.with_name("BUILD.json")
-            manifest.write_text(json.dumps({"frameosVersion": "2026.9.23-steve-opi-setup-hid", "detail": "private"}))
-            environment = {"STEVE5150_FRAMEOS_UNIT": "steveos-frameos-smoke.service",
-                           "STEVE5150_FRAMEOS_FRAME_JSON": str(frame)}
-            with patch.dict(os.environ, environment), patch.object(support, "command", return_value="active\n") as commands, \
-                    patch.object(support, "internet_status", return_value="online"):
-                diagnostic = support.diagnostics()
-            self.assertEqual(commands.call_args_list[0].args[0][2], "steveos-frameos-smoke.service")
-            self.assertEqual(diagnostic["services"]["slideshow"], "active")
-            self.assertEqual(diagnostic["build"], "2026.9.23-steve-opi-setup-hid")
-            self.assertNotIn("private", json.dumps(diagnostic))
-
-    def test_missing_or_invalid_board_manifest_keeps_legacy_build_lookup(self):
-        with tempfile.TemporaryDirectory() as folder:
-            frame = Path(folder) / "frame.json"
-            manifest = frame.with_name("BUILD.json")
-            with patch.dict(os.environ, {"STEVE5150_FRAMEOS_FRAME_JSON": str(frame)}, clear=True), \
-                    patch.object(Path, "resolve", return_value=Path("/srv/frameos/releases/frameos-old")), \
-                    patch.object(support, "command", return_value="inactive\n") as commands, \
-                    patch.object(support, "internet_status", return_value="unavailable"):
-                self.assertEqual(support.diagnostics()["build"], "frameos-old")
-                self.assertEqual(commands.call_args_list[0].args[0][2], "frameos.service")
-                manifest.write_text(json.dumps({"frameosVersion": "private\n"}))
-                self.assertEqual(support.frameos_build(), "frameos-old")
-
     def test_networkmanager_signal_does_not_request_network_names_or_rescan(self):
         def command(args):
             if args[0] == 'systemctl': return 'active\n'

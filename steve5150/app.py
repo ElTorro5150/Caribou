@@ -8,6 +8,7 @@ from hmac import compare_digest
 from http.client import HTTPConnection, HTTPException
 import json
 import os
+import runpy
 import sqlite3
 import shutil
 from tempfile import NamedTemporaryFile
@@ -76,6 +77,45 @@ SESSION_COOKIE = "steve5150_session"
 HOME_ADDRESS_RANGES = tuple(map(ip_network, (
     "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7", "fe80::/10",
 )))
+
+
+UPDATE_INSTALLING = Path("/run/caribou-updates/installing")
+POWER_ACTIONS = {"reboot", "shutdown"}
+
+
+def _power_paused() -> bool:
+    """Keep power on while packages are being installed, even for a stale browser."""
+    try:
+        UPDATE_INSTALLING.lstat()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def _security_updates_status() -> dict[str, Any] | None:
+    """Expose only the updater's public snapshot. Never run an update from CSMP."""
+    client = Path("/usr/local/libexec/caribou-updates/client.py")
+    try:
+        if not system_control.trusted_file(client):
+            return None
+        data = runpy.run_path(str(client))["status"]()
+    except Exception:
+        # A missing or broken updater must not hide the rest of Status. Never
+        # pass exception details or package-manager output to the browser.
+        return None
+    if not isinstance(data, dict):
+        return None
+    text_fields = {"state": 24, "message": 512, "lastCheck": 64, "nextRun": 64}
+    for key, limit in text_fields.items():
+        value = data.get(key)
+        if not isinstance(value, str) or len(value) > limit or not value.isprintable():
+            return None
+    if (type(data.get("available")) is not int or data["available"] < 0
+            or type(data.get("attention")) is not bool or type(data.get("rebootRequired")) is not bool):
+        return None
+    return {key: data[key] for key in (*text_fields, "available", "attention", "rebootRequired")}
 
 
 def _env_int(name: str, default: int) -> int:
@@ -769,9 +809,10 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         if path is None:
             return jsonify({"error": "photo_not_found"}), 404
         from PIL import Image, ImageOps
+        from .image_optimize import open_preview
 
         try:
-            with Image.open(path) as source:
+            with open_preview(path) as source:
                 if source.width * source.height > 20_000_000:
                     return jsonify({"error": "photo_preview_unavailable"}), 422
                 scaled = ImageOps.contain(ImageOps.exif_transpose(source).convert("RGB"), (592, 333))
@@ -1091,6 +1132,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                 "uploader": {"available": True},
                 "network": network_addresses(),
                 "drives": storage_status(),
+                "securityUpdates": _security_updates_status(),
                 "backupPanel": backup_panel_status(app.config['ASSETS_DIR'],screen.get('timezone') or 'UTC'),
                 "backups": backup_status(app.config["BACKUP_DIR"]),
                 "display": screen,
@@ -1213,7 +1255,11 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         session, failure = settings_session(feature="NATIVE_CONTROLS")
         if failure:
             return failure
-        return jsonify(system_control.capabilities())
+        capability = system_control.capabilities()
+        if _power_paused():
+            capability = {**capability, "powerPaused": True,
+                          "actions": [name for name in capability["actions"] if name not in POWER_ACTIONS]}
+        return jsonify(capability)
 
     @app.post("/api/system-control")
     def update_system_control():
@@ -1238,12 +1284,17 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
                               credential_id=session["credential_id"], source_ip=client_ip(), detail=action)
         except (OSError, sqlite3.Error):
             return jsonify({"error": "system_audit_unavailable"}), 503
-        outcome = system_control.request_action(action)
+        if action in POWER_ACTIONS and _power_paused():
+            outcome = {"ok": False, "error": "security_update_in_progress"}
+        else:
+            outcome = system_control.request_action(action)
         try:
             state.write_audit(app.config["DATABASE"], event="system_control", result="success" if outcome["ok"] else "failure",
                               credential_id=session["credential_id"], source_ip=client_ip(), detail=action)
         except (OSError, sqlite3.Error):
             app.logger.exception("Could not record system control outcome")
+        if outcome.get("error") == "security_update_in_progress":
+            return jsonify(outcome), 409
         return jsonify(outcome), (200 if action == "restart-frameos" else 202) if outcome["ok"] else (429 if outcome.get("error") == "cooldown" else 503)
 
     @app.get("/api/display-control")

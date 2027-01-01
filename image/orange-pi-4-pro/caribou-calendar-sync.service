@@ -5,8 +5,8 @@ ConditionPathExists=/var/lib/steveos/owner-ready
 
 [Service]
 Type=oneshot
-User=steve
-Group=steve
+User=admin
+Group=admin
 WorkingDirectory=/srv/frameos/steve5150/app
 EnvironmentFile=/etc/steveos/ssmp.env
 Environment=PYTHONPATH=/srv/frameos/steve5150/app:/srv/frameos/steve5150/app/calendar-deps

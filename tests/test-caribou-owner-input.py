@@ -8,7 +8,7 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from PIL import ImageFont
+from PIL import ImageDraw, ImageFont
 
 
 def ioctl(fd, request, data, mutate=True):
@@ -88,8 +88,17 @@ def main(source):
         yield "mouse", (1, -590, 135, [True, False])
         yield "key", "enter"
 
-    with patch.object(ImageFont, "truetype", test_font):
+    first_screen = []
+    draw_text = ImageDraw.ImageDraw.text
+
+    def record_text(draw, xy, text, *args, **kwargs):
+        if not displays:
+            first_screen.append(text)
+        return draw_text(draw, xy, text, *args, **kwargs)
+
+    with patch.object(ImageFont, "truetype", test_font), patch.object(ImageDraw.ImageDraw, "text", record_text):
         screen(None, interaction(), (128, 80), 512, 1, splash)
+    assert "Create a password for the administrator account." in first_screen
     assert credentials == [("a", "a")]
     assert displays[0][1] != displays[1][1]
     assert displays[1][0] == 10 and displays[2] == (15.01, displays[0][1])

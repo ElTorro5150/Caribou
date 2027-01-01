@@ -31,14 +31,53 @@ def mbr(parts=PARTS, signature=0xA1B2C3D4):
 
 
 class ResetMediaTests(unittest.TestCase):
+    def test_offline_verifier_requires_private_admin_photo_directory(self):
+        verifier = runpy.run_path(str(PROFILE / "verify-beta-image.py"))
+        inode = bytearray(256)
+        fs = SimpleNamespace(paths={"var/lib/steveos-frameos-smoke/assets": 12},
+                             inode=lambda n: inode, content=lambda path: b"admin:x:1000:1000::/home/admin:/bin/bash\n")
+        struct.pack_into("<HH", inode, 0, stat.S_IFDIR | 0o700, 1000)
+        struct.pack_into("<H", inode, 24, 1000)
+        verifier["check_photo_directory"](fs)
+        for offset, value in ((0, stat.S_IFDIR | 0o755), (0, stat.S_IFLNK | 0o700),
+                              (2, 0), (24, 0), (120, 1), (122, 1)):
+            with self.subTest(offset=offset, value=value):
+                previous = inode[:]
+                struct.pack_into("<H", inode, offset, value)
+                with self.assertRaises(verifier["VerificationError"]):
+                    verifier["check_photo_directory"](fs)
+                inode[:] = previous
+
     def test_builder_layout_and_mbr(self):
         # Sizes from the 192 MiB boot filesystem, Wizard root and 10 GiB recovery.
         geometry = builder["plan"]((192 << 20, 5398069248 - (32 << 20), 10 << 30))
         expected = tuple((start // SECTOR, size // SECTOR) for start, size in geometry)
         self.assertEqual(expected, PARTS)
         stock = mbr(((65536, 10477568),))
-        assembled = builder["mbr"](stock, geometry)
+        assembled = builder["mbr"](stock, geometry, bytes(range(16)))
         self.assertEqual(validate_layout(expected, assembled, SECTOR, END, PARTS), 16336814080)
+
+    def test_disk_signature_tracks_boot_uuid_and_preserves_boot_code(self):
+        geometry = [(start * SECTOR, size * SECTOR) for start, size in PARTS]
+        stock = bytearray(mbr(((65536, 10477568),)))
+        stock[:440] = bytes(range(220)) * 2
+        stock[444:446] = b"\x12\x34"
+        boot_uuid = bytes(range(16))
+        assemble_mbr = builder["mbr"]
+        sector = assemble_mbr(stock, geometry, boot_uuid)
+        self.assertEqual(sector, assemble_mbr(stock, geometry, boot_uuid))
+        self.assertEqual(sector[:440], stock[:440])
+        self.assertEqual(sector[444:446], stock[444:446])
+        self.assertEqual(sector[446:], mbr()[446:])
+        signature = sector[440:444]
+        self.assertNotIn(signature, (bytes(4), b"\xff" * 4, stock[440:444]))
+        self.assertNotEqual(signature, assemble_mbr(stock, geometry, boot_uuid[::-1])[440:444])
+        # Even a coincidental collision with the source must yield a new ID.
+        stock[440:444] = signature
+        self.assertNotEqual(signature, assemble_mbr(stock, geometry, boot_uuid)[440:444])
+        for invalid in (b"", bytes(16), boot_uuid[:-1]):
+            with self.assertRaises(ValueError):
+                assemble_mbr(stock, geometry, invalid)
 
     def test_trailing_space_is_optional(self):
         for capacity in (END, END + 1, 32010928128 // SECTOR, CAPACITY,
@@ -180,6 +219,17 @@ class ResetGateTests(unittest.TestCase):
         for gate in (self.request, self.identify):
             with self.subTest(entry=gate.__name__), self.assertRaises(ValueError):
                 gate()
+
+    def test_recovery_uses_assembled_disk_signature(self):
+        geometry = [(start * SECTOR, size * SECTOR) for start, size in PARTS]
+        self.disk = builder["mbr"](mbr(((65536, 10477568),)), geometry, bytes(range(16)))
+        with self.assertRaises(ValueError):
+            self.identify()  # Stale recovery PARTUUID from the previous build
+        signature = self.disk[440:444][::-1].hex()
+        self.files["/proc/cmdline"] = f"root=PARTUUID={signature}-03 steveos.factory_reset=1"
+        self.links = {path.replace("a1b2c3d4", signature): target for path, target in self.links.items()}
+        self.assertEqual(str(self.request()), "/run/steve-factory/boot/boot")
+        self.assertEqual([p.device for p in self.identify()], [1, 2, 3])
 
     def test_both_accept_unlisted_capacity_and_exact_fit(self):
         for sectors in (END, END + 7, 124999987):

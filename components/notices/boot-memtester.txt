@@ -1,0 +1,9 @@
+Boot software | memtester in the U-Boot payload
+
+memtester version 4.2.1 (%d-bit)
+Copyright (C) 2010 Charles Cazabon.
+Licensed under the GNU General Public License version 2 (only).
+
+The GPL version 2 text appears in the common licenses in this notice set.
+The extracted banner identifies this component. The rest of the boot package
+remains under review.

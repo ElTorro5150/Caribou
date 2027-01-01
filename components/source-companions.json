@@ -1,0 +1,20 @@
+{
+  "groups": [
+    {
+      "bytes": 1153538028,
+      "inputs": 411,
+      "sha256": "e08162f946783cf87390965f5e7df859d466c342b2bf2f75cb9f367b4b06be29"
+    },
+    {
+      "bytes": 874590382,
+      "inputs": 786,
+      "sha256": "9c3dc4c40f1faad67ced84ce46c1a0e02383390a4970b3597165f3a174ddda40"
+    },
+    {
+      "bytes": 647473163,
+      "inputs": 237,
+      "sha256": "c00f0d705346f060e742ac1d64258dc16a57254e5f4ca44ec706db2b20c1eb3e"
+    }
+  ],
+  "scope": "Private dependency inventory. Publication and availability remain pending."
+}

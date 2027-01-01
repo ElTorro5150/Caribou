@@ -1,3 +1,4 @@
+from urllib.parse import urlunsplit
 import unittest
 from unittest.mock import patch
 import test_app as app_tests
@@ -11,7 +12,7 @@ class RemoteConfigurationTests(unittest.TestCase):
 
     def test_refuse_unexpected_or_ambiguous_origins(self):
         for origin in ['http://frame.example.ts.net','https://frame.example.ts.net/','https://frame.example.ts.net:443',
-                       'https://frame.example.ts.net.evil.com','https://user:secret@frame.example.ts.net',
+                       'https://frame.example.ts.net.evil.com',urlunsplit(('https', 'invalid:invalid@frame.example.ts.net', '', '', '')),
                        'https://frame.example.ts.net?q=x','https://frame.example.ts.net#x','https://frame..example.ts.net']:
             with self.assertRaises(ValueError):parse_configuration({'version':1,'origin':origin})
         with self.assertRaises(ValueError):parse_configuration({'version':True,'origin':'https://frame.example.ts.net'})

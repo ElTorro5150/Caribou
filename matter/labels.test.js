@@ -9,6 +9,7 @@ import {connect} from 'node:net';
 const dir=mkdtempSync(join(tmpdir(),'caribou-labels-'));
 after(()=>rmSync(dir,{recursive:true,force:true}));
 process.env.MATTER_STORAGE_PATH=dir;
+delete process.env.CARIBOU_PREFERENCES_DIR;
 const {deviceNames}=await import('./actions.js');
 const {createScreen}=await import('./screen.js');
 const {createExtras,serve}=await import('./service.js');
@@ -116,4 +117,30 @@ test('Unrelated names assigned by a controller survive a local change and restar
   assert.ok((await deviceNames(dir,rename('screen','Attempt'),{screen:node})).nameError);
   assert.equal(readFileSync(file,'utf8'),'{"bad file":');
   assert.equal(node.state.basicInformation.nodeLabel,'Living Room Alias');
+});
+
+test('Beta 2 overrides survive upgrade and a data restore never imports permissions',async t=>{
+  const prefs=mkdtempSync(join(tmpdir(),'caribou-prefs-'));
+  process.env.CARIBOU_PREFERENCES_DIR=prefs;
+  t.after(()=>{
+    delete process.env.CARIBOU_PREFERENCES_DIR;
+    rmSync(prefs,{recursive:true,force:true});
+  });
+  const names=join(prefs,'matter_labels.json');
+  const old=JSON.stringify({calendar:'My Planner'});
+  writeFileSync(file,old);
+  const permissions=()=>readdirSync(dir).filter(f=>f.startsWith('allow-'));
+  const before=permissions();
+  assert.equal((await deviceNames(dir,'names',{})).labels.calendar,'My Planner');
+  await deviceNames(dir,rename('screen','My Frame'),{});
+  assert.deepEqual(JSON.parse(readFileSync(names)),{calendar:'My Planner',screen:'My Frame'});
+  // Simulate an owner restore before the service restarts.
+  writeFileSync(names,JSON.stringify({calendar:'Wall Agenda',weather:'Forecast'}));
+  const restored=await deviceNames(dir,'names',{});
+  assert.equal(restored.labels.calendar,'Wall Agenda');
+  assert.equal(restored.labels.weather,'Forecast');
+  writeFileSync(names,JSON.stringify({'allow-weather':true}));
+  assert.ok((await deviceNames(dir,'names',{})).nameError);
+  assert.equal(readFileSync(file,'utf8'),old);
+  assert.deepEqual(permissions(),before);
 });

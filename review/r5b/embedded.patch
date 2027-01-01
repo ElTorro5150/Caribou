@@ -1,0 +1,35 @@
+--- a/source/image/orange-pi-4-pro/embedded.py
++++ b/source/image/orange-pi-4-pro/embedded.py
+@@ -10,12 +10,13 @@
+ FLAGS = (b"ENABLE_FTS5", b"ENABLE_SESSION", b"sqlite3session_create", b"sqlite3changeset_apply")
+ 
+ 
++# Reviewed 2026-12-29. Recheck both feeds before release.
+ # 3.54.1 overlaps these published version descriptions on the Debian sqlite3
+ # tracker. The groups are review prompts, including conditional extensions.
+ # A missing marker is never a finding disposition. This is a dated supplement,
+ # not a substitute for an advisory refresh on every shipped digest.
+ SQLITE_SCOPE = {
+-    "FTS5": (152923, 154739, 154740, 154741, 154742, 156330, 159452, 159458, 159504),
++    "FTS5": (152923, 154739, 154740, 154741, 154742, 156330, 159452, 159458, 159504, 161338, 161339),
+     "FTS3_or_FTS4": (156333, 156334),
+     "RTREE": (156328,),
+     "RBU": (159456,),
+@@ -29,7 +30,7 @@
+ def sqlite_scope(data):
+     groups = {key: ["CVE-2026-" + str(i) for i in ids] for key, ids in SQLITE_SCOPE.items()}
+     queue = sorted(i for ids in groups.values() for i in ids)
+-    if len(queue) != 33 or len(set(queue)) != 33:
++    if len(queue) != 35 or len(set(queue)) != 35:
+         raise ValueError("Review dated SQLite queue")
+     features = [f for f in ("FTS5", "SESSION", "FTS3", "RTREE", "RBU")
+                 if b"\0ENABLE_" + f.encode("ascii") + b"\0" in data]
+@@ -57,7 +58,7 @@
+     return dict(image_sha256=digest, runtime=node.relative_to(root).as_posix(), node_sha256=NODE,
+                 node_version="24.24.0", sqlite_version="3.54.1", sqlite_source=SQLITE.decode("ascii"),
+                 **sqlite_scope(data), openssl_version="3.5.10",
+-                review_openssl=["CVE-2026-120664","CVE-2026-95690"],
++                review_openssl=["CVE-2026-107495", "CVE-2026-120664", "CVE-2026-133887", "CVE-2026-136763", "CVE-2026-72896", "CVE-2026-95690"],
+                 evidence="Pinned runtime and version matches. Check reachability and current advisories separately.",
+                 status="REVIEW")
+ 

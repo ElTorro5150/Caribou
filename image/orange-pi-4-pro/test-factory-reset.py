@@ -7,24 +7,34 @@ import json
 import os
 from pathlib import Path
 import runpy
+import stat
 import subprocess
 import tempfile
 
 PROFILE = Path(__file__).resolve().parent
-POINTER_VERSIONS = ("Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2")
+RELEASE = runpy.run_path(str(PROFILE / "release-version.py"))
+CURRENT = RELEASE["current"]()
+DISPLAY = CURRENT["display"]
+REVISION = CURRENT["revision"]
+POINTER_VERSIONS = ("Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", DISPLAY)
 NATIVE_CONTROLS_VERSIONS = ("Caribou Beta v1.3", *POINTER_VERSIONS)
 CARIBOU_PANEL_VERSIONS = ("Caribou Beta v1.1", "Caribou Beta v1.2", *NATIVE_CONTROLS_VERSIONS)
 STOCK = {"01.png", "02.png"}
 FIXTURE_PHOTOS = {"Summer.jpg": b"factory fixture JPG", "trip/café.heic": b"factory fixture HEIC"}
 OWNER_FILES = {
+    "var/lib/caribou-audio/volume.json",
+    "var/lib/caribou-audio/puck-mic-muted",
+    "var/lib/private/caribou-cowbell/last",
+    "var/lib/caribou-updates/state.json",
+    "var/lib/caribou-updates/status.json",
     "var/lib/caribou-matter/serial",
     "var/lib/caribou-matter/extras-serial",
     "var/lib/caribou-matter/louextras/fabrics.fabrics",
     "var/lib/caribou-matter/caribou/fabrics.fabrics",
     "etc/NetworkManager/system-connections/reset-fixture.nmconnection",
     "etc/ssh/ssh_host_ed25519_key",
-    "home/steve/.ssh/authorized_keys",
-    "home/steve/owner-file.txt",
+    "home/admin/.ssh/authorized_keys",
+    "home/admin/owner-file.txt",
     "var/lib/steveos/owner-ready",
     "var/lib/steveos-first-run/device.json",
     "var/lib/tailscale/tailscaled.state",
@@ -55,29 +65,61 @@ def photo_hashes(store):
     }
 
 
-def lost_owner_state(root, photo_store, build_version=None):
-    if build_version == "caribou-beta-2.0.0-Beta2":
-        assert not list((root / "srv/frameos/steve5150/app/arm64-runtime/bin").glob("*.exe"))
+def verify_release(root, build_version):
+    if build_version != REVISION:
+        raise ValueError("Expected the selected Caribou revision")
+    RELEASE["check"](root)
+
+
+def lost_owner_state(root, photo_store, build_version=REVISION):
+    verify_release(root, build_version)
+    # Inspect the actual image before and after each reset. Temporary fixture
+    # directories in verify_owner_restore already start with the correct mode.
+    account, = [line.split(":") for line in (root / "etc/passwd").read_text().splitlines()
+                if line.startswith("admin:")]
+    photos = root / photo_store
+    assert photos.resolve(strict=True) == photos.absolute()
+    info = photos.lstat()
+    assert stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700, photos
+    assert (info.st_uid, info.st_gid) == (int(account[2]), int(account[3])), photos
+    assert not list((root / "srv/frameos/steve5150/app/arm64-runtime/bin").glob("*.exe"))
     for name in OWNER_FILES:
         assert not (root / name).exists(), name
     owner = next(line.split(":") for line in (root / "etc/shadow").read_text().splitlines()
-                 if line.startswith("steve:"))
+                 if line.startswith("admin:"))
     assert owner[1].startswith(("!", "*")) and "fixture" not in owner[1]
     assert (root / "var/lib/steveos-first-run/pending").is_file()
     owner_setup = root / "etc/systemd/system/steveos-owner-setup.service"
     assert "ConditionPathExists=!/var/lib/steveos/owner-ready" in owner_setup.read_text()
     launcher = (root / "usr/local/libexec/steveos-owner-setup").read_text()
-    assert launcher.index("steveos-owner-touch.py") < launcher.index("passwd steve")
+    assert launcher.index("steveos-owner-touch.py") < launcher.index("passwd admin")
     assert (root / "usr/local/libexec/steveos-owner-touch.py").is_file()
     input_dropin = root / "etc/systemd/system/steveos-frameos-smoke.service.d/45-local-input.conf"
     assert "DeviceAllow=char-input r" in input_dropin.read_text().splitlines()
     socket_dropin = root / "etc/systemd/system/steveos-menu-power.socket.d/45-setup-input.conf"
     assert "TriggerLimitBurst=720" in socket_dropin.read_text().splitlines()
-    assert ". /usr/share/caribou-terminal/init.bash" in (root / "home/steve/.bashrc").read_text()
+    assert ". /usr/share/caribou-terminal/init.bash" in (root / "home/admin/.bashrc").read_text()
     for name in ("init.bash", "highlight.py", "blesh/ble.sh"):
         assert (root / "usr/share/caribou-terminal" / name).is_file(), name
     version = (root / "etc/steveos/build-version").read_text().strip()
-    if version == "Caribou Beta v2.0.0-Beta2":
+    if version == DISPLAY:
+        command("python3", "-I", "-B", str(PROFILE / "verify-admin-decoder.py"),
+                str(root), str(PROFILE / "heif/heif-components.json"))
+        command("python3", "-I", "-B", str(PROFILE / "updates/stage.py"), "verify", str(root.resolve()))
+        command("python3", "-I", "-B", str(PROFILE / "cowbell/stage.py"), "verify", str(root.resolve()))
+        command("python3", "-I", "-B", str(PROFILE / "stage-k10.py"), "verify", str(root.resolve()))
+        command("python3", "-I", "-B", str(PROFILE / "mimo/stage.py"), "verify", str(root.resolve()))
+        assert command("systemctl", f"--root={root}", "is-enabled",
+                       "caribou-puck.service", capture=True).strip() == "enabled"
+        for script in ("os-fixes/stage.py", "python-fixes/install.py", "go-fixes/stage.py", "renderer-fixes/stage.py"):
+            command("python3", "-I", "-B", str(PROFILE / script), "verify", str(root.resolve()))
+        command("python3", "-I", "-B", str(PROFILE / "stage-firefox.py"), "verify", str(root.resolve()))
+        print("RESET_FIREFOX_PORTAL=PASS", flush=True)
+        print("RESET_SECURITY_UPGRADES=PASS", flush=True)
+        assert b"settings-open-updates" in (root / "usr/local/libexec/steveos-menu-power.py").read_bytes()
+        prompt = "Create a password for the administrator account."
+        assert prompt in launcher
+        assert prompt in (root / "usr/local/libexec/steveos-owner-touch.py").read_text()
         units = root / "etc/systemd/system"
         runtime = root / "opt/caribou-matter/current"
         assert (runtime / "node").is_file() and (runtime / "service.js").is_file()
@@ -90,19 +132,13 @@ def lost_owner_state(root, photo_store, build_version=None):
         assert b"voice-calendar-ready" in (runtime / "actions.js").read_bytes()
         assert b"voice-calendar-ready" in (root / "usr/local/libexec/steveos-menu-power.py").read_bytes()
         assert (units / "multi-user.target.wants/caribou-matter.service").resolve(strict=True) == units / "caribou-matter.service"
-        assert not (root / "home/steve/caribou-matter-lab").exists()
+        assert not (root / "home/admin/caribou-matter-lab").exists()
         assert not (root / "var/lib/caribou-matter").exists()
         assert b"Smart Home" in (root / "usr/local/libexec/steveos-first-run.py").read_bytes()
-    assert version in ("Caribou Beta v1.0", *CARIBOU_PANEL_VERSIONS) or version.startswith("SteveOS Mk II Alpha")
-    if build_version is not None:
-        expected_version = (f"Caribou Beta v{build_version.removeprefix('caribou-beta-')}"
-                            if build_version.startswith("caribou-beta-")
-                            else f"SteveOS Mk II Alpha · Build {build_version}")
-        assert version == expected_version, (version, expected_version)
     env = (root / "etc/steveos/ssmp.env").read_text().splitlines()
     native_flags = [line for line in env if line.startswith("CARIBOU_NATIVE_CONTROLS=")]
     assert native_flags == (["CARIBOU_NATIVE_CONTROLS=1"] if version in NATIVE_CONTROLS_VERSIONS else [])
-    if version.startswith("Caribou Beta "):
+    if version.startswith("Caribou "):
         art = root / "usr/share/caribou"
         catalog = json.loads((art / "catalog.json").read_bytes())
         assert catalog["default"] == "Paper-cut Caribou Across the Midnight Fjord.png"
@@ -176,13 +212,16 @@ def lost_owner_state(root, photo_store, build_version=None):
         overlay = next(scene["apps"]["steveWeatherOverlay"]["sources"]["app.js"] for scene in scenes
                        if "steveWeatherOverlay" in scene.get("apps", {}))
         assert overlay.encode() == profile["brand_text"]((PROFILE / "caribou/widget-overlay.js").read_bytes(), version)
-        if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
+        if version in {"Caribou Beta v1.7.3", DISPLAY}:
             assert (web / "storage_status.py").read_bytes() == (PROFILE / "caribou/storage_status.py").read_bytes()
             index = (web / "templates/index.html").read_bytes()
             integrations = (web / "templates/integrations.html").read_bytes()
             assert b'<img class="mark"' in index and b'>5150<' not in index
             assert b'caribou-icon.png' in index and b'caribou-icon.png' in integrations
-            assert b'caribou-icon-1' in index and b'hourlyForecastEnabled' in index
+            for asset in ("steve5150.js", "steve5150.css"):
+                ref = f"filename='{asset}', v='{CURRENT['cache_key']}')".encode("ascii")
+                assert index.count(ref) == 1, "Stale CSMP asset " + asset
+            assert b'hourlyForecastEnabled' in index
             assert index.count(b'{% include "access_mode.html" %}') == 1
             assert b'hourlyForecastEnabled' in (web / "static/steve5150.js").read_bytes()
             for helper in ("caribou-terminal.py", "caribou-cowbell.py", "steve-backup.py"):
@@ -203,7 +242,7 @@ def lost_owner_state(root, photo_store, build_version=None):
         previews = art / "touch-previews"
         for path in (PROFILE / "caribou/touch-previews").iterdir():
             assert (previews / path.name).read_bytes() == path.read_bytes(), path.name
-    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
+    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", DISPLAY}:
         assert "CARIBOU_INTEGRATIONS=1" in env
         assert (web / "calendar_connections.py").is_file()
         assert (web / "voice_switch.py").is_file()
@@ -252,7 +291,7 @@ def verify_wizard_render_sources(root):
     assert home_nodes["menu-settings-go"]["data"]["config"]["sceneId"] == menu["SETTINGS_SCENE"]
     assert all(edge["source"] in home_nodes and edge["target"] in home_nodes for edge in home["edges"])
     settings = by_id[menu["SETTINGS_SCENE"]]
-    if version == "Caribou Beta v2.0.0-Beta2":
+    if version == DISPLAY:
         assert "settings-matter-key" in settings["apps"]["steveLocalKey"]["sources"]["app.js"]
         assert any(node["id"] == "accept-key" and "matter-edit" in node["data"]["codeJS"]
                    for node in settings["nodes"]), "Missing device name keyboard handler"
@@ -295,10 +334,10 @@ def verify_wizard_render_sources(root):
 
 def replace_password(shadow):
     lines = shadow.read_text().splitlines()
-    match = [line for line in lines if line.startswith("steve:")]
+    match = [line for line in lines if line.startswith("admin:")]
     assert len(match) == 1
     fields = match[0].split(":")
-    fields[1] = "$6$fixture$dummy-old-steve-password"
+    fields[1] = "$6$fixture$dummy-old-admin-password"
     shadow.write_text("\n".join(":".join(fields) if line == match[0] else line for line in lines) + "\n")
 
 
@@ -315,7 +354,9 @@ def loop_partitions(loop, partition_class):
     return parts
 
 
-def test_choice(image, parent, choice, card_bytes=None, build_version=None):
+def test_choice(image, parent, choice, card_bytes=None, build_version=REVISION):
+    if build_version != REVISION:
+        raise ValueError("Cannot run a different revision with this reset profile")
     recovery = runpy.run_path(str(PROFILE / "factory-reset-recovery.py"))
     photo_store = recovery["PHOTO_STORE"]
     with tempfile.TemporaryDirectory(prefix=f"factory-{choice}-", dir=parent) as name:
@@ -355,12 +396,9 @@ def test_choice(image, parent, choice, card_bytes=None, build_version=None):
                                    "steveos-owner-setup.service", capture=True).strip() == "enabled"
                     command("systemd-analyze", f"--root={root}", "--man=no", "verify",
                             "factory-reset-request@keep.service", "factory-reset-request@delete.service",
-                            "steveos-owner-setup.service", "steveos-menu-power.socket")
-                if choice == "keep" and build_version in {"caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
-                    verify_owner_restore(root, directory)
-                if choice == "keep" and build_version in {"caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
+                            "steveos-owner-setup.service", "steveos-menu-power.socket", "caribou-puck.service")
+                    verify_owner_restore(root, directory, data_only=True)
                     verify_home_access(root)
-                if choice == "keep" and build_version in {"caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
                     verify_enrollment_restore(root, directory)
                 for name in sorted(OWNER_FILES):
                     file = root / name
@@ -369,9 +407,12 @@ def test_choice(image, parent, choice, card_bytes=None, build_version=None):
                 speed_dir = root / "var/lib/steveos-pointer"
                 if speed_dir.is_dir():
                     (speed_dir / "speed").write_text("4")
-                if build_version in {"caribou-beta-1.6", "caribou-beta-1.7", "caribou-beta-1.7.1", "caribou-beta-1.7.2", "caribou-beta-1.7.3", "caribou-beta-2.0.0-Beta2"}:
-                    for secret in ("calendar.json", "voice-key.json"):
-                        (root / "var/lib/steveos-ssmp" / secret).write_text("owner-private fixture\n")
+                for secret in ("calendar.json", "voice-key.json"):
+                    (root / "var/lib/steveos-ssmp" / secret).write_text("owner-private fixture\n")
+                # A reset must restore the full collection from its pristine seed.
+                quotes = root / "usr/local/share/caribou/cowbell"
+                (quotes / "quote-01.wav").unlink()
+                (quotes / "private.wav").write_bytes(b"previous-owner audio fixture")
                 replace_password(root / "etc/shadow")
                 (root / "var/lib/steveos-first-run/pending").unlink()
                 store = root / photo_store
@@ -390,6 +431,7 @@ def test_choice(image, parent, choice, card_bytes=None, build_version=None):
             runtime = directory / "runtime"
             runtime.mkdir(mode=0o700)
             with mount(recover.path, directory / "recovery") as root:
+                verify_release(root, build_version)
                 state = root / "var/lib/steve-factory"
                 packaged = root / "usr/lib/steve-factory"
                 if choice == "keep":
@@ -468,8 +510,10 @@ def verify_home_access(root):
     print("FACTORY_HOME_ACCESS_STAGED=PASS", flush=True)
 
 
-def verify_owner_restore(root, directory):
+def verify_owner_restore(root, directory, *, data_only=False):
     import sqlite3
+    import tarfile
+    from unittest.mock import patch
     from types import SimpleNamespace
 
     command("systemd-analyze", f"--root={root}", "--man=no", "verify", "caribou-restore-backup.service",
@@ -496,7 +540,17 @@ def verify_owner_restore(root, directory):
     schedule.write_text('{"timezone":"America/Denver","enabled":false}')
     (photos / "new.png").write_bytes(b"new photo")
     (private / "request").write_text(json.dumps(archive.name))
-    restore["run"]()
+    if data_only:
+        # This sign-in happened after the snapshot. The restore must leave it intact.
+        with sqlite3.connect(db) as current:
+            current.execute("INSERT INTO sessions VALUES ('target session')")
+        current.close()
+        state_before = db.read_bytes()
+        with patch.object(sqlite3, "connect", side_effect=AssertionError("SQLite opened by frame restore")):
+            restore["run"]()
+        assert db.read_bytes() == state_before
+    else:
+        restore["run"]()
     assert photo.read_bytes() == b"saved photo", (private / "result").read_text()
     assert (photos / "new.png").read_bytes() == b"new photo"
     assert json.loads(schedule.read_text()) == {"timezone": "America/Denver", "enabled": True}
@@ -518,6 +572,22 @@ def verify_owner_restore(root, directory):
     restore["run"]()
     assert photo.read_bytes() == b"saved photo"
     assert (private / "result").read_text() == "Interrupted restore rolled back."
+    if data_only:
+        assert db.read_bytes() == state_before
+        # The discarded database is still covered by the archive checksums.
+        with tarfile.open(archive, "r:") as bundle:
+            offset = bundle.getmember("database/steve5150.sqlite3").offset_data
+        with archive.open("r+b") as stream:
+            stream.seek(offset)
+            stream.write(b"!")
+        photo.write_bytes(b"leave unchanged")
+        (private / "request").write_text(json.dumps(archive.name))
+        with patch.object(sqlite3, "connect", side_effect=AssertionError("SQLite opened by frame restore")):
+            restore["run"]()
+        assert (private / "result").read_text().startswith("Restore failed.")
+        assert photo.read_bytes() == b"leave unchanged" and db.read_bytes() == state_before
+        assert not checkpoint.exists() and not (private / "request").exists()
+        print("FACTORY_OWNER_RESTORE_DATA_ONLY=PASS", flush=True)
     print("FACTORY_OWNER_RESTORE=PASS", flush=True)
 
 
@@ -526,7 +596,7 @@ if __name__ == "__main__":
     parser.add_argument("image", type=Path)
     parser.add_argument("scratch", type=Path)
     parser.add_argument("--card-bytes", type=int)
-    parser.add_argument("--build-version")
+    parser.add_argument("--build-version", choices=(REVISION,), default=REVISION)
     args = parser.parse_args()
     for preference in ("keep", "delete"):
         test_choice(args.image.resolve(strict=True), args.scratch, preference, args.card_bytes, args.build_version)

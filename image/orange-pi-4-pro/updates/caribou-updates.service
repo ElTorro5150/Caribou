@@ -1,0 +1,22 @@
+[Unit]
+Description=Caribou Debian security updates
+After=local-fs.target time-sync.target network.target caribou-restore-backup.service
+ConditionPathExists=/var/lib/steveos/owner-ready
+ConditionPathExists=!/var/lib/steveos-first-run/pending
+ConditionPathExists=!/var/lib/caribou-restore/request
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-updates/updater.py
+Environment=APT_CONFIG=/usr/local/libexec/caribou-updates/apt.conf
+Environment=DEBIAN_FRONTEND=noninteractive
+Environment=APT_LISTCHANGES_FRONTEND=none
+Environment=LC_ALL=C.UTF-8
+StateDirectory=caribou-updates
+StateDirectoryMode=0755
+RuntimeDirectory=caribou-updates
+RuntimeDirectoryMode=0755
+TimeoutStartSec=infinity
+TimeoutStopSec=30min
+Nice=10
+IOSchedulingClass=idle

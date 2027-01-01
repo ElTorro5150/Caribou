@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#6495ED">
-  <meta name="apple-mobile-web-app-title" content="Steve">
+  <meta name="apple-mobile-web-app-title" content="Caribou">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='steve-icon-180.png') }}">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='steve-icon.svg') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='caribou-icon.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='caribou-icon.png') }}">
   <link rel="manifest" href="{{ url_for('static', filename='steve.webmanifest') }}">
-  <title>Steve Settings Management Panel</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='steve5150.css') }}">
+  <title>Caribou Settings Management Panel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='steve5150.css', v='caribou-27.01.01-b1') }}">
 </head>
 <body data-origin="{{ origin }}" data-max-file-mb="{{ max_file_mb }}">
   <main class="shell">
     <header class="hero">
       <img class="mark" src="{{ url_for('static', filename='caribou-icon.png') }}" width="74" height="74" alt="">
       <div>
-        <h1>Steve Settings Management Panel</h1>
+        <h1>Caribou Settings Management Panel</h1>
         <p>Photos, slideshow, display & status · Authorized devices only</p>
       </div>
     </header>
@@ -29,13 +29,13 @@
       <p>Unlock with a passkey on an enrolled device.</p>
       <button id="unlockButton" class="button primary">Unlock Uploader</button>
       <p id="enrollmentHint" class="fineprint">
-        Scanning Steve's ordinary QR code does not grant upload access.
+        Scanning Caribou's ordinary QR code does not grant upload access.
       </p>
     </section>
 
     <section id="pairCard" class="card hidden">
       <h2>Pair This Device</h2>
-      <p>This is a short-lived enrollment link generated locally on Steve.</p>
+      <p>This is a short-lived enrollment link generated locally on Caribou.</p>
       <label for="deviceName">Device name</label>
       <input id="deviceName" type="text" maxlength="48" autocomplete="off" placeholder="My phone">
       <button id="pairButton" class="button primary">Create Passkey</button>
@@ -76,7 +76,7 @@
 
     <section id="managePhotosLinkCard" class="card hidden">
       <h2>Manage Photos</h2>
-      <p>Browse and remove Steve's display copies on a separate page.</p>
+      <p>Browse and remove Caribou's display copies on a separate page.</p>
       <a class="button secondary navigationButton" href="/photos">Open Manage Photos</a>
     </section>
 
@@ -84,13 +84,13 @@
       <div class="cardHeader">
         <div>
           <h2>Manage Photos</h2>
-          <p>Browse Steve's display copies and remove photos from the frame.</p>
+          <p>Browse Caribou's display copies and remove photos from the frame.</p>
         </div>
         <button id="refreshPhotosButton" class="button secondary compact">Refresh</button>
       </div>
 
       <a class="button secondary compact navigationButton" href="/">Back to Settings</a>
-      <p class="fineprint">Deleting here removes only Steve's optimized display copy. Your iPhone/PC/iCloud originals are untouched.</p>
+      <p class="fineprint">Deleting here removes only Caribou's optimized display copy. Your iPhone/PC/iCloud originals are untouched.</p>
       <label for="photoSort">Sort photos</label>
       <select id="photoSort">
         <option value="newest">Newest first</option>
@@ -100,7 +100,7 @@
       </select>
       <p id="photoSummary" class="fineprint"></p>
       <div id="photoGrid" class="photoGrid"></div>
-      <p id="photoManagerStatus" class="fineprint">Unlock Steve to load photos.</p>
+      <p id="photoManagerStatus" class="fineprint">Unlock Caribou to load photos.</p>
     </section>
 
     <section id="slideshowCard" class="card hidden">
@@ -124,7 +124,7 @@
       </select>
 
       <button id="saveSlideshowButton" class="button secondary">Save Slideshow Interval</button>
-      <p id="slideshowStatus" class="fineprint">Unlock Steve to view the current interval.</p>
+      <p id="slideshowStatus" class="fineprint">Unlock Caribou to view the current interval.</p>
       <label for="slideshowOrder">Photo order</label>
       <select id="slideshowOrder">
         <option value="random">Random</option>
@@ -132,7 +132,7 @@
       </select>
       <p class="fineprint">Alphabetical sorts by filename. Saving resumes the slideshow.</p>
       <button id="saveOrderButton" class="button secondary">Save Photo Order</button>
-      <p id="orderStatus" class="fineprint">Unlock Steve to load photo order.</p>
+      <p id="orderStatus" class="fineprint">Unlock Caribou to load photo order.</p>
       <p class="fineprint">Transitions are currently disabled for stability.</p>
     </section>
 
@@ -140,7 +140,7 @@
       <div class="cardHeader">
         <div>
           <h2>Display Schedule</h2>
-          <p>Save preferred wake and sleep times in the selected location’s time zone.</p>
+          <p>Save daily wake and sleep times in the frame’s time zone.</p>
         </div>
       </div>
 
@@ -162,14 +162,14 @@
 
       <button id="saveScheduleButton" class="button secondary">Save Display Schedule</button>
       <p id="scheduleTimezoneNotice" class="fineprint" role="status"></p>
-      <p id="scheduleStatus" class="fineprint">Unlock Steve to view the saved schedule.</p>
+      <p id="scheduleStatus" class="fineprint">Unlock Caribou to view the saved schedule.</p>
       <h3>Screen control</h3>
       <div class="screenControlButtons">
       <button id="wakeDisplayButton" class="button secondary" disabled>Wake Screen</button>
       <button id="sleepDisplayButton" class="button secondary" disabled>Screen Off</button>
       <button id="resumeDisplayButton" class="button secondary" disabled>Resume Schedule</button>
       </div>
-      <p id="displayControlStatus" class="fineprint" role="status" aria-live="polite">Unlock Steve to view screen control.</p>
+      <p id="displayControlStatus" class="fineprint" role="status" aria-live="polite">Unlock Caribou to view screen control.</p>
       <p class="fineprint">Manual control lasts until the next scheduled wake or sleep time. With the schedule disabled or always awake, it lasts until Resume Schedule or a reboot. Saving new schedule times ends the override.</p>
     </section>
 
@@ -185,7 +185,7 @@
       <label for="weatherCountry">Country</label>
       <select id="weatherCountry"></select>
       <label for="weatherQuery">ZIP/postal code or city</label>
-      <input id="weatherQuery" type="text" maxlength="100" placeholder="72701 or Fayetteville" autocomplete="off">
+      <input id="weatherQuery" type="text" maxlength="100" placeholder="60601 or Chicago" autocomplete="off">
       <button id="searchWeatherLocation" class="button secondary">Find Location</button>
       <label for="weatherMatches">Matching locations</label>
       <select id="weatherMatches"><option value="">Search for a location</option></select>
@@ -247,23 +247,37 @@
       <div class="weatherCurrent">
         <strong id="weatherTemperature">—</strong>
         <span id="weatherDescription">No weather loaded</span>
-        <span id="weatherLocation" class="fineprint">Fayetteville, AR 72701</span>
+        <span id="weatherLocation" class="fineprint">Chicago, IL 60601</span>
         <span id="weatherSource" class="fineprint"></span>
       </div>
 
       <button id="saveWeatherButton" class="button secondary">Save Weather &amp; Clock</button>
       <p class="fineprint">Location data: GeoNames via Open-Meteo. Selected-location weather: Open-Meteo. Default weather: National Weather Service.</p>
-      <p id="weatherStatus" class="fineprint">Unlock Steve to view weather settings.</p>
+      <p id="weatherStatus" class="fineprint">Unlock Caribou to view weather settings.</p>
     </section>
 
     <section id="statusCard" class="card hidden">
       <div class="cardHeader">
         <div>
           <h2>Status</h2>
-          <p>Read-only health information from Steve.</p>
+          <p>Read-only health information from Caribou.</p>
         </div>
         <button id="refreshStatusButton" class="button secondary compact">Refresh</button>
       </div>
+
+      <section id="securityUpdates" class="updatePanel" aria-labelledby="updatesTitle">
+        <div class="updateHeading">
+          <h3 id="updatesTitle">Security &amp; Updates</h3>
+          <strong id="updatesBadge" role="status">Loading…</strong>
+        </div>
+        <p id="updatesMessage"></p>
+        <dl id="updatesDetails" class="hidden">
+          <div><dt>Debian security fixes</dt><dd id="updatesCount"></dd></div>
+          <div><dt>Last check</dt><dd id="updatesChecked"></dd></div>
+          <div><dt>Next run</dt><dd id="updatesNext"></dd></div>
+        </dl>
+        <p class="fineprint">To check or schedule updates, open <strong>Settings → Security &amp; Updates</strong> on the frame. Times use the frame’s time zone.</p>
+      </section>
 
       <div class="statusGrid">
         <div class="statusItem"><span>FrameOS</span><strong id="statusFrameOS">—</strong></div>
@@ -284,7 +298,7 @@
       </div>
       <div id="statusDrives" class="driveGrid" aria-live="polite"></div>
       <p id="backupStatusNote" class="fineprint"></p>
-      <p id="statusMessage" class="fineprint">Unlock Steve to load status.</p>
+      <p id="statusMessage" class="fineprint">Unlock Caribou to load status.</p>
     </section>
 
     <section id="startupCard" class="card hidden">
@@ -303,7 +317,7 @@
       </div>
       <label class="toggleRow" for="startupEnabled"><span>Show startup screen</span><input id="startupEnabled" type="checkbox"></label>
       <button id="saveStartupButton" class="button secondary">Save Startup Screen</button>
-      <p id="startupMessage" class="fineprint" role="status" aria-live="polite">Unlock Steve to view startup settings.</p>
+      <p id="startupMessage" class="fineprint" role="status" aria-live="polite">Unlock Caribou to view startup settings.</p>
       <p class="fineprint">Changes apply on the next startup.</p>
     </section>
 
@@ -323,8 +337,8 @@
         <button id="pauseSupportButton" class="button secondary" disabled>Pause Remote Support</button>
         <button id="resumeSupportButton" class="button secondary" disabled>Resume Remote Support</button>
       </div>
-      <p class="fineprint"><a id="remoteSupportLink" class="hidden" target="_blank" rel="noopener noreferrer">Open remote SSMP</a></p>
-      <p class="fineprint">Remote SSMP uses its own passkey enrollment. Pausing blocks new remote connections; local access remains available.</p>
+      <p class="fineprint"><a id="remoteSupportLink" class="hidden" target="_blank" rel="noopener noreferrer">Open remote CSMP</a></p>
+      <p class="fineprint">Remote CSMP uses its own passkey enrollment. Pausing blocks new remote connections; local access remains available.</p>
       </div>
       <h3>Services and connectivity</h3>
       <div class="statusGrid">
@@ -339,12 +353,12 @@
       <p class="fineprint">Storage, uptime and last upload are in Status above. Restart and power controls are below.</p>
       <button id="downloadSupportButton" class="button secondary">Download Support Bundle</button>
       <p class="fineprint">Includes diagnostics, presentation settings and recent event categories. Excludes photos, filenames, passwords, keys, tokens, device enrollment, location, network names and addresses. Raw log messages and configuration files are never attached.</p>
-      <p id="supportMessage" class="fineprint" role="status" aria-live="polite">Unlock Steve to view support status.</p>
+      <p id="supportMessage" class="fineprint" role="status" aria-live="polite">Unlock Caribou to view support status.</p>
     </section>
 
     <section id="remoteAccessCard" class="card hidden">
       <h2>Remote Photo Access</h2>
-      <p>Use Tailscale on your phone to upload when you are away from Steve.</p>
+      <p>Use Tailscale on your phone to upload when you are away from Caribou.</p>
       <p id="remoteAccessMessage" role="status" aria-live="polite">Checking remote access.</p>
       <p id="remoteAccountLabel"></p>
       <img id="remoteAccessQr" class="hidden" alt="Private owner setup QR code" width="280" height="280">
@@ -368,23 +382,23 @@
     <section id="systemCard" class="card hidden">
       <h2>System</h2>
       {% if integrations_available %}<p><a class="button secondary" href="/integrations">Calendar &amp; Voice</a></p>{% endif %}
-      <p>Restart FrameOS, Reboot, and Shut Down require confirmation. Restart Uploader briefly reconnects SSMP.</p>
+      <p>Restart FrameOS, Reboot, and Shut Down require confirmation. Restart Uploader briefly reconnects CSMP.</p>
       <div class="screenControlButtons">
         <button id="restartFrameosButton" class="button secondary" disabled>Restart FrameOS</button>
         <button id="restartUploaderButton" class="button secondary" disabled>Restart Uploader</button>
-        <button id="rebootSteveButton" class="button secondary" disabled>Reboot Steve</button>
-        <button id="shutdownSteveButton" class="button danger" disabled>Shut Down Steve</button>
+        <button id="rebootSteveButton" class="button secondary" disabled>Reboot Caribou</button>
+        <button id="shutdownSteveButton" class="button danger" disabled>Shut Down Caribou</button>
       </div>
       <p id="systemControlStatus" class="fineprint" role="status" aria-live="polite">System controls await administrator installation.</p>
-      <p class="fineprint">After shutdown, Steve needs a physical power-on.</p>
+      <p class="fineprint">After shutdown, Caribou needs a physical power-on.</p>
     </section>
 
     <footer>
-      <span>FrameOS admin remains on port 8787.</span>
+      <span>Caribou uses FrameOS to display your photos.</span>
     </footer>
   </main>
   <script src="{{ url_for('static', filename='storage-charts.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='steve5150.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='steve5150.js', v='caribou-27.01.01-b1') }}" defer></script>
   <dialog id="actionConfirmation" aria-labelledby="actionConfirmationMessage">
     <form method="dialog">
       <p id="actionConfirmationMessage"></p>

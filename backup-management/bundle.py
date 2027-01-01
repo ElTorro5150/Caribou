@@ -40,6 +40,13 @@ def limit(name):
     raise ValueError('unexpected backup member')
 
 
+def local_limit(name):
+    # Additional settings are admitted only by the OPi local restore path.
+    if name in ('settings/wifi_strength.json', 'settings/matter_labels.json', 'settings/slideshow.json'):
+        return 2048
+    return limit(name)
+
+
 def unique(pairs):
     result = {}
     for k, v in pairs:

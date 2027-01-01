@@ -11,7 +11,7 @@ MENU = runpy.run_path(str(Path(__file__).with_name("caribou-weather-menu.py")))
 class FakeAPI:
     def __init__(self):
         self.calls = []
-        self.location = "Fayetteville, AR"
+        self.location = "Chicago, IL"
         self.temperature = 68
         self.fail = False
         self.values = {"enabled": True, "hourlyForecastEnabled": True, "units": "fahrenheit", "corner": "lower-right",

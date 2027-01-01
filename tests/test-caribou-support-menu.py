@@ -287,7 +287,7 @@ class SupportMenuTest(unittest.TestCase):
             (EXPORT, True): {"filename": "caribou-support.json"},
         })
         state = self.open("support", api)
-        self.assertIn("Internet: Sign-in or limited connection", self.labels(state))
+        self.assertIn("Internet: Limited · try Wi-Fi → Guest Sign-in", self.labels(state))
         self.assertIn("Wi-Fi signal: -55 dBm", self.labels(state))
         self.assertIn("Slideshow service: Running", self.labels(state))
         self.assertNotIn("do not retain", str(state))

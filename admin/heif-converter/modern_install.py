@@ -16,7 +16,7 @@ FILES={'origin.json':'34a4af4e1acffd31bafbb9cc392c949f6ea63921d114853c72220793dd
 WRAPPER=b'''#!/bin/sh
 set -eu
 [ "$#" -eq 2 ] || exit 64
-exec /usr/bin/env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/srv/frameos/tools/heif-modern-v1/lib LIBHEIF_PLUGIN_PATH=/srv/frameos/tools/heif-modern-v1/plugins /srv/frameos/tools/heif-modern-v1/bin/heif-dec --quiet --png-compression-level 1 "$1" "$2"
+exec /usr/bin/env -i PATH=/usr/bin:/bin /usr/bin/prlimit --cpu=25:25 --core=0:0 --as=2147483648:2147483648 --fsize=536870912:536870912 -- /usr/bin/env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/srv/frameos/tools/heif-modern-v1/lib LIBHEIF_PLUGIN_PATH=/srv/frameos/tools/heif-modern-v1/plugins /srv/frameos/tools/heif-modern-v1/bin/heif-dec --quiet --codec-threads 2 --tile-threads 1 --png-compression-level 1 -- "$1" "$2"
 '''
 RUN=Path('/run/steve-heif-modern-install-v1')
 SMOKE=r'''

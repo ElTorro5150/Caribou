@@ -1,5 +1,6 @@
 [Unit]
 Description=Caribou Matter screen control
+Requires=caribou-restore-backup.service
 After=network.target steve-display-schedule.service caribou-restore-backup.service
 ConditionPathExists=/var/lib/steveos/owner-ready
 StartLimitIntervalSec=120
@@ -7,17 +8,20 @@ StartLimitBurst=6
 
 [Service]
 Type=simple
-User=steve
-Group=steve
+User=admin
+Group=admin
 WorkingDirectory=/opt/caribou-matter/current
 Environment=MATTER_STORAGE_PATH=/var/lib/caribou-matter
+Environment=CARIBOU_PREFERENCES_DIR=/var/lib/steveos-ssmp
+Environment=MATTER_PATH_CONFIG=/opt/caribou-matter/current/config.json
 Environment=HOME=/var/lib/caribou-matter
 StateDirectory=caribou-matter
 StateDirectoryMode=0700
 RuntimeDirectory=caribou-matter
 RuntimeDirectoryMode=0700
 UMask=0077
-ExecStart=/opt/caribou-matter/current/node service.js
+UnsetEnvironment=NODE_OPTIONS NODE_PATH NODE_EXTRA_CA_CERTS NODE_TLS_REJECT_UNAUTHORIZED NODE_USE_ENV_PROXY NODE_USE_SYSTEM_CA OPENSSL_CONF OPENSSL_MODULES OPENSSL_ENGINES HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+ExecStart=/opt/caribou-matter/current/node --no-addons --no-global-search-paths --import=file:///opt/caribou-matter/current/local-fetch.mjs service.js
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=25

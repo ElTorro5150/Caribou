@@ -1,0 +1,40 @@
+{
+  "build_info": "debian-bookworm-arm64|quickjs|bookworm|linux/arm64|2026-06-04-quickts.5|39c058cf3cd0998c522328328d0b918cf814ce971a8fee1ceefc53f4526323b5",
+  "files": {
+    "libquickjs.a": "00a3de65c6ee73d5c429ca218b79c99722d82a4da57b2a87a1ef74d2338f6e5e",
+    "quickjs-libc.h": "cfb4a6ab9533461a8abf8083f7d9f9a84d6bb26c92a7dd718984a7a1ddd754eb",
+    "quickjs.h": "697a9f4bcf507a0a792a5e18f52c6669aee97544bebcd76c837291ed0ed928ef",
+    "quickts.h": "9caba8d0bf9d972c3033fde8048fe9abf0a358682e7717c9ef8148ad05966eb4",
+    "quickts_enum.h": "37b796fd9f4b694c54c7071b7f2f49f5d787e71b50f2f4bd4edbcae01a6700ba",
+    "quickts_jsx.h": "0f544bebc15a0b0ae7fd7d0d8c70bb78986dd335708f6f985d57ad35a0f2cce4"
+  },
+  "inputs": {
+    "Dockerfile.quickjs": [
+      "https://raw.githubusercontent.com/FrameOS/frameos/26b6a065fc1fdc3bbf95a97f3cbba6d12e1c14b9/tools/prebuilt-deps/Dockerfile.quickjs",
+      "98723e6bc19127b6404d728cc3753e89a45db4239fce06dd8f43771bd0c9cc4b"
+    ],
+    "manifest.json": [
+      "https://raw.githubusercontent.com/FrameOS/frameos/26b6a065fc1fdc3bbf95a97f3cbba6d12e1c14b9/tools/prebuilt-deps/manifest.json",
+      "27d1fdf3c64732fe9300c051530ac239b81be0727e55e315b0c946a9bdc0efda"
+    ],
+    "quickjs-2026-06-04-quickts.5.tar.gz": [
+      "https://archive.frameos.net/prebuilt-deps/debian-bookworm-arm64/quickjs-2026-06-04-quickts.5.tar.gz",
+      "d5890deb134f64f1adbdf0687575bc6728595362e5424bded75a83ea5686109c"
+    ],
+    "quickjs-2026-06-04-quickts.5.tar.xz": [
+      "https://archive.frameos.net/source/vendor/quickjs-2026-06-04-quickts.5.tar.xz",
+      "39c058cf3cd0998c522328328d0b918cf814ce971a8fee1ceefc53f4526323b5"
+    ]
+  },
+  "library_members": {
+    "cutils.o": "8ea3ef0416b5ee9dc7668aed882cad84dabde90b0a3a2fba2675b18385de1197",
+    "dtoa.o": "29704b3c3ab54cb6ce7c93459e29d3000bd6199a27c3c08031d9778c0caca8f6",
+    "libregexp.o": "1869631d49592b85db95b369556a1d70f1adedac7dda7f327e990be3f6760fa5",
+    "libunicode.o": "44a5ae1a83087476f19e911eff684cf6d30e3fb1b3390d2582c9e74df4c4bcd0",
+    "quickjs-libc.o": "46b3ce91ce49d7efd7cd13ab7fdcd924fa7de561f97931a4fe1ba94e8b65e558",
+    "quickjs.o": "58b2307c237c043a7c520e402bd73115f73d080cd70a013b2acaeac1c2575b92"
+  },
+  "target": "debian-bookworm-arm64",
+  "upstream": "26b6a065fc1fdc3bbf95a97f3cbba6d12e1c14b9",
+  "version": "2026-06-04-quickts.5"
+}

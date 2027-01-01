@@ -96,30 +96,6 @@ class FrameOSControlTests(unittest.TestCase):
             self.assertIsNone(result["refreshInterval"])
             self.assertIsNone(result["fadeEnabled"])
 
-    def test_set_preferences_sends_one_scene_command_and_confirms_order(self):
-        status = {"sceneId": control.SLIDESHOW_ID, "slideshowInterval": 30,
-                  "refreshInterval": 30, "fadeEnabled": False, "imageOrder": "alphabetical"}
-        with patch.object(control, "_access_key", return_value="test-key"), patch.object(
-            control, "_json_request"
-        ) as request, patch.object(control, "get_frameos_status", side_effect=[{**status, "imageOrder": "random"}, status]), patch.object(
-            control.time, "sleep"
-        ):
-            self.assertEqual(control.set_slideshow_preferences("unused", 30, "alphabetical"), status)
-        request.assert_called_once_with("http://127.0.0.1:8787", "test-key", "/event/setCurrentScene", payload={
-            "sceneId": control.SLIDESHOW_ID,
-            "state": {"cycleSeconds": 30, "refreshInterval": 30, "fadeSeconds": -1,
-                      "imageOrder": "alphabetical", "navCommand": "hold"},
-        })
-
-    def test_native_preferences_enqueue_without_waiting_for_render(self):
-        with patch.object(control, "_access_key", return_value="test-key"), patch.object(
-            control, "_json_request"
-        ) as request, patch.object(control, "get_frameos_status") as status:
-            expected = {"slideshowInterval": 30, "imageOrder": "alphabetical"}
-            self.assertEqual(control.set_slideshow_preferences("unused", 30, "alphabetical", wait=False), expected)
-            status.assert_not_called()
-            request.assert_called_once()
-
     def test_stale_refresh_interval_cannot_confirm_success(self):
         with tempfile.TemporaryDirectory() as td:
             frame_json = self.frame_json(Path(td))

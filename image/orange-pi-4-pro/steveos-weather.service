@@ -1,8 +1,8 @@
 [Unit]
 Description=SteveOS loopback weather and clock feed
 [Service]
-User=steve
-Group=steve
+User=admin
+Group=admin
 StateDirectory=steveos-weather
 StateDirectoryMode=0700
 UMask=0077

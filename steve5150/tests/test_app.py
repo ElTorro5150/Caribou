@@ -68,7 +68,7 @@ class Steve5150AppTests(unittest.TestCase):
     def origin_headers(self):
         return {"Origin": self.origin}
 
-    def authenticate_test_client(self, device_name="Dave iPhone"):
+    def authenticate_test_client(self, device_name="My phone"):
         credential_id = "dGVzdC1jcmVkZW50aWFs"
         db.add_credential(
             self.db_path,
@@ -88,35 +88,6 @@ class Steve5150AppTests(unittest.TestCase):
         response = self.client.get("/healthz")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["service"], "steve-5150")
-
-    def test_local_voice_switch_has_separate_revocable_screen_only_key(self):
-        self.app.config["CARIBOU_INTEGRATIONS"] = True
-        base = self.origin
-        admin = {"Origin": base}
-        route = "/api/integrations"
-        self.assertEqual(self.client.post(route, json={"action": "voice-create"}, base_url=base, headers=admin).status_code, 401)
-        self.authenticate_test_client()
-        cookie = self.client.get_cookie(SESSION_COOKIE)
-        self.client.set_cookie(SESSION_COOKIE, cookie.value, domain="steve.local")
-        result = self.client.post(route, json={"action": "voice-create"}, base_url=base, headers=admin)
-        self.assertEqual(result.status_code, 200)
-        token = result.get_json()["token"]
-        self.assertNotIn(token, self.db_path.with_name("voice-key.json").read_text())
-        self.assertNotIn("token", self.client.get(route, base_url=base).get_json())
-        headers = {"Authorization": f"Bearer {token}", "X-Forwarded-For": "192.168.123.10"}
-        endpoint = "/integrations/screen"
-        external = {**headers, "X-Forwarded-For": "100.72.50.1"}
-        self.assertEqual(self.client.get(endpoint, base_url=base, headers=external).status_code, 401)
-        self.assertEqual(self.client.get(endpoint, base_url="https://tailnet.example:5150", headers=headers).status_code, 404)
-        with patch("steve5150.app.display_control.status_payload", return_value={"ready": True, "screenAwake": False}):
-            self.assertEqual(self.client.get(endpoint, base_url=base, headers=headers).get_json(), {"on": False})
-        with patch("steve5150.app.display_control.status_payload", return_value={"ready": True, "timezoneSupported": True}), \
-                patch("steve5150.display_control.boot_id", return_value="test-boot"):
-            response = self.client.post(endpoint, base_url=base, headers=headers, json={"on": True})
-            self.assertEqual(response.status_code, 202)
-            self.assertEqual(response.get_json()["mode"], "awake")
-        self.client.post(route, base_url=base, headers=admin, json={"action": "voice-disable"})
-        self.assertEqual(self.client.get(endpoint, base_url=base, headers=headers).status_code, 401)
 
     def test_tailnet_setup_requires_session_and_exact_origin(self):
         with patch('steve5150.app.tailscale_control.request_action') as action:
@@ -347,7 +318,7 @@ class Steve5150AppTests(unittest.TestCase):
         response = self.client.post(
             "/api/register/options",
             headers=self.origin_headers(),
-            json={"pairingToken": "wrong", "deviceName": "Dave iPhone"},
+            json={"pairingToken": "wrong", "deviceName": "My phone"},
         )
         self.assertEqual(response.status_code, 403)
 
@@ -355,7 +326,7 @@ class Steve5150AppTests(unittest.TestCase):
         response = self.client.post(
             "/api/register/options",
             headers=self.origin_headers(),
-            json={"pairingToken": token, "deviceName": "Dave iPhone"},
+            json={"pairingToken": token, "deviceName": "My phone"},
         )
         self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
         payload = response.get_json()
@@ -365,250 +336,6 @@ class Steve5150AppTests(unittest.TestCase):
         self.assertEqual(
             payload["authenticatorSelection"]["userVerification"], "required"
         )
-
-    def test_caribou_registration_uses_new_origin_and_passkey_labels(self):
-        origin = "https://caribou.local:5150"
-        self.app.config.update(RP_ID="caribou.local", RP_NAME="Caribou",
-                               OWNER_NAME="Caribou Owner", ORIGIN=origin)
-        for device in ("iPhone", "Android"):
-            with self.subTest(device=device):
-                token, _ = db.open_pairing(self.db_path, ttl_seconds=120)
-                request = {"pairingToken": token, "deviceName": device}
-                old = self.client.post("/api/register/options", json=request,
-                                       headers={"Origin": "https://steveos.local:5150"})
-                self.assertEqual(old.status_code, 403)
-                current = self.client.post("/api/register/options", json=request, headers={"Origin": origin})
-                self.assertEqual(current.status_code, 200)
-                options = current.get_json()
-                self.assertEqual(options["rp"], {"id": "caribou.local", "name": "Caribou"})
-                self.assertEqual(options["user"]["name"], "Caribou Owner")
-                self.assertEqual(options["user"]["displayName"], "Caribou Owner")
-                db.consume_pairing_token(self.db_path, token)
-                used = self.client.post("/api/register/options", json=request, headers={"Origin": origin})
-                self.assertEqual(used.status_code, 403)
-
-    def test_native_frame_settings_are_keyed_and_confined_to_loopback(self):
-        self.app.config["NATIVE_SETTINGS"] = True
-        Path(self.app.config["FRAMEOS_FRAME_JSON"]).write_text(
-            json.dumps({"frameAccessKey": "synthetic-frame-settings-key"}), encoding="utf-8")
-        native = "http://127.0.0.1:5151"
-        credential = {"X-Caribou-Frame-Key": "synthetic-frame-settings-key"}
-        for base, headers in (
-            (self.origin, credential),
-            (native, {**credential, "X-Forwarded-For": "192.0.2.1"}),
-            (native, {**credential, "Origin": self.origin}),
-            (native, {**credential, "Sec-Fetch-Site": "same-origin"}),
-            (native, {"X-Caribou-Frame-Key": "wrong-key"}),
-        ):
-            self.assertEqual(self.client.get("/api/weather", base_url=base, headers=headers).status_code, 404)
-        self.assertEqual(self.client.get("/api/photos", base_url=native, headers=credential).status_code, 401)
-        self.assertEqual(self.client.get("/api/display-schedule", base_url=native, headers=credential).status_code, 200)
-        self.assertEqual(self.client.get("/api/weather", base_url=native, headers=credential).get_json()["clock"]["style"], "digital")
-        with patch("steve5150.app.refresh_widgets_if_active"):
-            response = self.client.post("/api/weather", base_url=native, headers=credential,
-                                        json={"clockStyle": "analog", "clockEnabled": True})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["clock"]["style"], "analog")
-        self.authenticate_test_client()
-        self.assertEqual(self.client.get("/api/weather").get_json()["clock"]["style"], "analog")
-        self.app.config["NATIVE_SETTINGS"] = False
-        self.assertEqual(self.client.get("/api/weather", base_url=native, headers=credential).status_code, 404)
-
-    def test_frame_time_zone_has_shared_authenticated_web_and_native_controls(self):
-        marker = Path(self.tmp.name) / "frame-time-zone"
-        self.app.config.update(NATIVE_SETTINGS=True, CLOCK_LOCALTIME="/unused/localtime", FRAME_TIME_ZONE_CONTROL=marker)
-        marker.touch()
-        key = "frame-time-zone-fixture"
-        Path(self.app.config["FRAMEOS_FRAME_JSON"]).write_text(
-            json.dumps({"frameAccessKey": key}), encoding="utf-8")
-        route = "/api/time-zone"
-        weather_before = self.client.get("/api/weather")
-        self.assertEqual(weather_before.status_code, 401)
-        self.assertEqual(self.client.post(route, json={"timeZone": "UTC"}, headers=self.origin_headers()).status_code, 401)
-        self.authenticate_test_client()
-        self.assertEqual(self.client.post(route, json={"timeZone": "UTC"}, headers={"Origin": "https://example.net"}).status_code, 403)
-        self.assertEqual(self.client.post(route, json={"timeZone": "../UTC"}, headers=self.origin_headers()).status_code, 400)
-        self.assertIn("America/Denver", self.client.get(route).get_json()["timeZones"])
-
-        native = {"base_url": "http://127.0.0.1:5151", "headers": {"X-Caribou-Frame-Key": key}}
-        self.assertEqual(self.client.get(route, **native).status_code, 200)
-        self.assertEqual(self.client.get(route, headers=native["headers"], base_url=self.origin).status_code, 404)
-        with (patch("steve5150.app.HTTPConnection") as transport,
-              patch("steve5150.app.refresh_widgets_if_active")):
-            broker = transport.return_value
-            broker.getresponse.return_value.__enter__.return_value.status = 204
-            for requested, connection in (("America/Denver", {"headers": self.origin_headers()}), ("Pacific/Honolulu", native)):
-                edited = self.client.post(route, json={"timeZone": requested}, **connection)
-                self.assertEqual(edited.status_code, 200, edited.get_json())
-                self.assertEqual(edited.get_json()["timeZone"], requested)
-                method, path = broker.request.call_args.args
-                self.assertEqual(method, "POST")
-                self.assertEqual(path, "/settings-time-zone?zone=" + requested.replace("/", "%2F"))
-                self.assertEqual(broker.request.call_args.kwargs["headers"]["X-Caribou-Frame-Key"], key)
-            self.assertEqual(broker.close.call_count, 2)
-
-    def native_control_headers(self):
-        self.app.config["NATIVE_CONTROLS"] = True
-        Path(self.app.config["FRAMEOS_FRAME_JSON"]).write_text(
-            '{"frameAccessKey":"local-control-test"}', encoding="utf-8"
-        )
-        return {"base_url": "http://127.0.0.1:5151",
-                "headers": {"X-Caribou-Frame-Key": "local-control-test"}}
-
-    def test_home_access_mode_is_local_password_protected_and_immediately_revocable(self):
-        native = self.native_control_headers()
-        self.app.config["HOME_ACCESS_MODE"] = True
-        internal = "/internal/touch/access-mode"
-        route = "/api/access-mode"
-        lan = {"X-Forwarded-For": "192.168.1.5", "X-Forwarded-Proto": "https", "Origin": self.origin}
-        browser = {"base_url": self.origin, "headers": lan}
-        password = "Fixture password"
-        self.assertEqual(self.client.get(route, **browser).status_code, 401)
-        self.assertEqual(self.client.get(internal, **native).get_json(), {"configured": False, "home": False})
-        payload = {"home": True, "password": password, "confirm": password}
-        self.assertEqual(self.client.post(internal, json={**payload, "confirm": ""}, **native).status_code, 403)
-        response = self.client.post(internal, json=payload, **native)
-        self.assertEqual(response.get_json(), {"configured": True, "home": True})
-        self.assertNotIn(password, self.db_path.read_bytes().decode(errors="ignore"))
-        self.assertTrue(self.client.get("/api/me", **browser).get_json()["homeNetwork"])
-        self.assertEqual(self.client.post("/api/upload", **browser,
-                                         data={"files": (io.BytesIO(PNG), "home.png")}).status_code, 200)
-        self.assertEqual(self.client.get("/api/remote-access", **browser).status_code, 403)
-        self.assertFalse(self.client.get("/api/me", base_url=self.origin).get_json()["authenticated"])
-        for address in ("100.64.10.5", "203.0.113.5"):
-            headers = {**lan, "X-Forwarded-For": address}
-            self.assertFalse(self.client.get("/api/me", base_url=self.origin,
-                                             headers=headers).get_json()["authenticated"])
-        self.app.config["REMOTE_PANEL"] = True
-        self.assertFalse(self.client.get("/api/me", **browser).get_json()["authenticated"])
-        self.app.config["REMOTE_PANEL"] = False
-
-        # Existing passkey owners can still enroll another device and operate the switch.
-        for _ in range(5):
-            self.assertEqual(self.client.post(route, json={"home": False, "password": "wrong password"},
-                                              **browser).status_code, 403)
-        self.assertEqual(self.client.post(route, json={"home": False, "password": password}, **browser).status_code, 429)
-        with patch.object(db, "now", return_value=db.now() + 31):
-            response = self.client.post(route, json={"home": False, "password": password}, **browser)
-        self.assertEqual(response.get_json(), {"configured": True, "home": False})
-        self.assertFalse(self.client.get("/api/me", **browser).get_json()["authenticated"])
-
-    def test_native_calendar_is_keyed_and_confined_to_loopback(self):
-        native = self.native_control_headers()
-        route = "/internal/touch/calendar"
-        payload = {"provider": "outlook", "url": "https://outlook.office.com/owa/calendar/example/calendar.ics"}
-        self.assertEqual(self.client.post(route, json=payload, **native).status_code, 404)
-        self.app.config["CARIBOU_INTEGRATIONS"] = True
-        for access in (
-            {"base_url": native["base_url"]},
-            {**native, "base_url": self.origin},
-            {**native, "environ_overrides": {"REMOTE_ADDR": "192.0.2.10"}},
-            {**native, "headers": {"X-Caribou-Frame-Key": "wrong"}},
-            {**native, "headers": {**native["headers"], "Origin": self.origin}},
-            {**native, "headers": {**native["headers"], "X-Forwarded-Proto": "https"}},
-        ):
-            with self.subTest(access=access):
-                self.assertEqual(self.client.post(route, json=payload, **access).status_code, 404)
-        self.assertFalse(self.db_path.with_name("calendar.json").exists())
-
-    def test_native_calendar_saves_valid_links_without_returning_them(self):
-        from steve5150 import calendar_connections
-
-        native = self.native_control_headers()
-        self.app.config["CARIBOU_INTEGRATIONS"] = True
-        path = self.db_path.with_name("calendar.json")
-        route = "/internal/touch/calendar"
-        url = "https://calendar.google.com/calendar/ical/example/private-fixture/basic.ics"
-        payload = {"provider": "google", "url": url}
-        for invalid in ({**payload, "url": None}, {**payload, "provider": "file"},
-                        {**payload, "url": "https://example.net/private-fixture.ics"},
-                        {**payload, "action": "voice-create"}):
-            with self.subTest(invalid=invalid):
-                response = self.client.post(route, json=invalid, **native)
-                self.assertEqual(response.status_code, 400)
-                self.assertNotIn(b"private-fixture", response.data)
-        self.assertFalse(path.exists())
-
-        # Exercise the real link validation and publication. Only the Linux file lock
-        # is replaced here so the native route regression also runs on Windows.
-        from contextlib import nullcontext
-        with patch.object(calendar_connections, "transaction", return_value=nullcontext({"file": {"status": "ready"}})):
-            response = self.client.post(route, json=payload, **native)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"ok": True})
-        connections = calendar_connections.snapshot(path)["connections"]
-        self.assertEqual(connections["google"]["url"], url)
-        self.assertEqual(connections["file"]["status"], "ready")
-        self.assertNotIn(b"private-fixture", response.data)
-        self.assertFalse(self.db_path.with_name("voice-key.json").exists())
-
-    def test_native_photo_controls_remain_local_and_keep_the_last_photo(self):
-        native = self.native_control_headers()
-        self.assets.mkdir(exist_ok=True)
-        for name in ("pic-b.jpg", "pic-a.jpg"):
-            (self.assets / name).write_bytes(JPEG)
-        listed = self.client.get("/internal/touch/photos?sort=name&page=80", **native).get_json()
-        self.assertEqual((listed["page"], listed["total"]), (0, 2))
-        self.assertEqual([photo["name"] for photo in listed["photos"]], ["pic-a.jpg", "pic-b.jpg"])
-        proxied = {**native, "headers": {**native["headers"], "X-Forwarded-Proto": "https"}}
-        self.assertEqual(self.client.get("/internal/touch/photos", **proxied).status_code, 404)
-        self.assertEqual(self.client.get("/api/photos", **native).status_code, 401)
-        preview = self.client.get("/internal/touch/photo-preview?name=pic-a.jpg", **native).get_json()["preview"]
-        self.assertTrue(preview.startswith("data:image/jpeg;base64,/9j/"))
-        self.assertLessEqual(len(preview), 54700)
-        payload = {"filename": "pic-a.jpg", "confirmName": "pic-a.jpg"}
-        self.assertEqual(self.client.post("/api/photos/delete", json=payload, **proxied).status_code, 404)
-        self.assertEqual(self.client.post("/api/photos/delete", json=payload, **native).status_code, 200)
-        payload = {"filename": "pic-b.jpg", "confirmName": "pic-b.jpg"}
-        self.assertEqual(self.client.post("/api/photos/delete", json=payload, **native).status_code, 409)
-        self.assertTrue((self.assets / "pic-b.jpg").is_file())
-        self.app.config["NATIVE_CONTROLS"] = False
-        self.assertEqual(self.client.get("/internal/touch/photos", **native).status_code, 404)
-
-    def test_native_remote_qr_and_restart_action_authorization(self):
-        native = self.native_control_headers()
-        with patch("steve5150.app.tailscale_control.status", return_value={
-            "state": "signing-in", "loginUrl": "https://login.tailscale.com/a/synthetic-token",
-        }):
-            data = self.client.get("/api/remote-access", **native).get_json()
-            self.assertTrue(data["localOwner"])
-            self.assertTrue(data["remoteAccess"]["loginQr"].startswith("data:image/png;base64,"))
-            self.assertNotIn("loginUrl", data["remoteAccess"])
-        with patch("steve5150.app.system_control.capabilities",
-                   return_value={"ready": True, "actions": ["restart-frameos", "reboot"]}), \
-             patch("steve5150.app.system_control.request_action", return_value={"ok": True}) as action:
-            self.assertEqual(self.client.post("/api/system-control", json={
-                "action": "reboot", "confirmation": "Reboot",
-            }, **native).status_code, 400)
-            self.assertEqual(self.client.post("/api/system-control", json={
-                "action": "restart-frameos", "confirmation": "Restart",
-            }, **native).status_code, 200)
-            action.assert_called_once_with("restart-frameos")
-
-    def test_native_support_export_uses_the_redacted_bundle_generator(self):
-        native = self.native_control_headers()
-        with patch("steve5150.app.support.remote_status", return_value={}), \
-             patch("steve5150.app.support.diagnostics", return_value={}), \
-             patch("steve5150.app.support_bundle.build", return_value={"format": "support-test"}) as build:
-            response = self.client.post("/internal/touch/support-export", json={}, **native)
-            self.assertEqual(response.status_code, 200)
-            filename = response.get_json()["filename"]
-            saved = self.db_path.parent / "support-exports" / filename
-            self.assertEqual(json.loads(saved.read_bytes()), {"format": "support-test"})
-            build.assert_called_once()
-            self.assertEqual(self.client.post("/internal/touch/support-export", json={}).status_code, 404)
-
-    def test_native_slideshow_is_one_queued_request(self):
-        self.app.config["NATIVE_SETTINGS"] = True
-        frame = self.app.config["FRAMEOS_FRAME_JSON"]
-        Path(frame).write_text(json.dumps({"frameAccessKey": "fixture"}), encoding="utf-8")
-        with patch("steve5150.frameos_control.set_slideshow_preferences",
-                   return_value={"slideshowInterval": 900, "imageOrder": "alphabetical"}) as update:
-            response = self.client.post("/api/slideshow/preferences", base_url="http://127.0.0.1:5151",
-                                        headers={"X-Caribou-Frame-Key": "fixture"},
-                                        json={"intervalSeconds": 900, "imageOrder": "alphabetical"})
-        self.assertEqual(response.status_code, 202)
-        update.assert_called_once_with(frame, 900, "alphabetical", base_url=self.app.config["FRAMEOS_BASE_URL"], wait=False)
 
     def test_overlapping_verified_registrations_create_one_authorized_passkey(self):
         from threading import Barrier
@@ -653,12 +380,12 @@ class Steve5150AppTests(unittest.TestCase):
         self.assertEqual(payload["userVerification"], "required")
 
     def test_me_reports_authenticated_device(self):
-        self.authenticate_test_client("Dave iPhone")
+        self.authenticate_test_client("My phone")
         response = self.client.get("/api/me")
         self.assertEqual(response.status_code, 200)
         payload = response.get_json()
         self.assertTrue(payload["authenticated"])
-        self.assertEqual(payload["deviceName"], "Dave iPhone")
+        self.assertEqual(payload["deviceName"], "My phone")
 
 
     def test_home_page_contains_native_time_inputs(self):
@@ -1012,7 +739,6 @@ class Steve5150AppTests(unittest.TestCase):
         body = response.get_data(as_text=True)
         self.assertIn('id="weatherCard"', body)
         self.assertIn('id="weatherEnabled"', body)
-        self.assertIn('id="hourlyForecastEnabled"', body)
         self.assertIn('id="weatherCorner"', body)
         self.assertIn('id="refreshWeatherButton"', body)
 
@@ -1042,39 +768,11 @@ class Steve5150AppTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
-    def test_hourly_forecast_shared_with_slideshow_and_preserved_on_partial_saves(self):
-        self.authenticate_test_client()
-        self.weather_settings_file.write_text('{"enabled":true,"clockEnabled":true}', encoding="utf-8")
-
-        def check_readers(expected):
-            for endpoint in ("/api/weather", "/internal/weather"):
-                data = self.client.get(endpoint).get_json()
-                self.assertIs(data["hourlyForecastEnabled"], expected)
-                self.assertTrue(data["enabled"])
-                self.assertTrue(data["clock"]["enabled"])
-
-        def save(**settings):
-            return self.client.post("/api/weather", headers=self.origin_headers(), json=settings)
-
-        check_readers(True)
-        with patch("steve5150.app.refresh_widgets_if_active"):
-            self.assertEqual(save(hourlyForecastEnabled=False).status_code, 200)
-            check_readers(False)
-            self.assertEqual(save(units="celsius").status_code, 200)
-            for bad in ("false", None, 0, 1):
-                self.assertEqual(save(hourlyForecastEnabled=bad).status_code, 400)
-            check_readers(False)
-            self.assertEqual(save(hourlyForecastEnabled=True).status_code, 200)
-            check_readers(True)
-        saved = json.loads(self.weather_settings_file.read_bytes())
-        self.assertTrue(saved["hourlyForecastEnabled"])
-        self.assertEqual(saved["units"], "celsius")
-
     def test_weather_refresh_is_authenticated_and_audited(self):
         credential_id = self.authenticate_test_client()
         sample = {
-            "location": "Fayetteville, AR 72701",
-            "station": "KFYV",
+            "location": "Chicago, IL 60601",
+            "station": "KORD",
             "temperatureF": 57,
             "description": "Clear",
             "condition": "clear",

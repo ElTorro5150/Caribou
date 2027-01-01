@@ -6,10 +6,10 @@ import socket
 
 HELPER = Path("/usr/local/libexec/steve-system-control.py")
 MARKER = Path("/etc/steve-system-control.json")
-HELPER_SHA256 = "927684f7fad24d4e0751ae788ed4b017a0a6ab3f821ed1f1b76e2bb335b471e8"
+HELPER_SHA256 = "dd0e92e2b8ac285bc54e58f2adcc2ce3619115d9e93a4b31e1bf185d3269deb4"
 BROKER = Path("/usr/local/libexec/steve-system-broker.py")
 SOCKET = Path("/run/steve-system-control.sock")
-BROKER_SHA256 = "99e5516264d2f29faf7892c882848b09a76b4ab0b4766b0c4d952326b51f26bd"
+BROKER_SHA256 = "da49b6895b6f14221cb0aecd19580ab2fee40726520c391039dc305dedfc6738"
 LEGACY_HELPER_SHA256 = "cb9d85cb027d4a133fb31860b2c0d8757e6ac166f7fd07521b070daaadbb3521"
 LEGACY_BROKER_SHA256 = "509d8e657d758ae04b6796e961fd456be5a04f6f069ee3f24c69c8786bf49197"
 LEGACY_ACTIONS = ("restart-frameos", "reboot", "shutdown")

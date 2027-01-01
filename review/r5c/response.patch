@@ -1,0 +1,46 @@
+--- a/frameos/src/frameos/utils/http_client.nim
++++ b/frameos/src/frameos/utils/http_client.nim
+@@ -605,6 +605,7 @@
+ 
+   const
+     RecvChunkBytes = 65536
++    MaxResponseHeaderBytes = 256 * 1024
+     DnsSuccessTtlSeconds = 60.0
+     DnsFailureTtlSeconds = 10.0
+     DnsCacheMaxEntries = 64
+@@ -943,6 +944,8 @@
+         if sizeLine == "\r\n":
+           continue # the CRLF that terminates the previous chunk
+         let chunkSize = parseHexInt(sizeLine.split(';')[0].strip())
++        if chunkSize < 0:
++          raise newException(IOError, "Invalid HTTP chunk size")
+         if chunkSize == 0:
+           # consume optional trailers until the final blank line
+           while true:
+@@ -950,7 +953,7 @@
+             if trailer == "\r\n" or trailer.len == 0:
+               break
+           break
+-        if maxBytes > 0 and received + chunkSize > maxBytes:
++        if maxBytes > 0 and chunkSize > maxBytes - received:
+           raise newException(IOError, &"HTTP response exceeded {maxBytes} bytes")
+         recvExactToSink(chunkSize)
+     elif contentLengthValue.len > 0:
+@@ -1023,6 +1026,7 @@
+       socket.send(request & body)
+ 
+       # Read the status line and headers, skipping any 1xx interim responses.
++      var headerBytes = 0
+       while true:
+         let statusLine = socket.recvLine(timeout = ioTimeoutMs(timeoutMs, deadline))
+         if statusLine.len == 0:
+@@ -1037,6 +1041,9 @@
+           let line = socket.recvLine(timeout = ioTimeoutMs(timeoutMs, deadline))
+           if line == "\r\n" or line.len == 0:
+             break
++          headerBytes += line.len
++          if headerBytes > MaxResponseHeaderBytes:
++            raise newException(IOError, "HTTP response headers exceeded " & $MaxResponseHeaderBytes & " bytes")
+           let colon = line.find(':')
+           if colon > 0:
+             result.headers.add(line[0 ..< colon].strip(), line[colon + 1 .. ^1].strip())

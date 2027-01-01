@@ -1,0 +1,139 @@
+{
+  "tree": "96a9e13a695df894d20e0ebe8ee1a7d16739f37e",
+  "vendor": "20ff82334eb2e634b465da3933e0677bc423603d",
+  "archive_sha256": "08ec297f54dd38fddb07185d28903d9b4a06ff41e35ac253647907dbdec55826",
+  "k10_manifest": "962ead3595e76240342d6cce2e70a5cf3cbe9a55ae6839268738e73178e7d7b3",
+  "trial_manifest": "20c9696c146ae664afe14615ff3100a9253c17b092a2c8d8992837ebe42ac378",
+  "fixes": {
+    "CVE-2025-38472": {
+      "commit": "76179961c423cd698080b5e4d5583cf7f4fcdde9",
+      "fixed_in": "6.6.100",
+      "sha256_patch": "4ceca782019f4517ccb2a4b620f73c5f11ab520778ecf886288693cbea1f50d4",
+      "source": "https://github.com/gregkh/linux/commit/76179961c423cd698080b5e4d5583cf7f4fcdde9",
+      "files": {
+        "include/net/netfilter/nf_conntrack.h": {
+          "before": "5082f3c0c215f5e0563bb2b47e0d7a3f7d52e6236b891dc5259c1f2c788388e7",
+          "after": "345cd5168210c67734d845e043286cc322f9bd28f7d4110682d57a585c14d8f7",
+          "stable_preimage": "4085765c337054b5770043d327653aebb88843db",
+          "stable_postimage": "a2c987289401ee53481d4e09064aea9727d66221",
+          "hunks": 1
+        },
+        "net/netfilter/nf_conntrack_core.c": {
+          "before": "f5e7247075337cc8fdcc178fdf6b65118e19b4326119791bca701a7782c2275e",
+          "after": "996fc850223fb5a84602def01db6e0c7ae62951ee6fc7ee3c285be4c7a86875c",
+          "stable_preimage": "34ad5975fbf3babda40d60f39eff36d945dd3638",
+          "stable_postimage": "0081c1a0d5e56373df5f1a2dc2daf039a661b586",
+          "hunks": 4
+        }
+      }
+    },
+    "CVE-2025-68794": {
+      "commit": "82b60ffbb532d919959702768dca04c3c0500ae5",
+      "fixed_in": "6.6.120",
+      "sha256_patch": "cc5e87d4ba30f4139f8dbb247da2cbc1fc9304c4cd73b4a0d6242ab9891b16b7",
+      "source": "https://github.com/gregkh/linux/commit/82b60ffbb532d919959702768dca04c3c0500ae5",
+      "files": {
+        "fs/iomap/buffered-io.c": {
+          "before": "d16ba604f96be14e5ca5a9d67eff29e86f680d232d87c69767b275459f6af04e",
+          "after": "e2af442a5150156ac82f31278488adbbac59d34554b151b891e6f414b640dc97",
+          "stable_preimage": "7ffdf0d037fae0c58127efff1618891fc32f5e77",
+          "stable_postimage": "13a5f4422c7972d26c53384c6eabdd2efda5872f",
+          "hunks": 1
+        }
+      }
+    },
+    "CVE-2025-71095": {
+      "commit": "4d0ceb7677e1c4616afb96abb4518f70b65abb0d",
+      "fixed_in": "6.6.120",
+      "sha256_patch": "9340cab004d71d9469bedb2757e8c91d7b52099f146fe052b8c63421b9141b66",
+      "source": "https://github.com/gregkh/linux/commit/4d0ceb7677e1c4616afb96abb4518f70b65abb0d",
+      "files": {
+        "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c": {
+          "before": "91a8b99b6edb329488f2367f9124954538854c49572d368bfefa7d9d96cb94eb",
+          "after": "0245ea28d8c61d3e2092e67bd6f0d8850156a14df1c04c1cd7aaed9677f918ba",
+          "stable_preimage": "255c9598867524dd7806ecc87595628a3cc7d0a2",
+          "stable_postimage": "7a8861d77e047b037a4c4bede00cb0656865f233",
+          "hunks": 4
+        }
+      }
+    },
+    "CVE-2026-31649": {
+      "commit": "b7b8012193fd98236d7ae05d4b553f010a77b2ef",
+      "fixed_in": "6.6.135",
+      "sha256_patch": "eacf132c3b4260f996d8dd78ad7bf0c6f4bc171048a8aae8a6bb57f15d17c2ad",
+      "source": "https://github.com/gregkh/linux/commit/b7b8012193fd98236d7ae05d4b553f010a77b2ef",
+      "files": {
+        "drivers/net/ethernet/stmicro/stmmac/chain_mode.c": {
+          "before": "3bd5298fecc0593e3e19c88696c0b3d1d4564f8a940ad1c14340ffb1d2787a89",
+          "after": "34b3a438c8a815e4d12424a92821d63247b5a94a4523468b920cfbe77db5c743",
+          "stable_preimage": "fb55efd52240d066f913028ea0f919b37a68b789",
+          "stable_postimage": "1c01e3c640ceeb42360c78ac79e4bb8cc659378d",
+          "hunks": 2
+        }
+      }
+    },
+    "CVE-2026-143152": {
+      "commit": "897fc9de565494ee25f0c5e780885fe1bafb6c01",
+      "fixed_in": "6.6.164",
+      "sha256_patch": "d537a710bee729403f4188528eec6fa09f0712dba7c176585302e126bc35e31f",
+      "source": "https://github.com/gregkh/linux/commit/897fc9de565494ee25f0c5e780885fe1bafb6c01",
+      "files": {
+        "net/ipv4/tcp_input.c": {
+          "before": "0e6b32f2efbd041364bd838648ae4aa6632aa603f209b31723084724925c1933",
+          "after": "1804ebbf409cfa86a7fb4527a038cb16159a25371a089ca845eb9e57d55b9ced",
+          "stable_preimage": "2efd492f400016800f2cc77619211ee04c86f10a",
+          "stable_postimage": "cb020f26b27dd7e710a8e224eb7a3da07a81c75c",
+          "hunks": 1
+        },
+        "net/ipv4/tcp_ipv4.c": {
+          "before": "3924ea1f62649f68047194e7b8cefbd8ebcb85e89d571cc2950550098d339c2b",
+          "after": "e083b60ed17c1059d626a2d599f00b35f5e61e777414af22aaa8e4e616e4ed00",
+          "stable_preimage": "6eb02702753434c1b283003a16cc138b19049557",
+          "stable_postimage": "59b3e88b5efebe375d171e68fd4b257dda1deb64",
+          "hunks": 1
+        }
+      }
+    }
+  },
+  "dependency_checks": {
+    "include/net/xdp.h": [
+      "MEM_TYPE_XSK_BUFF_POOL",
+      "xdp_return_frame",
+      "struct xdp_rxq_info",
+      "struct xdp_mem_info"
+    ],
+    "include/asm-generic/barrier.h": [
+      "smp_acquire__after_ctrl_dep",
+      "smp_mb__before_atomic"
+    ],
+    "drivers/net/ethernet/stmicro/stmmac/stmmac_main.c": [
+      "struct xdp_frame *xdpf, bool dma_map",
+      "fallthrough;",
+      "MEM_TYPE_XSK_BUFF_POOL",
+      "xdp_return_frame("
+    ],
+    "drivers/net/ethernet/stmicro/stmmac/chain_mode.c": [
+      "nopaged_len",
+      "bmax",
+      "stmmac_prepare_tx_desc("
+    ],
+    "net/ipv4/tcp_input.c": [
+      "TCPHDR_FIN",
+      "TCP_SKB_CB("
+    ],
+    "net/ipv4/tcp_ipv4.c": [
+      "#include <net/tcp.h>",
+      "TCP_SKB_CB("
+    ],
+    "include/net/tcp.h": [
+      "#define TCPHDR_FIN",
+      "TCP_SKB_CB("
+    ],
+    "fs/iomap/buffered-io.c": [
+      "block_size",
+      "block_bits",
+      "plen",
+      "poff"
+    ]
+  }
+}

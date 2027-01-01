@@ -148,6 +148,9 @@ def _digest(parent, name, output=None):
     with _regular(parent, name) as stream:
         before = _identity(stream)
         for block in iter(lambda: stream.read(BLOCK_SIZE), b""):
+            # FrameOS #1041. The renderer selects QOI by signature even on renamed files.
+            if size == 0 and block.startswith(b"qoif"):
+                raise ValueError("Unsupported QOI photo in reset staging")
             if output is not None:
                 output.write(block)
             sha.update(block)

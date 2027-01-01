@@ -135,7 +135,7 @@ class AdapterTests(unittest.TestCase):
         self.location_roundtrip({'id':12345,'label':'Synthetic 90210','latitude':34.0736,'longitude':-118.4004,'timezone':'America/Los_Angeles','country':'US'})
 
     def test_backup_restore_preserves_different_selected_location(self):
-        self.location_roundtrip({'id':67890,'label':'Synthetic 72701','latitude':36.0626,'longitude':-94.1574,'timezone':'America/Chicago','country':'US'})
+        self.location_roundtrip({'id':67890,'label':'Synthetic 60601','latitude':41.8864,'longitude':-87.6186,'timezone':'America/Chicago','country':'US'})
 
     def change_current_data(self):
         self.file('srv/assets/synthetic.jpg',b'new owner picture',uid=1000)

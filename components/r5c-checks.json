@@ -1,0 +1,49 @@
+{
+  "assembly_date": "2026-12-30",
+  "image": {
+    "app_delta_checks": 17,
+    "direct_notice_paths_checked": 503,
+    "independent_whole_build": false,
+    "kernel": "6.6.98-sun60iw2-caribou.k13",
+    "kernel_files": 337,
+    "kernel_member_checks": 674,
+    "kernel_modules": 321,
+    "matter_files_rebuilt_and_compared": 27812,
+    "matter_rebuilt_modules_tgz": "f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127",
+    "matter_release": "49acee8e10bcf201a125",
+    "package_labels_match": 516,
+    "package_status_sha256": "8b980e48736b7056e6024c3729fda3e12effec339bc6807bbcc065ddc89c771d",
+    "production": false,
+    "renderer_elf": "2f582f97f2b7efdb58a6d839f3896d1713beb7bc13f7f556055b2d71912fe305",
+    "rescue_dpkg_status": false,
+    "scope": "Private R5C source to image comparison, offline",
+    "sha256": "b1b5d98a9cd510abadcd5e157b321d438356dadbf58d6cad96441e4851e0b27b",
+    "system_and_seed": "1ef9136e89b2ce2245b4229cf51be103e33655b92a3a39bd756066ffed536775",
+    "web_assets": 107
+  },
+  "kernel": {
+    "build_id": "0004af721d7585c0f3ce3ad1ddb6796f6ca1e295",
+    "compiled": false,
+    "cpio_entries_including_trailer": 446,
+    "early_entries": 17,
+    "export_or_rebuilt_matches": 337,
+    "guest_export_sha256": "579c9dad39d7fddb2dd1bdac93a03fa5b31fcf9ef302b93cba9e68a527922d60",
+    "image": "b1b5d98a9cd510abadcd5e157b321d438356dadbf58d6cad96441e4851e0b27b",
+    "kernel_wrapper_sha256": "e02958afb9eaca4bf351e5245578530eccf555db7a65289a1994d081a0ae8da6",
+    "new_ramdisk_sha256": "3428802f9e1565dca2b46dcbeafafa310af7ea376d717cb1e7f9939bce769273",
+    "old_ramdisk_sha256": "d9e0ee838c856261632cfe038f645a2e96aac9e408a6d337a9870498c4e5152a",
+    "production": false
+  },
+  "mapping": {
+    "early_module_table": 4,
+    "firmware_files": 118,
+    "image": "b1b5d98a9cd510abadcd5e157b321d438356dadbf58d6cad96441e4851e0b27b",
+    "matched_recovery_elf": 2203,
+    "module_count": 321,
+    "package_notices": 516,
+    "panel_entries": 76,
+    "symlinks": 12
+  },
+  "production": false,
+  "source_complete": false
+}

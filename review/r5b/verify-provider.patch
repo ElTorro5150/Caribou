@@ -1,0 +1,26 @@
+--- a/source/image/orange-pi-4-pro/library_profile.py
++++ b/source/image/orange-pi-4-pro/library_profile.py
+@@ -5,10 +5,10 @@
+ import stat
+ 
+ BASE = "opt/caribou-matter/"
+-RELEASE = "13707f1566a322426fc9"
++RELEASE = "49acee8e10bcf201a125"
+ UNIT = "etc/systemd/system/caribou-matter.service"
+ ENABLE = "etc/systemd/system/multi-user.target.wants/caribou-matter.service"
+-MANIFEST = "80c834d0b5959d4af05b58db7ac1ffab627bb80efa754adf20797c33d9cbfcb5"
++MANIFEST = "9223bd846e1a22e17f3df04a28c0d479a3d5e5219092f2e6ca7b9586e3cdee4c"
+ POLICY = "1add59887cf899629d23aa002ac5038106c3ef1c6db25da2042f32b16cd3e264"
+ 
+ 
+--- a/source/image/orange-pi-4-pro/verify-beta-image.py
++++ b/source/image/orange-pi-4-pro/verify-beta-image.py
+@@ -499,7 +499,7 @@
+         require(b"FrameOS admin remains" not in footer and b"Caribou uses FrameOS" in footer,
+                 "Obsolete renderer access instructions")
+         guard_path = board / "library_profile.py"
+-        require(hashlib.sha256(guard_path.read_bytes()).hexdigest() == "552a5223df884905fc4381140ebb31836f0099b30a8901457c030a78fb7fbd91",
++        require(hashlib.sha256(guard_path.read_bytes()).hexdigest() == "e4254db43188179f62793bf748ffe83c312063ed0e95dfc3fec2a2123b4082dc",
+                 "Changed LIBRARY_PROFILE checker")
+         runpy.run_path(str(guard_path))["check_image"](system, recovery)
+         print("OFFLINE_LIBRARY_PROFILE=PASS", flush=True)

@@ -1,0 +1,37 @@
+{
+  "tree": "96a9e13a695df894d20e0ebe8ee1a7d16739f37e",
+  "fixes": {
+    "CVE-2026-46300": {
+      "commit": "78bf6b6bb19541d19fbda6242e7cfe2c682763c0",
+      "sha256_patch": "937307a6e290a031bc17602deff69bd57f4f3508379146eb0f96837ae81e22c9",
+      "path": "net/core/skbuff.c",
+      "before": "05bb2a584759d1e8745549046ddf62beb487b7aef73f696ab0153b337a8eef84",
+      "after": "2ffbd8d92fbe97544c51db6ef62b6c8a6dcd731ab7a125d43f4a3ec517e3f3ca",
+      "stable_postimage": "88e0bf8004bf2499a056ae84536513c1d141c2ab"
+    },
+    "CVE-2026-52910": {
+      "commit": "f8b8f1d4bb76098e87b8269a0631019648330e6d",
+      "sha256_patch": "9bd18ad7020cb93a8fefd35cbe8929466953d6d606536f3bde231adac3332edf",
+      "path": "net/core/filter.c",
+      "before": "5832c7bdc347080fb7bcfd8969f90c1f3ce0b883c0c56bf268eeddd37f1ae887",
+      "after": "6e3e34036d284ef255badce4e53006e56d8c502cc95ce969d0fc98bc1c5fa17b",
+      "stable_postimage": "2922f88311ca66ab642f45584cabc33d8bb162e7"
+    },
+    "CVE-2026-53362": {
+      "commit": "65fb14cbebb0cd0eff903a22d33537ddc8b95769",
+      "sha256_patch": "4de1586bb6b7fe97a0ac4e63b7f97042031d814b995c239aa997e8cc1294324d",
+      "path": "net/ipv6/ip6_output.c",
+      "before": "446c7194f9bbb11e9385da11cf30dffd56ae26df16bb0b88cfc0b6341a918ce4",
+      "after": "c508d4b142795eabba523b11bccb05c283109c882b6dccdadc09893e78075552",
+      "stable_postimage": "9a08ee6f52da0f2c5f2211bd7c1c554099987a21"
+    },
+    "ipv6-followup": {
+      "commit": "36b6bd7282506115260332e281720b0b5d870274",
+      "sha256_patch": "c150ef633ef57171b6a46ad9d20254e55a55c6f7e1968047e2efec347f3cb344",
+      "path": "net/ipv6/ip6_output.c",
+      "before": "c508d4b142795eabba523b11bccb05c283109c882b6dccdadc09893e78075552",
+      "after": "3535209f279c30c5f3aa5ef93b146de23928e231a08ef8a0be8214caebe8dfcf",
+      "stable_postimage": "4b05b714bd84fe83350b8e9ac54952695e97f70b"
+    }
+  }
+}

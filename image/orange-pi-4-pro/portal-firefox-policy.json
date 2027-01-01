@@ -1,0 +1,59 @@
+{
+  "policies": {
+    "PrivateBrowsingModeAvailability": 2,
+    "DisableSecurityBypass": {
+      "InvalidCertificate": true,
+      "SafeBrowsing": true
+    },
+    "DNSOverHTTPS": {"Enabled": false, "Locked": true},
+    "Proxy": {"Mode": "none", "Locked": true},
+    "HttpAllowlist": ["http://network-test.debian.org"],
+    "WebsiteFilter": {"Block": ["file:///*"]},
+    "DisableDeveloperTools": true,
+    "BlockAboutConfig": true,
+    "BlockAboutAddons": true,
+    "BlockAboutProfiles": true,
+    "BlockAboutSupport": true,
+    "DisableSafeMode": true,
+    "DisableProfileImport": true,
+    "DisableProfileRefresh": true,
+    "DisableAccounts": true,
+    "DisableFormHistory": true,
+    "AutofillAddressEnabled": false,
+    "AutofillCreditCardEnabled": false,
+    "PasswordManagerEnabled": false,
+    "OfferToSaveLogins": false,
+    "ExtensionSettings": {"*": {"installation_mode": "blocked"}},
+    "AllowFileSelectionDialogs": false,
+    "DownloadDirectory": "/run/steveos-portal/home/Downloads",
+    "PrintingEnabled": false,
+    "DisableFirefoxScreenshots": true,
+    "DefaultSerialGuardSetting": 2,
+    "Permissions": {
+      "Camera": {"BlockNewRequests": true, "Locked": true},
+      "Microphone": {"BlockNewRequests": true, "Locked": true},
+      "Location": {"BlockNewRequests": true, "Locked": true},
+      "Notifications": {"BlockNewRequests": true, "Locked": true},
+      "Autoplay": {"Default": "block-audio-video", "Locked": true}
+    },
+    "PopupBlocking": {"Default": true, "Locked": true},
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "NewTabPage": false,
+    "SearchSuggestEnabled": false,
+    "NetworkPrediction": false,
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "HardwareAcceleration": false,
+    "Preferences": {
+      "browser.aboutwelcome.enabled": {"Value": false, "Status": "locked"},
+      "browser.urlbar.trimURLs": {"Value": false, "Status": "locked"},
+      "browser.urlbar.trimHttps": {"Value": false, "Status": "locked"},
+      "dom.disable_open_during_load": {"Value": true, "Status": "locked"},
+      "media.peerconnection.enabled": {"Value": false, "Status": "locked"},
+      "network.http.http3.enable": {"Value": false, "Status": "locked"},
+      "security.insecure_connection_text.pbmode.enabled": {"Value": true, "Status": "locked"}
+    }
+  }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Wait briefly for the Caribou boot display
+DefaultDependencies=no
+After=local-fs.target systemd-modules-load.service systemd-udev-trigger.service
+Before=caribou-startup-splash.service steveos-owner-setup.service steveos-frameos-smoke.service steve-touch-wake.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/caribou-display-ready.py
+TimeoutStartSec=14
+RemainAfterExit=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes

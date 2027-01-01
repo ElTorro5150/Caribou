@@ -56,7 +56,7 @@ def install(root, source):
     from datetime import datetime, timezone
 
     root = Path(root)
-    shell = root / 'home/steve/.bashrc'
+    shell = root / 'home/admin/.bashrc'
     old = shell.read_bytes()
     if shell.is_symlink() or not shell.is_file():
         raise ValueError('Expected the Caribou owner Bash startup file')

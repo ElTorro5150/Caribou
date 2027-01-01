@@ -153,6 +153,41 @@ select {
   font-size: 18px;
 }
 
+.updatePanel {
+  padding: 16px;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  background: #111827;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.updateHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.updateHeading h3 { margin: 0; font-size: 18px; }
+#updatesBadge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #334155;
+  font-size: 14px;
+}
+.updatePanel.attention { border-color: #fb923c; background: #231c1b; }
+.updatePanel.attention #updatesBadge { color: #111827; background: #fdba74; }
+.updatePanel dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.updatePanel dt { color: #cbd5e1; font-size: 14px; }
+.updatePanel dd { margin: 3px 0 0; font-weight: 700; }
+.updatePanel p { margin: 10px 0 0; }
+.updatePanel .fineprint { padding-top: 12px; border-top: 1px solid #475569; }
+
 .toggleRow {
   display: flex;
   align-items: center;

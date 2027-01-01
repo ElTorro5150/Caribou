@@ -12,7 +12,7 @@ WEATHER = Path("/var/lib/steveos-weather")
 
 
 def transaction(checkpoint, *, photos=PHOTOS, settings=SETTINGS, weather=WEATHER):
-    owner = pwd.getpwnam("steve")
+    owner = pwd.getpwnam("admin")
     return Transaction(
         {"photos": photos, "settings": settings},
         checkpoint,

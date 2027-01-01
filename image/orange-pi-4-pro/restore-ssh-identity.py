@@ -12,7 +12,10 @@ import tempfile
 
 KEY_TYPES = ("ed25519", "ecdsa", "rsa")
 KEYS = tuple(f"ssh_host_{kind}_key" for kind in KEY_TYPES)
+# Stable wire name in private exports, including existing Beta 3 archives.
+# Never use this member name as an on-device path.
 AUTHORIZED = "home/steve/.ssh/authorized_keys"
+ADMIN_HOME = Path("home/admin")
 WIFI = "etc/NetworkManager/system-connections/steveos-owner-wifi.nmconnection"
 CA_DIRECTORY = Path("var/lib/steveos-caddy/caddy/pki/authorities/local")
 CA_NAMES = ("root.crt", "root.key", "intermediate.crt", "intermediate.key")
@@ -39,6 +42,30 @@ def trusted_directory(path):
     info = path.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
         raise ValueError(f"Unsafe identity path: {path}")
+
+
+def owner_authorized(root, uid, gid, *, create=False):
+    """Resolve the fixed on-device destination independently of the archive."""
+    trusted_directory(root / "home")
+    home = root / ADMIN_HOME
+    info = home.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != uid or info.st_mode & 0o022:
+        raise ValueError("Unexpected Caribou administrator home")
+    directory = home / ".ssh"
+    if not directory.exists() and not directory.is_symlink() and create:
+        directory.mkdir(mode=0o700)
+        os.chown(directory, uid, gid)
+    if directory.exists() or directory.is_symlink():
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != uid or info.st_mode & 0o077:
+            raise ValueError("Unsafe authorized keys directory")
+    authorized = directory / "authorized_keys"
+    if authorized.exists() or authorized.is_symlink():
+        info = authorized.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid not in (0, uid)
+                or info.st_nlink != 1 or info.st_mode & 0o022):
+            raise ValueError("Unsafe authorized keys file")
+    return authorized
 
 
 def certificate_target(data, root):
@@ -164,20 +191,7 @@ def restore(bundle, root, uid, gid):
         if target.is_symlink() or (target.exists() and target.read_bytes() != contents):
             raise ValueError(f"Refusing to replace existing SSH identity: {target.name}")
 
-    home = root / "home/steve"
-    home_info = home.lstat()
-    if not stat.S_ISDIR(home_info.st_mode) or home_info.st_uid != uid:
-        raise ValueError("Unexpected SteveOS owner home")
-    owner_ssh = home / ".ssh"
-    if not owner_ssh.exists() and not owner_ssh.is_symlink():
-        owner_ssh.mkdir(mode=0o700)
-        os.chown(owner_ssh, uid, gid)
-    owner_info = owner_ssh.lstat()
-    if not stat.S_ISDIR(owner_info.st_mode) or owner_info.st_uid != uid or owner_info.st_mode & 0o077:
-        raise ValueError("Unsafe authorized keys directory")
-    authorized = root / AUTHORIZED
-    if authorized.is_symlink() or (authorized.exists() and not authorized.is_file()):
-        raise ValueError("Unsafe authorized keys file")
+    authorized = owner_authorized(root, uid, gid, create=True)
     lines = authorized.read_bytes().splitlines() if authorized.exists() else []
     for line in data[AUTHORIZED].splitlines():
         if line and line not in lines:
@@ -207,5 +221,5 @@ def restore(bundle, root, uid, gid):
 if __name__ == "__main__":
     pending = Path("/var/lib/steveos/ssh-identity-restore/identity.tar")
     if pending.exists() or pending.is_symlink():
-        owner = pwd.getpwnam("steve")
+        owner = pwd.getpwnam("admin")
         restore(pending, Path("/"), owner.pw_uid, owner.pw_gid)

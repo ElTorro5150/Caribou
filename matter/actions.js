@@ -6,7 +6,7 @@ import {BridgedDeviceBasicInformationServer} from '@matter/main/behaviors/bridge
 import {OnOffServer} from '@matter/main/behaviors/on-off';
 import {createHash,randomUUID} from 'node:crypto';
 import {readFileSync,existsSync,writeFileSync,rmSync,renameSync,lstatSync} from 'node:fs';
-import {join} from 'node:path';
+import {dirname,join} from 'node:path';
 
 export const labels={weather:'Lou Weather',calendar:'Lou Calendar',cowbell:'More Cowbell'};
 const defaults={screen:'Caribou Screen',...labels,extras:'Lou Extras'};
@@ -22,11 +22,21 @@ function unique(names){
   const folded=Object.values(names).map(n=>n.normalize('NFKC').toUpperCase().replace(/\s/gu,''));
   return new Set(folded).size===folded.length;
 }
+// Only display preferences participate in owner backups. Keep the original
+// Beta 2 file as a read fallback until a new edit or restore supersedes it.
+function labelFile(dir){
+  const prefs=process.env.CARIBOU_PREFERENCES_DIR;
+  return prefs ? join(prefs,'matter_labels.json') : join(dir,'labels.json');
+}
 function overrides(dir){
-  const file=join(dir,'labels.json');
-  const stat=lstatSync(file,{throwIfNoEntry:false});
+  let file=labelFile(dir);
+  let stat=lstatSync(file,{throwIfNoEntry:false});
+  if(!stat && process.env.CARIBOU_PREFERENCES_DIR){
+    file=join(dir,'labels.json');
+    stat=lstatSync(file,{throwIfNoEntry:false});
+  }
   if(!stat) return {};
-  if(!stat.isFile() || stat.size>2048) throw Error('Invalid label file');
+  if(!stat.isFile() || stat.nlink!==1 || stat.size>2048) throw Error('Invalid label file');
   const saved=JSON.parse(readFileSync(file,'utf8'));
   if(!saved || typeof saved!=='object' || Array.isArray(saved) ||
      !Object.entries(saved).every(([k,v])=>Object.hasOwn(defaults,k) && cleanName(v)===v) ||
@@ -58,7 +68,8 @@ export async function deviceNames(dir,op,nodes){
   if(!name) return fail('Use 1 to 32 UTF-8 bytes of text.');
   const next={...current,[key]:name};
   if(!unique(next)) return fail('That name is already in use.');
-  const temp=join(dir,'.labels-'+randomUUID());
+  const file=labelFile(dir);
+  const temp=join(dirname(file),'.labels-'+randomUUID());
   const undo=[];
   try{
     writeFileSync(temp,JSON.stringify({...saved,[key]:name})+'\n',{flag:'wx',mode:0o600,flush:true});
@@ -70,7 +81,7 @@ export async function deviceNames(dir,op,nodes){
       await ep.set({[cluster]:{nodeLabel:name}});
       undo.push(()=>ep.set({[cluster]:{nodeLabel:before}}));
     }
-    renameSync(temp,join(dir,'labels.json'));
+    renameSync(temp,file);
     return {labels:next};
   }catch{
     await Promise.allSettled(undo.map(restore=>restore()));

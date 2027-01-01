@@ -8,8 +8,8 @@ from unittest.mock import patch
 from steve5150 import weather
 
 
-US = {"id": 1, "label": "Selected US city", "latitude": 36.06258,
-      "longitude": -94.15743, "timezone": "America/Chicago", "country": "US"}
+US = {"id": 1, "label": "Selected US city", "latitude": 41.88640,
+      "longitude": -87.61860, "timezone": "America/Chicago", "country": "US"}
 FOREIGN = {"id": 2, "label": "London", "latitude": 51.5,
            "longitude": -0.12, "timezone": "Europe/London", "country": "GB"}
 
@@ -18,7 +18,7 @@ class WeatherSource(unittest.TestCase):
     def test_selected_us_city_uses_its_coordinates_and_real_station(self):
         responses = [
             {"properties": {"observationStations": "https://api.weather.gov/gridpoints/TSA/1,1/stations"}},
-            {"features": [{"properties": {"stationIdentifier": "KFYV", "name": "Drake Field"}}]},
+            {"features": [{"properties": {"stationIdentifier": "KORD", "name": "O Hare"}}]},
             {"properties": {"temperature": {"value": 20}, "textDescription": "Clear",
                             "timestamp": "2026-10-24T15:00:00Z"}},
         ]
@@ -26,15 +26,15 @@ class WeatherSource(unittest.TestCase):
             path = Path(temp)/'weather.json'
             result = weather.refresh_weather(path, weather.WeatherSettings(location=US))
             self.assertEqual(request.call_args_list[0].args[0],
-                             'https://api.weather.gov/points/36.0626,-94.1574')
+                             'https://api.weather.gov/points/41.8864,-87.6186')
             self.assertEqual(result['temperatureF'], 68)
-            self.assertEqual(result['station'], 'KFYV')
+            self.assertEqual(result['station'], 'KORD')
             self.assertEqual((result['latitude'], result['longitude']),
                              (US['latitude'], US['longitude']))
             self.assertEqual(result['location'], US['label'])
             self.assertEqual(json.loads(path.read_text())['source'], 'National Weather Service')
             self.assertEqual(weather.api_payload(weather.WeatherSettings(location=US), result)['sourceLabel'],
-                             'Drake Field · KFYV')
+                             'O Hare · KORD')
 
     def test_unavailable_us_observations_use_honestly_labeled_fallback(self):
         fallback = {'source': 'Open-Meteo', 'latitude': US['latitude'],

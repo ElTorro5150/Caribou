@@ -68,13 +68,23 @@ def plan(sizes):
     return parts
 
 
-def mbr(base, parts):
+def mbr(base, parts, boot_uuid):
     if len(base) != SECTOR or base[510:] != IMAGE_SIGNATURE:
         raise ValueError("Expected a bootable MBR from the reviewed base")
     status, _, kind, _, start, _ = PART.unpack_from(base, 446)
     if status not in (0, 128) or kind != 0x83 or start * SECTOR != BOOT_OFFSET or any(base[462:510]):
         raise ValueError("Unexpected source partition table")
+    if len(boot_uuid) != 16 or not any(boot_uuid):
+        raise ValueError("Expected a nonzero boot filesystem UUID")
+    # Each build formats a fresh boot filesystem. Derive its MBR disk signature
+    # here so different builds do not inherit the same PARTUUIDs from the base.
+    digest = hashlib.sha256(b"Caribou SD MBR v1\x00" + boot_uuid).digest()
+    disk_id = int.from_bytes(digest[:4], "little")
+    base_id = int.from_bytes(base[440:444], "little")
+    while disk_id in (0, 0xffffffff, base_id):
+        disk_id = (disk_id + 1) & 0xffffffff
     result = bytearray(base)
+    struct.pack_into("<I", result, 440, disk_id)
     for index, (offset, size) in enumerate(parts):
         PART.pack_into(result, 446 + index * PART.size, status if index == 0 else 0,
                        CHS, 0x83, CHS, offset // SECTOR, size // SECTOR)
@@ -87,7 +97,8 @@ def assemble(base, expected_base, partitions, output):
         raise ValueError("Missing source boot area")
     sizes = [regular(path) for path in partitions]
     parts = plan(sizes)
-    if len({ext4_uuid(path) for path in partitions}) != 3:
+    uuids = [ext4_uuid(path) for path in partitions]
+    if len(set(uuids)) != 3:
         raise ValueError("The partition filesystems must have distinct UUIDs")
     with base.open("rb") as source:
         prefix = source.read(BOOT_OFFSET)
@@ -98,7 +109,7 @@ def assemble(base, expected_base, partitions, output):
             digest.update(block)
         if source.read(1) or digest.hexdigest() != expected_base:
             raise ValueError("Source image failed SHA-256 verification")
-    first_sector = mbr(prefix[:SECTOR], parts)
+    first_sector = mbr(prefix[:SECTOR], parts, uuids[0])
     expected_prefix = hashlib.sha256(first_sector + prefix[SECTOR:]).hexdigest()
     fingerprints = []
     created = False

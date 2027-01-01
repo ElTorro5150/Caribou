@@ -1,0 +1,22 @@
+{
+  "package": "https://registry.npmjs.org/monaco-editor/-/monaco-editor-0.43.0.tgz",
+  "integrity": "sha512-cnoqwQi/9fml2Szamv1XbSJieGJ1Dc8tENVMD26Kcfl7xGQWp7OBKMjlwKVGYFJ3/AXJjSOGvcqK7Ry/j9BM1Q==",
+  "sha256": "b85633cc041ebc9aed1ad9678f8b50fe6a7078460a5909d78361903ecd7128fe",
+  "asset": "assets/compiled/frame_web/static/asset-5T574S7B.ttf",
+  "asset_sha256": "8b349ebca35dda64fb587658b26e17cc34c6c1d934fc509bef044e6edb89db49",
+  "sources": [
+    "package/dev/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+    "package/esm/vs/base/browser/ui/codicons/codicon/codicon.ttf",
+    "package/min/vs/base/browser/ui/codicons/codicon/codicon.ttf"
+  ],
+  "notices": [
+    {
+      "name": "package/LICENSE",
+      "sha256": "33e4ff1a06ef62ba21788ea162564ee8165269a24a9ce6ef301837447eab0ac6"
+    },
+    {
+      "name": "package/ThirdPartyNotices.txt",
+      "sha256": "790537262fc78a764e121e6b92b959bcd3f5c310b47d9d9b9e92e17fe0af5336"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "scope": "External TUN only, independent of the 23-step network candidate. Backport for review. No published 6.6 fixed span in the cited records.",
+  "export_sha256": "5192874031c62957695a27f3f0a158ee3f9eb9b056b33f279dd21857e6d1e208",
+  "tun_ko": "e1a2bb104e12658818430821231c275559dbd61070b6214e52801a7e5ae74ca4",
+  "symvers": "0798a46bb71d9d04709ed88fd523fd0cc5dd849475947dd6d4634bf607290cc6",
+  "original": "7d9cc346e622ba475f59a8c9e6caaf4dd264940aeceac2edc52b362067e16b94",
+  "adapted": "1cc116c04dd904192be60bf353dce11d544677cd800275d8ce3b273b63cb0c55",
+  "steps": [
+    {
+      "id": "CVE-2026-157716",
+      "stable": "https://git.kernel.org/stable/c/2b1f36b8bcdc0210df9011460ae5fec5263c4596",
+      "title": "tun: clamp zero-copy copylen to remaining payload length",
+      "record_sha256": "db6f0e5dc7c880e64c78ddf9aa10366d130b4f5a2831dd63fc5c9445d56ac936",
+      "upstream_patch_sha256": "a0dc3054838f37c7211ecf84b30b13c6d90be6613c343045ba66a7a18d4a567a",
+      "file": "01-CVE-2026-157716.patch",
+      "trial_patch_sha256": "308c8103e71252f59e5ae73c886cdfd7e7928cccead9301a41af8ee38b39cea4",
+      "input_sha256": "1cc116c04dd904192be60bf353dce11d544677cd800275d8ce3b273b63cb0c55",
+      "result_sha256": "7c899b561606178a56ab4fd788f9360dbc1563d0c6826f14a3cc71569a147cf4"
+    },
+    {
+      "id": "CVE-2026-157725",
+      "stable": "https://git.kernel.org/stable/c/2c6a9e943e85cad366e00486e26f6d1142f4b23f",
+      "title": "tun: disallow CAIF and InfiniBand link types in TUNSETLINK",
+      "record_sha256": "6d1c288d709685d88fdca1c776f9caa599a555fc50930d14366b6b8dc6250ec0",
+      "upstream_patch_sha256": "e32a6d91f877623f2056a7eee34b84dc9db24ff24c9f168f21825f60d11b7f8c",
+      "file": "02-CVE-2026-157725.patch",
+      "trial_patch_sha256": "4d4327242b07fccc00604f14286a7c91abc80f4a4022e85a66c898a37385ac84",
+      "input_sha256": "7c899b561606178a56ab4fd788f9360dbc1563d0c6826f14a3cc71569a147cf4",
+      "result_sha256": "e9b61726fb5a50d65d860de78fa3329f7d19ea96828fc555837d61d46f36742b"
+    },
+    {
+      "id": "CVE-2026-157825",
+      "stable": "https://git.kernel.org/stable/c/7fddebd33df1b0b7a747efe3c42a1282e7afa2b1",
+      "title": "tun: reject iterators that are not user backed in NAPI frags mode",
+      "record_sha256": "6e8eaa528bc3643591c7012c95332989ee3dc6b67b81055ff91a0c6c4143497b",
+      "upstream_patch_sha256": "940a928f8de312b797f6136714cc2777187f8bb46109d2e9173cf7d57fd1ac44",
+      "file": "03-CVE-2026-157825.patch",
+      "trial_patch_sha256": "5f826cbf5eae7bdb5e3cab0bc2a67a08c6170ed8d0c77d50958672cf6b8003e5",
+      "input_sha256": "e9b61726fb5a50d65d860de78fa3329f7d19ea96828fc555837d61d46f36742b",
+      "result_sha256": "56510aff0e85cff1480fc8a51554ccdd116e3dd5d3494b7a42dc1280bde6abb9"
+    }
+  ]
+}

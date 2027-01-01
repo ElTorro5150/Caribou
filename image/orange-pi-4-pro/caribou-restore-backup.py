@@ -15,38 +15,41 @@ HERE = Path(__file__).resolve().parent
 # Python isolated mode excludes the script directory. Add only the installed helper directory.
 sys.path.insert(0, str(HERE))
 from restore_transaction import Transaction
-from bundle import limit, tar_preflight
+from bundle import local_limit, tar_preflight
 
 STATE = Path("/var/lib/steveos-ssmp")
 PHOTOS = Path("/var/lib/steveos-frameos-smoke/assets")
 WEATHER = Path("/var/lib/steveos-weather")
 PRIVATE = Path("/var/lib/caribou-restore")
-DB = "database/steve5150.sqlite3"
-SETTINGS = {"settings/display_schedule.json", "settings/weather_settings.json", "settings/startup_splash.json"}
+PREFERENCES = {"settings/slideshow.json", "settings/wifi_strength.json", "settings/matter_labels.json"}
+SETTINGS = PREFERENCES | {"settings/display_schedule.json", "settings/weather_settings.json", "settings/startup_splash.json"}
 MAX_ARCHIVE = 9 * 1024**3
 
 
 def plan(archive, extracted, schedule):
     tar_preflight(archive, local_snapshot=True)
-    # Verify checksums and the archive database, which is kept in staging only.
+    # Check every checksum. Never extract or open the discarded authentication database.
     backup = runpy.run_path(str(HERE.parent / "steve-backup.py"))
-    backup["verify"](archive, extracted)
+    backup["verify"](archive, extracted, frame_data_only=True)
     changes = {}
     for file in extracted.rglob("*"):
         if not file.is_file():
             continue
         name = file.relative_to(extracted).as_posix()
-        if name == DB or name == DB + "-wal" or name == DB + "-shm":
-            continue
+        if name.startswith("database/"):
+            raise ValueError("unexpected staged database")
         # Older snapshots also contain disposable render caches. Verify them
         # with the rest of the archive, but never write them to owner storage.
         if backup["orange_pi_generated"](name):
             continue
         if not name.startswith("photos/") and name not in SETTINGS:
             raise ValueError("Unexpected Orange Pi restore file")
-        if file.stat().st_size > limit(name):
+        if file.stat().st_size > local_limit(name):
             raise ValueError("Oversized restore file")
-        if name in SETTINGS:
+        if name in PREFERENCES:
+            value = json.loads(file.read_text(encoding="utf-8"), object_pairs_hook=backup["unique_fields"])
+            changes[name] = backup["preference"](name, value)
+        elif name in SETTINGS:
             value = json.loads(file.read_text(encoding="utf-8"))
             if not isinstance(value, dict):
                 raise ValueError("Invalid saved settings")
@@ -54,6 +57,11 @@ def plan(archive, extracted, schedule):
                 value["timezone"] = json.loads(schedule.read_text(encoding="utf-8"))["timezone"]
             changes[name] = json.dumps(value).encode("utf-8")
         else:
+            # Check in verified staging, before committing any settings or photos.
+            # FrameOS #1041. A misleading .jpg extension must not admit QOI data.
+            with file.open("rb") as source:
+                if source.read(4) == b"qoif":
+                    raise ValueError("Unsupported QOI photo in backup")
             changes[name] = file
     if not changes:
         raise ValueError("Empty restore")
@@ -114,9 +122,9 @@ def run():
         return
     result = PRIVATE / "result"
     if checkpoint.exists() and (checkpoint / "journal.json").is_file():
-        owner = pwd.getpwnam("steve")
+        owner = pwd.getpwnam("admin")
         txn = Transaction({"photos": PHOTOS, "settings": STATE}, checkpoint,
-                          owner_uid=owner.pw_uid, owner_gid=owner.pw_gid, weather_root=WEATHER)
+                          owner_uid=owner.pw_uid, owner_gid=owner.pw_gid, weather_root=WEATHER, frame_root=PHOTOS.parent)
         try:
             phase = txn.load()["phase"]
             txn.recover()
@@ -133,7 +141,7 @@ def run():
     checkpoint.mkdir(mode=0o700)
     txn = None
     try:
-        owner = pwd.getpwnam("steve")
+        owner = pwd.getpwnam("admin")
         archive = checkpoint / "backup.tar"
         copy_archive(json.loads(job.read_text(encoding="ascii")), archive, owner.pw_uid)
         # The backup verifier confines extraction to /tmp. PrivateTmp isolates this service's sandbox.
@@ -141,7 +149,7 @@ def run():
         with tempfile.TemporaryDirectory(prefix="caribou-restore-", dir="/tmp") as work:
             changes = plan(archive, Path(work) / "data", STATE / "display_schedule.json")
             txn = Transaction({"photos": PHOTOS, "settings": STATE}, checkpoint,
-                              owner_uid=owner.pw_uid, owner_gid=owner.pw_gid, weather_root=WEATHER)
+                              owner_uid=owner.pw_uid, owner_gid=owner.pw_gid, weather_root=WEATHER, frame_root=PHOTOS.parent)
             txn.prepare(changes)
         txn.apply()
         result.write_text("Backup restored.", encoding="ascii")

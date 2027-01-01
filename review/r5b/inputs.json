@@ -1,0 +1,12 @@
+{
+  "base_disk": "5ff1897faf08207302900ab105ca0ec44c8142e8191679e83899d48e4c19f4c0",
+  "base_source": "bf335e7c263ce7b2f3572c40b36a58214b139bbe0ca27a2210f0e46f4907908e",
+  "kernel": "0fd57a843cfc4714a91d45504c8879f5247d08f9910a0495a67134246e4a56d1",
+  "kernel_handoff": "3c2cc2e5f1db972f796c19b3cb32ee7d99048b8a74e0c85a5e7fc532ae5308f2",
+  "matter_modules": "f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127",
+  "matter_release": "49acee8e10bcf201a125",
+  "monitor_profile": "6a2c34cae81ca7024e80d7f11c7957e476a5aad380fe32bddefa0d80f930e58f",
+  "production": false,
+  "series": "08c0046c800566d8adca3acea829d238ecb889a9a23a83f10829e9047e1d89bc",
+  "software": "24f400bf1934ba158b50dffc70c49ac4132e7bb97dba5b3eea1ab5a8e7d09647"
+}

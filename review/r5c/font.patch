@@ -1,0 +1,41 @@
+--- a/pixie/fontformats/opentype.nim
++++ b/pixie/fontformats/opentype.nim
+@@ -452,9 +452,11 @@
+ 
+ when defined(release):
+   {.push checks: off.}
+ 
+-const maxCompositeGlyphRecursion = 64
++const
++  maxCompositeGlyphRecursion* = 8
++  maxCompositeGlyphComponents = 256
+ 
+ template eofCheck(buf: string, readTo: int) =
+   if readTo > buf.len:
+     raise newException(PixieError, "Unexpected error reading font data, EOF")
+@@ -2699,18 +2701,25 @@
+         result.quadraticCurveTo(curr.x, curr.y, next2.x, next2.y)
+ 
+     result.closePath()
+ 
++var glyphComponents {.threadvar.}: int
++
+ proc parseCompositeGlyph(
+   opentype: OpenType, offset, recursionDepth: int
+ ): Path =
+   result = newPath()
++  if recursionDepth == 0:
++    glyphComponents = 0
+ 
+   var
+     i = offset
+     moreComponents = true
+   while moreComponents:
+     opentype.buf.eofCheck(i + 4)
++    inc glyphComponents
++    if glyphComponents > maxCompositeGlyphComponents:
++      raise newException(PixieError, "Invalid composite glyph, too many components")
+ 
+     let flags = opentype.buf.readUint16(i + 0).swap()
+ 
+     i += 2

@@ -1,12 +1,22 @@
 [Unit]
-Description=SteveOS Chromium and touch keyboard
+Description=Caribou Firefox ESR and touch keyboard
 ConditionPathExists=/run/steveos-portal/display-claimed
+ConditionPathExists=/run/steveos-portal/firewall-created
+ConditionPathExists=/run/steveos-portal/routing-created
+ConditionPathExists=/etc/firefox/policies/policies.json
+ConditionPathExists=/usr/share/firefox-esr/distribution/policies.json
 
 [Service]
 Type=simple
 User=steve-portal
 Group=steve-portal
 Environment=DISPLAY=:89
+Environment=GDK_BACKEND=x11
+Environment=MOZ_ENABLE_WAYLAND=0
+Environment=MOZ_USE_XINPUT2=1
+Environment=MOZ_CRASHREPORTER_DISABLE=1
+UMask=0077
+LimitCORE=0
 Environment=XAUTHORITY=/run/steveos-portal/Xauthority
 Environment=HOME=/run/steveos-portal/home
 Environment=XDG_RUNTIME_DIR=/run/steveos-portal/home
@@ -20,7 +30,10 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 ReadWritePaths=/run/steveos-portal/home
-InaccessiblePaths=-/run/dbus/system_bus_socket -/run/systemd/resolve
+ReadOnlyPaths=/run/steveos-portal/home/Downloads
+InaccessiblePaths=-/run/dbus/system_bus_socket -/run/systemd/resolve -/opt/steveos -/var/lib/steveos -/media -/mnt -/srv
+PrivateDevices=yes
+ProtectProc=invisible
 BindReadOnlyPaths=/run/steveos-portal/resolv.conf:/etc/resolv.conf
 BindReadOnlyPaths=/run/steveos-portal/nsswitch.conf:/etc/nsswitch.conf
 TimeoutStopSec=7

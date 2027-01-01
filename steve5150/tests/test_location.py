@@ -17,7 +17,7 @@ class LocationApiTests(unittest.TestCase):
     origin_headers = app_tests.Steve5150AppTests.origin_headers
     def test_selected_postal_search_text_persists_with_preferences(self):
         self.authenticate_test_client()
-        for query in ('90210','72701','London'):
+        for query in ('90210','60601','London'):
             with self.subTest(query=query),patch('steve5150.app.resolve_location',return_value=LONDON):
                 response=self.client.post('/api/weather',headers=self.origin_headers(),json={'locationId':2643743,'locationQuery':query,'enabled':True})
                 self.assertEqual(response.status_code,200)
@@ -132,7 +132,7 @@ class LocationApiTests(unittest.TestCase):
     def test_stale_cache_does_not_show_old_location(self):
         self.authenticate_test_client()
         weather.save_settings(self.app.config["WEATHER_SETTINGS_FILE"],weather.WeatherSettings(location=LONDON))
-        Path(self.app.config["WEATHER_CACHE_FILE"]).write_text(json.dumps({"latitude":36.0626,"longitude":-94.1574,"temperatureF":70}))
+        Path(self.app.config["WEATHER_CACHE_FILE"]).write_text(json.dumps({"latitude":41.8864,"longitude":-87.6186,"temperatureF":70}))
         self.assertIsNone(self.client.get("/api/weather").get_json()["weather"])
 
 class LocationLogicTests(unittest.TestCase):

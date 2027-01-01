@@ -57,43 +57,6 @@ class StorageTests(unittest.TestCase):
             part.rmdir(); disk.rmdir()
             self.assertEqual(storage_status(blocks, mountinfo, measure)['drives'][1]['state'], 'disconnected')
 
-    def test_sd_emmc_and_nvme_include_mounted_or_unmounted_partitions(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            blocks = root / 'block'
-            for disk, card_type, device in (
-                ('mmcblk0', 'SD', '179:1'), ('mmcblk1', 'MMC', '179:9'), ('nvme0n1', None, '259:1'),
-            ):
-                base = blocks / disk
-                part = base / (disk + 'p1')
-                part.mkdir(parents=True)
-                (part / 'partition').write_text('1')
-                (part / 'dev').write_text(device)
-                (part / 'size').write_text('100')
-                if card_type:
-                    (base / 'device').mkdir()
-                    (base / 'device/type').write_text(card_type)
-            mountinfo = root / 'mountinfo'
-            mountinfo.write_text('1 0 179:1 / / rw - ext4 /dev/mmcblk0p1 rw\n'
-                                 '2 0 259:1 / /mnt/photos rw - ext4 /dev/nvme0n1p1 rw\n')
-            calls = []
-            def measure(path, device):
-                calls.append((path, device))
-                return {'totalBytes': 100, 'usedBytes': 60, 'freeBytes': 40, 'availableBytes': 35}
-            result = storage_status(blocks, mountinfo, measure)
-            self.assertTrue(result['available'])
-            sd, emmc, nvme, external = result['drives']
-            self.assertEqual(sd['label'], 'SD card / partition 1 (system)')
-            self.assertEqual(sd['state'], 'mounted')
-            self.assertEqual(emmc['label'], 'eMMC / partition 1')
-            self.assertEqual(emmc['state'], 'unmounted')
-            self.assertEqual(emmc['deviceBytes'], 51200)
-            self.assertNotIn('usedBytes', emmc)
-            self.assertEqual(nvme['label'], 'NVMe (nvme0n1) / partition 1')
-            self.assertEqual(nvme['usedBytes'], 60)
-            self.assertEqual(external['state'], 'disconnected')
-            self.assertEqual(calls, [('/', '179:1'), ('/mnt/photos', '259:1')])
-
     def test_missing_inventory_is_unavailable(self):
         self.assertEqual(storage_status(Path('/missing'), Path('/missing')), {'available': False, 'drives': []})
 

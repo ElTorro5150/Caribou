@@ -60,7 +60,7 @@ def main() -> int:
         password = sys.stdin.readline(65).strip()
         if not re.fullmatch(r"[A-Za-z0-9]{24}", password):
             return 2
-        print(json.dumps(qr_matrix(f"WIFI:T:WPA;S:Steve-Upload-Test;P:{password};;")))
+        print(json.dumps(qr_matrix(f"WIFI:T:WPA;S:Caribou-Upload;P:{password};;")))
         return 0
     db.init_db(args.db)
 

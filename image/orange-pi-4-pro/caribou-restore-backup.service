@@ -14,5 +14,5 @@ PrivateTmp=yes
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
-ReadWritePaths=/var/lib/steveos-ssmp /var/lib/steveos-weather /var/lib/steveos-frameos-smoke/assets
+ReadWritePaths=/var/lib/steveos-ssmp /var/lib/steveos-weather /var/lib/steveos-frameos-smoke/assets /var/lib/steveos-frameos-smoke
 TimeoutStartSec=infinity

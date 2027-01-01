@@ -23,6 +23,13 @@ def pack(output, runtime, modules=None):
     if modules is None:
         with tarfile.open(target,"w:gz") as archive:
             archive.add(HERE/"node_modules",arcname="node_modules")
+    elif sha(modules)=="f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127":
+        # The Caribou SQLite-hardened 0.18.2 tar contains node_modules only. Pin its matching package and lock independently.
+        if sha(HERE/"package-lock.json")!="91a85f1b559b5dd06bcc8acf9196d403b556c62a159fb2870fe5b129fffc8029" or sha(HERE/"package.json")!="38972a654033957fa18306e96f42b3d16359e78dc9dc4142c42bd689b1b1cf56":
+            raise ValueError("Unexpected package or lock for the reviewed Matter archive")
+        shutil.copyfile(modules,target)
+        if sha(target)!="f0e86f640b6500a75a747bf96d76c9556da7b3970480dde12f9ae38fac9a9127":
+            raise ValueError("Matter archive changed during copy")
     else:
         # Reuse the exact dependencies exercised during the first Google Home trial.
         if sha(modules)!="427fcb141806e35cee8222fa57319d0376dd02aef33160eb67f7dcbad7bbd4d9":

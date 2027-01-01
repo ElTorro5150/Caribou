@@ -46,7 +46,7 @@ def controls(shift, symbols, shown):
 def set_password(password, confirm, *, run=subprocess.run):
     if not password or password != confirm or any(char in password for char in "\x00\r\n"):
         return False
-    result = run(["/usr/sbin/chpasswd"], input=f"steve:{password}\n".encode(),
+    result = run(["/usr/sbin/chpasswd"], input=f"admin:{password}\n".encode(),
                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30, check=False)
     return result.returncode == 0
 
@@ -267,7 +267,7 @@ def screen(fb, events, size, stride, pages, splash):
     large, medium, small = [ImageFont.truetype(FONT, size) for size in (42, 29, 22)]
     fields = {"password": "", "confirm": ""}
     active, shift, symbols, shown = "password", False, False, False
-    message = "Create a password for the steve administrator account."
+    message = "Create a password for the administrator account."
     pointer = (SIZE[0] // 2, SIZE[1] // 2)
     pointer_until = next_pointer_draw = 0
     pointer_drawn = pointer_changed = False

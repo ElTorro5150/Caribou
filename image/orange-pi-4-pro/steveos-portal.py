@@ -1,9 +1,10 @@
-"""Run one Chromium sign-in session on the Orange Pi display."""
+"""Run one Firefox ESR sign-in session on the Orange Pi display."""
 import fcntl
 import ipaddress
 import os
 from pathlib import Path
 import pwd
+import runpy
 import secrets
 import subprocess
 import sys
@@ -17,6 +18,8 @@ TABLE = "8789"
 PRIORITY = "10879"
 FIREWALL = "steveos_portal"
 DISPLAY = ":89"
+INSTALLING = Path("/run/caribou-updates/installing")
+TERMINAL = Path("/run/caribou-terminal/display-claimed")
 
 
 def call(*argv, env=None, input=None, check=True):
@@ -24,8 +27,8 @@ def call(*argv, env=None, input=None, check=True):
                           text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.strip()
 
 
-def ctl(*argv):
-    return call("/usr/bin/systemctl", *argv)
+def ctl(*argv, check=True):
+    return call("/usr/bin/systemctl", *argv, check=check)
 
 
 def ip(*argv):
@@ -82,22 +85,42 @@ def configure_network(uid, address, gateway, servers):
     write("nsswitch.conf", "\n".join("hosts: files dns" if line.startswith("hosts:") else line for line in nss) + "\n")
 
 
+def claim_display():
+    # Serialize the handoff with the updater, then release the lock. The
+    # marker vetoes installs for the rest of the guest sign-in session.
+    client = runpy.run_path("/usr/local/libexec/caribou-updates/client.py")
+    try:
+        with client["transaction"]():
+            if INSTALLING.exists() or TERMINAL.exists():
+                return False
+            CLAIM.touch(exist_ok=False)
+            if INSTALLING.exists() or TERMINAL.exists():
+                CLAIM.unlink()
+                return False
+            return True
+    except BlockingIOError:
+        return False
+
+
 def session():
+    if INSTALLING.exists() or TERMINAL.exists():
+        return
     address, gateway, servers, connection = wlan()
-    ssid = call("/usr/bin/nmcli", "--escape", "no", "-g", "802-11-wireless.ssid",
-                "connection", "show", "uuid", connection)
-    write("ssid", ssid + "\n")
     owner = pwd.getpwnam("steve-portal")
     configure_network(owner.pw_uid, address, gateway, servers)
     home = RUN / "home"
     home.mkdir(mode=0o700)
+    # An additional read-only bind in the browser unit prevents Firefox
+    # downloading into this folder, even under the default fallback path.
+    (home / "Downloads").mkdir(mode=0o555)
     os.chown(home, owner.pw_uid, owner.pw_gid)
     auth = RUN / "Xauthority"
     auth.touch(mode=0o600)
     call("/usr/bin/xauth", "-f", str(auth), "add", DISPLAY, "MIT-MAGIC-COOKIE-1", secrets.token_hex(16))
     os.chown(auth, 0, owner.pw_gid)
     auth.chmod(0o640)
-    CLAIM.touch()
+    if not claim_display():
+        return
     ctl("stop", FRAME)
     environment = dict(os.environ, DISPLAY=DISPLAY, XAUTHORITY=str(auth))
     xorg = subprocess.Popen([
@@ -146,7 +169,8 @@ def cleanup():
                 with open("/dev/tty1", "rb", buffering=0) as console:
                     fcntl.ioctl(console, 0x5606, 1)  # VT_ACTIVATE
             finally:
-                ctl("--no-block", "start", FRAME)
+                if not TERMINAL.exists() and ctl("is-system-running", check=False) != "stopping":
+                    ctl("--no-block", "start", FRAME)
 
 
 if __name__ == "__main__":

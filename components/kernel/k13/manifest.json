@@ -1,0 +1,219 @@
+{
+  "scope": "Incremental series for private K13. Apply to the verified K12 board source after prior kernel patch series. These 18 changes are not a complete kernel source distribution.",
+  "base": {
+    "upstream": "20ff82334eb2e634b465da3933e0677bc423603d",
+    "upstream_archive": "08ec297f54dd38fddb07185d28903d9b4a06ff41e35ac253647907dbdec55826",
+    "sealed_inputs": "8b473c29cb9297588a921ce1f37c0436a7ca337a8a3d710d35be652291f4abf0",
+    "k12_result": "2d97c8629ee123d2dbcac97d5ceb7b30b7730c9f9a9e78b00dcbb32175a01604",
+    "compiler_args_reference": "prepare.sh",
+    "build": "89ada09835cbdbc381694bbc2da2d530dbf9682be7029710bc38a73eb9ab8570",
+    "previous_trials": {
+      "PRIVATE-trial.zip": "93c36a0c69df7eba64f45712c32581cb296a89976bf67fc065483d84f903eb16",
+      "PRIVATE-bluetooth-source-only.zip": "282861805df289930aa2d907e93369f8d3142b08398d4c0bafa48d37de8b72a4"
+    }
+  },
+  "series": [
+    {
+      "id": "CVE-2026-157638",
+      "commit": "https://github.com/gregkh/linux/commit/c05dfac5345c588c62e2766fe13c34a2b5b0d5fa",
+      "series": "01-CVE-2026-157638.patch",
+      "stable": "6.6.166",
+      "changed_context": true,
+      "sha256": "061aa3de52c7c518f7f52e9d43ec16b7903e30aa6f3b8569c820a557f8b3f230",
+      "upstream_sha": "2c8f56b75a586b9dd448bc6854287506ee81aba5c58c6f01ed7a6edca4dc36cc",
+      "source_note": "ba7be5cde9ce8cea7bf5685b317e11e26be8c5a17e77ed12ac4c796eecbd17cf"
+    },
+    {
+      "id": "CVE-2026-161634",
+      "commit": "https://github.com/gregkh/linux/commit/3d4655aedc02b513f3f17b1ee5825f2923dde06e",
+      "series": "02-CVE-2026-161634.patch",
+      "stable": "6.6.164",
+      "changed_context": false,
+      "sha256": "938bafcefee3cee6aa3ac73a9d46fc465b3cffa364a28ed12e12f62149d6bbed",
+      "upstream_sha": "938bafcefee3cee6aa3ac73a9d46fc465b3cffa364a28ed12e12f62149d6bbed",
+      "source_note": "3aab0a3a0edbe09ae3cf82bb43e04cbd78bbb860c168534a1b4956c07750eed4"
+    },
+    {
+      "id": "CVE-2026-161635",
+      "commit": "https://github.com/gregkh/linux/commit/ab56d8f643962f4b39e7b2fdf1d440df45438b60",
+      "series": "03-CVE-2026-161635.patch",
+      "stable": "6.6.164",
+      "changed_context": false,
+      "sha256": "f3e61809ddd24b01c10bf5bdc32b83722efb72a031c01f221ab6b6d7abdc1d52",
+      "upstream_sha": "f3e61809ddd24b01c10bf5bdc32b83722efb72a031c01f221ab6b6d7abdc1d52",
+      "source_note": "5e4b9b4281f705d4002ab9e4a92b1b5645392470c08c0a58c821d4eae6808593"
+    },
+    {
+      "id": "CVE-2026-161649",
+      "commit": "https://github.com/gregkh/linux/commit/e65e7da0394b081619d7dd728cef6954e3115fe6",
+      "series": "04-CVE-2026-161649.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "1ea85496300fe89f78b59ac832635894da4caa91349c0c270438e4fa2d163597",
+      "upstream_sha": "1ea85496300fe89f78b59ac832635894da4caa91349c0c270438e4fa2d163597",
+      "source_note": "63e6eb0fcca387ca555346e8367359b458e6542c35d15e5f3e98938045c4f824"
+    },
+    {
+      "id": "CVE-2026-161656",
+      "commit": "https://github.com/gregkh/linux/commit/9cd2d82243c0660cc206578db3cda1ddeac03950",
+      "series": "05-CVE-2026-161656.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "b2a05a19b6bf0284b23cbe4f34a35109a1b7d1f8007ee80c38ae25346eaedd6c",
+      "upstream_sha": "b2a05a19b6bf0284b23cbe4f34a35109a1b7d1f8007ee80c38ae25346eaedd6c",
+      "source_note": "aebf8b0945e5081e43f97facf50c3e6f6fd67ae6e1f20480161416b4e42de43f"
+    },
+    {
+      "id": "CVE-2026-161683",
+      "commit": "https://github.com/gregkh/linux/commit/e254e8cae9af25c7d83c70cab4306c0925de8259",
+      "series": "06-CVE-2026-161683.patch",
+      "stable": "6.6.165",
+      "changed_context": false,
+      "sha256": "3f0ed01a2744b293118154a022812c2285531bfeb1ac36ff3652748033710276",
+      "upstream_sha": "3f0ed01a2744b293118154a022812c2285531bfeb1ac36ff3652748033710276",
+      "source_note": "64f3b664b6ac81a59e5d63e0cb5e08627b67fd03211dd1e7b71c8b8bf0e7ba18"
+    },
+    {
+      "id": "CVE-2026-161690",
+      "commit": "https://github.com/gregkh/linux/commit/9d897f449323feeafc66e9b8d0a9fd79c2cedea5",
+      "series": "07-CVE-2026-161690.patch",
+      "stable": "6.6.164",
+      "changed_context": false,
+      "sha256": "5864c3397fae4d17287954ef85a0bac888b0930f7e74b16075e7f0b1b51cd237",
+      "upstream_sha": "5864c3397fae4d17287954ef85a0bac888b0930f7e74b16075e7f0b1b51cd237",
+      "source_note": "f4f8e640fa77a33a6526006555b2f6202a88055a11418de8eb8df3cc99e8760f"
+    },
+    {
+      "id": "CVE-2026-161693",
+      "commit": "https://github.com/gregkh/linux/commit/5f89d18de23884c5f75af118bb19acb5a2bc5521",
+      "series": "08-CVE-2026-161693.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "3134c5b1ccc48791f3d2e3bf53cd2f627590b5375f27cddc68e1cd1264ae4268",
+      "upstream_sha": "3134c5b1ccc48791f3d2e3bf53cd2f627590b5375f27cddc68e1cd1264ae4268",
+      "source_note": "6f8a9ab058cda6ca478da5d530c67f7cab793587a61e9f8e25fe06af91036958"
+    },
+    {
+      "id": "CVE-2026-161705",
+      "commit": "https://github.com/gregkh/linux/commit/ec0c8cebeb447c34a5b577a3066f2ee99a05d44b",
+      "series": "09-CVE-2026-161705.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "612e9a3908bcd90b7efc79a9453ba6f84a92d12bb2f13ef53837a18d9175a7d7",
+      "upstream_sha": "612e9a3908bcd90b7efc79a9453ba6f84a92d12bb2f13ef53837a18d9175a7d7",
+      "source_note": "abcdfb7b42036c7a3cb6d2667b9b25c0079edbae569d319feaf2b3446ac8115c"
+    },
+    {
+      "id": "CVE-2026-161715",
+      "commit": "https://github.com/gregkh/linux/commit/0beab76bbb3b1c1b6640662da0bdc8f1ab3e2546",
+      "series": "10-CVE-2026-161715.patch",
+      "stable": "6.6.165",
+      "changed_context": false,
+      "sha256": "caf28f83a11552ff5e2d09c4da5d161a0e8eddf13c05ddf82743803282787e43",
+      "upstream_sha": "caf28f83a11552ff5e2d09c4da5d161a0e8eddf13c05ddf82743803282787e43",
+      "source_note": "ea61a450a156871e0169b9c1e38bba5c34e46416f020a8e042a2690af4d7dc00"
+    },
+    {
+      "id": "CVE-2026-161724",
+      "commit": "https://github.com/gregkh/linux/commit/77cbe269d3461821fd007a01b91fb639d6cca95a",
+      "series": "11-CVE-2026-161724.patch",
+      "stable": "6.6.165",
+      "changed_context": true,
+      "sha256": "21dc50a388075df1def9807ffe40e58d6bbd10808b9d763dcf23b6b672713111",
+      "upstream_sha": "98d07a32d7b18f310608135aeab9005e608a1b0d533c0c208cbdbc47ef490eaa",
+      "source_note": "6b0c48e632b46290c0442a99a9f82c2d4448031b44cff3cefb936170afc4041b"
+    },
+    {
+      "id": "CVE-2026-161734",
+      "commit": "https://github.com/gregkh/linux/commit/bb83b85b28b60a1befa58617a7977d8237380ef1",
+      "series": "12-CVE-2026-161734.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "bb19d3071cafce490f8e5a48d8e260af7365bca253b6661b0a0acb3d69e69e4f",
+      "upstream_sha": "bb19d3071cafce490f8e5a48d8e260af7365bca253b6661b0a0acb3d69e69e4f",
+      "source_note": "d681ce094f05fd202f1c1c833133f91a5f1f72da8135f4e167016b8a014dc6c3"
+    },
+    {
+      "id": "CVE-2026-161736",
+      "commit": "https://github.com/gregkh/linux/commit/6ea06d57e9d3dc0d29ee7e41ee50c2c35aec93f9",
+      "series": "13-CVE-2026-161736.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "d3dbc069a8aba87e718ffe5178e970633bb66497c53a30bce030a73b5530ab8c",
+      "upstream_sha": "d3dbc069a8aba87e718ffe5178e970633bb66497c53a30bce030a73b5530ab8c",
+      "source_note": "b47d5daffcf40836e0be4f6d6b6243c33b65b92071aad95beca31f4f44b89828"
+    },
+    {
+      "id": "CVE-2026-161738",
+      "commit": "https://github.com/gregkh/linux/commit/2ff56221310a5e3f8d422cbe913af3c220eb7bc1",
+      "series": "14-CVE-2026-161738.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "5f7385c38fd37ce3497c1af5e3336b5177fecec3817489a0df60f14cf1dca4b1",
+      "upstream_sha": "5f7385c38fd37ce3497c1af5e3336b5177fecec3817489a0df60f14cf1dca4b1",
+      "source_note": "6ee405c5926c859e0f859f8cc10dcf6f6f81afcb39672157605450564df85bca"
+    },
+    {
+      "id": "CVE-2026-161739",
+      "commit": "https://github.com/gregkh/linux/commit/775c74ca013529363e74b8c2f043266b53fedc08",
+      "series": "15-CVE-2026-161739.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "b4ef5b2869758a7e554ad681c094e8af081c19d7ab1e7894318597f8214220e0",
+      "upstream_sha": "b4ef5b2869758a7e554ad681c094e8af081c19d7ab1e7894318597f8214220e0",
+      "source_note": "e5856fb01767feb43eec87c07e5c550d4197c5776eeb25e6eb2996ffb2fcf7a1"
+    },
+    {
+      "id": "CVE-2026-161748",
+      "commit": "https://github.com/gregkh/linux/commit/5e51a277306035c79538d1e1258c7f9c20837b99",
+      "series": "16-CVE-2026-161748.patch",
+      "stable": "6.6.166",
+      "changed_context": false,
+      "sha256": "fa803cafca0291e74c67f360865b7e0f1ed13f7ae7dc3ae3e1a6799a4828751e",
+      "upstream_sha": "fa803cafca0291e74c67f360865b7e0f1ed13f7ae7dc3ae3e1a6799a4828751e",
+      "source_note": "83b39ec5a134fb087e79af95afde7b84a2bad843eb49b071eed8eedcd46d2250"
+    },
+    {
+      "id": "CVE-2026-143308",
+      "series": "17-CVE-2026-143308.patch",
+      "commit": "https://github.com/gregkh/linux/commit/0c88eb367e640dbc373d716082b8c576811504e0",
+      "stable": "6.6.164",
+      "changed_context": false,
+      "sha256": "ac3057a3e4183f9d044b10306aed94b7b22f38ebe4c4dfd5e6e795fc77c6ed6a",
+      "upstream_sha": "ac3057a3e4183f9d044b10306aed94b7b22f38ebe4c4dfd5e6e795fc77c6ed6a"
+    },
+    {
+      "id": "CVE-2026-161685",
+      "series": "18-CVE-2026-161685.patch",
+      "commit": "https://github.com/gregkh/linux/commit/041126db7ac1317c3152078b224ec803369bf7bd",
+      "stable": "6.6.164",
+      "changed_context": false,
+      "sha256": "f9aba5551ff856ca706da99e1ed8ab1e3a2e90b3b2e40a38875c79277f39f31c",
+      "upstream_sha": "f9aba5551ff856ca706da99e1ed8ab1e3a2e90b3b2e40a38875c79277f39f31c"
+    }
+  ],
+  "config": "b1358caffc11c607faab98a21114fda9607f6b3bd5e4bb7bf4e0af6084c842da",
+  "files": {
+    "01-CVE-2026-157638.patch": "061aa3de52c7c518f7f52e9d43ec16b7903e30aa6f3b8569c820a557f8b3f230",
+    "02-CVE-2026-161634.patch": "938bafcefee3cee6aa3ac73a9d46fc465b3cffa364a28ed12e12f62149d6bbed",
+    "03-CVE-2026-161635.patch": "f3e61809ddd24b01c10bf5bdc32b83722efb72a031c01f221ab6b6d7abdc1d52",
+    "04-CVE-2026-161649.patch": "1ea85496300fe89f78b59ac832635894da4caa91349c0c270438e4fa2d163597",
+    "05-CVE-2026-161656.patch": "b2a05a19b6bf0284b23cbe4f34a35109a1b7d1f8007ee80c38ae25346eaedd6c",
+    "06-CVE-2026-161683.patch": "3f0ed01a2744b293118154a022812c2285531bfeb1ac36ff3652748033710276",
+    "07-CVE-2026-161690.patch": "5864c3397fae4d17287954ef85a0bac888b0930f7e74b16075e7f0b1b51cd237",
+    "08-CVE-2026-161693.patch": "3134c5b1ccc48791f3d2e3bf53cd2f627590b5375f27cddc68e1cd1264ae4268",
+    "09-CVE-2026-161705.patch": "612e9a3908bcd90b7efc79a9453ba6f84a92d12bb2f13ef53837a18d9175a7d7",
+    "10-CVE-2026-161715.patch": "caf28f83a11552ff5e2d09c4da5d161a0e8eddf13c05ddf82743803282787e43",
+    "11-CVE-2026-161724.patch": "21dc50a388075df1def9807ffe40e58d6bbd10808b9d763dcf23b6b672713111",
+    "12-CVE-2026-161734.patch": "bb19d3071cafce490f8e5a48d8e260af7365bca253b6661b0a0acb3d69e69e4f",
+    "13-CVE-2026-161736.patch": "d3dbc069a8aba87e718ffe5178e970633bb66497c53a30bce030a73b5530ab8c",
+    "14-CVE-2026-161738.patch": "5f7385c38fd37ce3497c1af5e3336b5177fecec3817489a0df60f14cf1dca4b1",
+    "15-CVE-2026-161739.patch": "b4ef5b2869758a7e554ad681c094e8af081c19d7ab1e7894318597f8214220e0",
+    "16-CVE-2026-161748.patch": "fa803cafca0291e74c67f360865b7e0f1ed13f7ae7dc3ae3e1a6799a4828751e",
+    "17-CVE-2026-143308.patch": "ac3057a3e4183f9d044b10306aed94b7b22f38ebe4c4dfd5e6e795fc77c6ed6a",
+    "18-CVE-2026-161685.patch": "f9aba5551ff856ca706da99e1ed8ab1e3a2e90b3b2e40a38875c79277f39f31c",
+    "before.sha256": "a9e38aaa8cb34984db15108ee1ee467533e501cd0c9eb1b2c9c22860e9c2904e",
+    "mid.sha256": "b8c56cdbbb7c6f660515e2700b7526cdc972608795100d33f9e65960f8018909",
+    "after.sha256": "22abae06cac3559ef0ba3ca9b06c27e796bbaafc4d43d532cd3ca2fe949cd825"
+  }
+}

@@ -78,6 +78,42 @@ function analogFace(x, y, radius, hour, minute) {
 
 // Paint on a normal photo/clock update. A separate slideshow wake would
 // enumerate the library and reload the current image just to redraw a badge.
+function updateBadge(app, rect, text, occupied) {
+  // This memory-only field exists only on frames with a local update panel.
+  const cached=app.state.updateDecision
+  if (!cached) return ""
+  const now=Date.now()
+  let decision=cached
+  if (!(cached.until>now && cached.until<=now+60000)) {
+    decision={until:now+60000,attention:false}
+    try {
+      const response=frameos.httpRequest("http://127.0.0.1:8788/updates-status",{
+        method:"GET",headers:{"X-SteveOS-Action":"updates-status"},timeoutMs:600
+      })
+      if (response.status===200) {
+        const result=JSON.parse(response.body)
+        decision.attention=result.attention===true
+        decision.restart=result.rebootRequired===true
+      }
+    } catch (_) { /* The slideshow remains usable while services start. */ }
+    frameos.setState("updateDecision",decision)
+  }
+  const box=decision.attention===true ? ["lower-right","lower-left","upper-left","upper-right"]
+    .map(c=>rect(c,352,82)).find(b=>!occupied.some(o=>o && b.x<o.x+o.width+10 && b.x+b.width+10>o.x &&
+      b.y<o.y+o.height+10 && b.y+b.height+10>o.y)) : null
+  frameos.setState("updateBounds",box || null)
+  if (!box) return ""
+  occupied.push(box)
+  const {x,y}=box
+  return '<rect x="'+x+'" y="'+y+'" width="352" height="82" rx="18" fill="#101b30" stroke="#ffc271" stroke-width="3"/>'+
+    '<path d="M'+(x+42)+' '+(y+15)+'l22 9v16q0 17 -22 27q-22 -10 -22 -27V'+(y+24)+'Z" fill="#ffc271"/>'+
+    '<rect x="'+(x+40)+'" y="'+(y+28)+'" width="5" height="16" rx="2" fill="#101b30"/>'+
+    '<circle cx="'+(x+42)+'" cy="'+(y+51)+'" r="3" fill="#101b30"/>'+
+    text(x+80,y+34,22,"Security & Updates","#ffffff","700")+
+    text(x+80,y+62,19,decision.restart?"Restart required":"Review updates","#ffc271","600")+
+    '<path d="M'+(x+315)+' '+(y+30)+'l11 11l-11 11" stroke="#ffc271" stroke-width="4" fill="none"/>'
+}
+
 function wifiBadge(signal, rect, panel, text, occupied) {
   if (signal?.mirror !== true) return ""
   const p=signal.percent
@@ -179,7 +215,9 @@ export function get(app, context) {
       text(cb.x+16,cb.y+45,34,clock.text,"#ffffff","700")
   }
   frameos.setState("clockBounds",clockBounds)
-  svg+=wifiBadge(payload?.wifiStrength,rect,panel,text,[wb,clockBounds])
+  const occupied=[wb,clockBounds]
+  svg+=updateBadge(app,rect,text,occupied)
+  svg+=wifiBadge(payload?.wifiStrength,rect,panel,text,occupied)
   if (showClock) {
     const photoRemaining=Math.max(0.2,((Number(app.state.photoDueAt)||Date.now()+300000)-Date.now())/1000)
     frameos.setNextSleep(Math.max(0.2,Math.min(photoRemaining,Number(clock.nextTickSeconds)||60)))

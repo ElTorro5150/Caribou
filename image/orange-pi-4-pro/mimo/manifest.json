@@ -1,0 +1,146 @@
+{
+  "etc/modules-load.d/caribou-display.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "06d8c72ae80bbb08c90985c1bf15db93e51f18496e4dbea57c0062414dac8fc4"
+  },
+  "etc/systemd/system/caribou-cowbell@.service": {
+    "helper": true,
+    "mode": 420,
+    "previous": null,
+    "sha256": "3265cb245af2f4efaf0e4c92d81717eab9dcb07fc1e447a643f2c92b62f3eca6"
+  },
+  "etc/systemd/system/caribou-display-ready.service": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "94cf0c546bec6cec088a1505c5eddd2fda406759071c2abcd22d04646372d18e"
+  },
+  "etc/systemd/system/caribou-puck.service": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "8535c4a7a79972153272af78773d29da1549f5924e900ad91b25d415b2e67ec7"
+  },
+  "etc/systemd/system/caribou-startup-splash.service.d/63-display-ready.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "6a7bfbce146431ad9a4262f5517bfeb0a15bea397bd2237674df8b50863feadc"
+  },
+  "etc/systemd/system/steve-display-schedule.service.d/65-mimo.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "25bdff0d45aeaebd15879000358a52caf7d6a1bf4fbae08dffc26404aa3aae57"
+  },
+  "etc/systemd/system/steve-touch-wake.service.d/63-display-ready.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "6a7bfbce146431ad9a4262f5517bfeb0a15bea397bd2237674df8b50863feadc"
+  },
+  "etc/systemd/system/steveos-frameos-smoke.service.d/63-display-ready.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "6a7bfbce146431ad9a4262f5517bfeb0a15bea397bd2237674df8b50863feadc"
+  },
+  "etc/systemd/system/steveos-menu-power@.service.d/40-caribou-audio.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "024569b3ddc6f1546454db0e2ecb6b17e7745b8d1a68fcd900fbce22b272a686"
+  },
+  "etc/systemd/system/steveos-owner-setup.service.d/63-display-ready.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "6a7bfbce146431ad9a4262f5517bfeb0a15bea397bd2237674df8b50863feadc"
+  },
+  "etc/tmpfiles.d/caribou-audio.conf": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "75b24ad583b73b1696ba158b53bfbfe33e3fe297c68bdcaa1820ab1c82dcde26"
+  },
+  "usr/lib/modules/6.6.98-sun60iw2-caribou.k13/updates/caribou/drm_shmem_helper.ko": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "8896bf3de42e6f11ce91ddda6903bc0133faec2e23ad8ac1e6a7497b7ced4e3a"
+  },
+  "usr/lib/modules/6.6.98-sun60iw2-caribou.k13/updates/caribou/udl.ko": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "4a977398038e4bfe287a21fa6561afbbc8d41e071fedf1c06af6dbb37ff26a42"
+  },
+  "usr/lib/modules/6.6.98-sun60iw2-caribou.k13/updates/steveos/hid-multitouch.ko": {
+    "helper": false,
+    "mode": 420,
+    "previous": "15cc482f375c9221e3fabb8dc81197480b0a395ae9ac00d051298ec412df032d",
+    "sha256": "ff8a497ba6fafe3c92331c768be1224adbda86a538e8ed24cdc0cff7a693ce9c"
+  },
+  "usr/lib/modules/6.6.98-sun60iw2-caribou.k13/updates/tun.ko": {
+    "helper": false,
+    "mode": 420,
+    "previous": "a89511c1f5b4640f5bbf13b2fc8b264355e0f47477eb3e6588b7fcab47a3cd9e",
+    "sha256": "86eba9e2ab94354b08ce8bdb1ce2c98df53253cf11abc56e19fe4c11fd03248a"
+  },
+  "usr/local/libexec/caribou-cowbell.py": {
+    "helper": true,
+    "mode": 420,
+    "previous": null,
+    "sha256": "0cdf77f321a07ffcb2bf446378a8a28241aa5197f639507d59d8d98b59b18c51"
+  },
+  "usr/local/libexec/caribou-display-ready.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "71422325c76e1b76cad02c2c1220c04fc97c4d45b6e20a6f41f27fb8d33d7e38"
+  },
+  "usr/local/libexec/caribou-puck-mic.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "8ed58adaeee221e4d9db05d0b9c81e276030b20fb53032ac4434563098f715e0"
+  },
+  "usr/local/libexec/caribou-puck.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "2a7e93d62c8fa29204cea01b3dcaf9babe7d744282f3b36ecb86d583ff9bf1a3"
+  },
+  "usr/local/libexec/caribou-volume-overlay.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "3ebb974fd0fd190cc9036b95b1060a0017ceca00d324a84a6ae59bf68161bcfb"
+  },
+  "usr/local/libexec/steve-display-management/display_output.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": null,
+    "sha256": "2d34bc28df8b81fe45f3372782d8bbc68106d86990c287f48ae0b4647aef88a0"
+  },
+  "usr/local/libexec/steve-hdmi-power": {
+    "helper": false,
+    "mode": 493,
+    "previous": "ed30a2696ee9f8fd80050d957a750cf4a566e83822c3345dafb42c2e3e132537",
+    "sha256": "6f16b07c5b957a4c45bf23f883fd7115528032bb46b6a64710201082b3893f28"
+  },
+  "usr/local/libexec/steve-touch-schedule.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": "7c90f43a6825d6baa2116094d34ca8d826cb46efe14b14cd32da3c9e459d06d9",
+    "sha256": "2280d507f6c382040a0255c55d8acd53af0d6b4de5b63caf7db13e4b48af81ee"
+  },
+  "usr/local/libexec/steve-touch-wake.py": {
+    "helper": false,
+    "mode": 420,
+    "previous": "71be66d2378724c780b95958ef54206687f263a8f2fb88feb0e2126cf06cb7a1",
+    "sha256": "ba69357ab61b9e5d27e9b90856cb49c4380280aac73efd1caee44c3ca74518ac"
+  }
+}

@@ -58,7 +58,7 @@ def menu_route(menu):
     if any(n['id']=='menu-backup-go' for n in menu['nodes']):return menu
     nodes={n['id']:n for n in menu['nodes']}
     nodes['menu-direct-hit']['data']['codeJS']=nodes['menu-direct-hit']['data']['codeJS'].replace('x < 992','x < 500')
-    nodes['menu-direct-text']['data']['config']['text']='^(31)START UPLOAD WI-FI\n^(22)Scan to add photos'
+    nodes['menu-direct-text']['data']['config']['text']='^(31)Start Upload Wi-Fi\n^(22)Scan to add photos'
     def clone(source,name):
         n=copy.deepcopy(nodes[source]);n['id']=name;return n
     split=clone('menu-grid','menu-backup-row')

@@ -1,0 +1,268 @@
+--- a/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/png.nim
++++ b/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/png.nim
+@@ -34,19 +34,20 @@
+ 
+ proc decodeHeader(data: pointer): PngHeader =
+   let data = cast[ptr UncheckedArray[uint8]](data)
+-  result.width = data.readUint32(0).swap().int
+-  result.height = data.readUint32(4).swap().int
++  let
++    width = data.readUint32(0).swap()
++    height = data.readUint32(4).swap()
++  if width == 0 or width > ((int32.high.int - 7) div 64).uint32:
++    raise newException(PixieError, "Invalid PNG width")
++  if height == 0 or height > int32.high.uint32:
++    raise newException(PixieError, "Invalid PNG height")
++  result.width = width.int
++  result.height = height.int
+   result.bitDepth = data.readUint8(8)
+   result.colorType = data.readUint8(9)
+   result.compressionMethod = data.readUint8(10)
+   result.filterMethod = data.readUint8(11)
+   result.interlaceMethod = data.readUint8(12)
+-
+-  if result.width == 0 or result.width > int32.high.int:
+-    raise newException(PixieError, "Invalid PNG width")
+-
+-  if result.height == 0 or result.height > int32.high.int:
+-    raise newException(PixieError, "Invalid PNG height")
+ 
+   template failInvalidCombo() =
+     raise newException(
+@@ -869,7 +870,9 @@
+         2 * header.interlacedBytes.int64 + 66_000
+     pixels = header.width.int64 * header.height.int64
+     pixelBytes = pixels * (if header.bitDepth == 16: 8 else: 4)
+-    planBytes = pixelBytes + overhead
++  if pixelBytes > int32.high.int64:
++    raise newException(PixieError, "PNG full decode exceeds size limit")
++  let planBytes = pixelBytes + overhead
+   checkDecodeBudget(header, planBytes)
+ 
+ proc parsePngStructure(
+--- a/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/gif.nim
++++ b/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/gif.nim
+@@ -1,4 +1,4 @@
+-import chroma, flatty/binny, ../common, ../images, std/math, std/strutils,
++import chroma, flatty/binny, ../common, ../decodebudget, ../images, std/math, std/strutils,
+     vmath, zippy/bitstreams
+ 
+ # See: https://www.w3.org/Graphics/GIF/spec-gif89a.txt
+@@ -22,7 +22,7 @@
+ when defined(release):
+   {.push checks: off.}
+ 
+-proc decodeGif*(data: string): Gif {.raises: [PixieError].} =
++proc decodeGif*(data: string, firstFrameOnly = false): Gif {.raises: [PixieError].} =
+   ## Decodes GIF data.
+   if data.len < 13:
+     failInvalid()
+@@ -80,6 +80,8 @@
+ 
+   var controlExtension: ControlExtension
+   while true:
++    if firstFrameOnly and result.frames.len > 0:
++      break
+     if pos + 1 > data.len:
+       failInvalid()
+ 
+@@ -103,8 +105,17 @@
+ 
+       pos += 9
+ 
+-      if imageWidth > screenWidth or imageHeight > screenHeight:
++      if imageWidth == 0 or imageHeight == 0 or
++          imageWidth > screenWidth or imageHeight > screenHeight:
+         raise newException(PixieError, "Invalid GIF frame dimensions")
++
++      let
++        frameStorage = screenWidth.int64 * screenHeight.int64 * 4
++        working = imageWidth.int64 * imageHeight.int64 *
++          (sizeof(int) + (if interlaced: 8 else: 4))
++        total = working + (result.frames.len.int64 + 1) * frameStorage
++      if overDecodeBudget(total):
++        raise newException(PixieError, "GIF decode exceeds memory budget")
+ 
+       if hasLocalColorTable and pos + localColorTableSize * 3 > data.len:
+         failInvalid()
+@@ -229,7 +240,7 @@
+       if colorIndexes.len != pixelCount:
+         failInvalid()
+ 
+-      let image = newImage(imageWidth, imageHeight)
++      var image = newImage(imageWidth, imageHeight)
+ 
+       var transparentColorIndex = -1
+       if (controlExtension.fields and 1) != 0: # Transparent index flag
+@@ -299,7 +310,7 @@
+             i += 2
+             inc y
+ 
+-          image.data = move deinterlaced.data
++          image = deinterlaced
+ 
+         if imageWidth != screenWidth or imageHeight != screenHeight or
+           imageTopPos != 0 or imageLeftPos != 0:
+@@ -413,8 +424,16 @@
+ ): ImageDimensions {.raises: [PixieError].} =
+   decodeGifDimensions(data.cstring, data.len)
+ 
+-proc newImage*(gif: Gif): Image {.raises: [].} =
++proc newImage*(gif: Gif): Image {.raises: [PixieError].} =
++  if gif.frames.len == 0:
++    raise newException(PixieError, "Missing GIF image")
+   gif.frames[0].copy()
++
++proc decodeGifImage*(data: string): Image {.raises: [PixieError].} =
++  let gif = decodeGif(data, firstFrameOnly = true)
++  if gif.frames.len == 0:
++    raise newException(PixieError, "Missing GIF image")
++  gif.frames[0]
+ 
+ when defined(release):
+   {.pop.}
+--- a/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/svg.nim
++++ b/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/fileformats/svg.nim
+@@ -1,7 +1,7 @@
+ ## Load SVG files.
+ 
+ import chroma, ../common, ../fonts, ../images, ../internal, ../paints,
+-    ../paths, parsexml, strutils, tables, unicode, vmath, xmlparser, xmltree
++    ../paths, streams, parsexml, strutils, tables, unicode, vmath, xmlparser, xmltree
+ 
+ when defined(pixieDebugSvg):
+   import strtabs
+@@ -775,6 +775,8 @@
+   gradient.stops = node.parseSvgGradientStops()
+   svg.gradients[id] = gradient
+ 
++const caribouSvgDepth = 64
++
+ proc parseSvgElement(
+   node: XmlNode, svg: Svg, propertiesStack: var seq[SvgProperties]
+ ): seq[(Path, SvgProperties)] =
+@@ -798,6 +800,8 @@
+           echo child
+ 
+   of "g":
++    if propertiesStack.len >= caribouSvgDepth:
++      raise newException(PixieError, "SVG group nesting exceeds limit")
+     let props = node.parseSvgProperties(propertiesStack[^1])
+     propertiesStack.add(props)
+     for child in node:
+@@ -1017,6 +1021,32 @@
+     var options = {reportComments}
+     if data.contains("<text") or data.contains("<tspan"):
+       options.incl reportWhitespace
++    # Limit markup nesting before the standard library builds its XML tree.
++    var scanner: XmlParser
++    var level = 0
++    open(scanner, newStringStream(data), "SVG", options)
++    try:
++      while true:
++        next(scanner)
++        case scanner.kind
++        of xmlElementStart, xmlElementOpen:
++          inc level
++          if level > caribouSvgDepth:
++            raise newException(PixieError, "SVG nesting exceeds limit")
++        of xmlElementEnd:
++          dec level
++          if level < 0:
++            raise newException(PixieError, "Invalid SVG nesting")
++        of xmlError:
++          raise newException(PixieError, "Invalid SVG markup")
++        of xmlEof:
++          if level != 0:
++            raise newException(PixieError, "Incomplete SVG markup")
++          break
++        else:
++          discard
++    finally:
++      close(scanner)
+     result = parseXml(data, options)
+   except PixieError as e:
+     raise e
+--- a/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie.nim
++++ b/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie.nim
+@@ -77,7 +77,7 @@
+     (data.readStr(0, 5) == xmlSignature or data.readStr(0, 4) == svgSignature):
+     newImage(parseSvg(data))
+   elif data.len > 6 and data.readStr(0, 6) in gifSignatures:
+-    newImage(decodeGif(data))
++    decodeGifImage(data)
+   elif data.len > (14+8) and data.readStr(0, 4) == qoiSignature:
+     decodeQoi(data).convertToImage()
+   elif data.len > 12 and data.readStr(0, 4) == WebpRiffSignature and
+--- a/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/imagebase64.nim
++++ b/pixie-6.1.0-db1233396c5678d2020199326c7024f9c09b82ee/pixie/imagebase64.nim
+@@ -22,7 +22,7 @@
+   ):
+     newImage(parseSvg(data))
+   elif data.len > 6 and data.readStr(0, 6) in gifSignatures:
+-    newImage(decodeGif(data))
++    decodeGifImage(data)
+   elif data.len > (14 + 8) and data.readStr(0, 4) == qoiSignature:
+     decodeQoi(data).convertToImage()
+   else:
+--- a/mummy-0.4.8-7c431abc28bbc3e411c385000d7dadf3549af240/mummy.nim
++++ b/mummy-0.4.8-7c431abc28bbc3e411c385000d7dadf3549af240/mummy.nim
+@@ -913,7 +913,9 @@
+       # Per spec, control frames are only allowed payloads up to 125 bytes
+       return true # Close the connection
+ 
+-    if dataEntry.frameState.frameLen + payloadLen > server.maxMessageLen:
++    # payloadLen < 0: a 32-bit length does not fit a 32-bit int
++    if payloadLen < 0 or
++        payloadLen > server.maxMessageLen - dataEntry.frameState.frameLen:
+       server.log(DebugLevel, "Dropped WebSocket, message too long")
+       return true # Message is too large, close the connection
+ 
+@@ -958,7 +960,7 @@
+     if dataEntry.bytesReceived == frameLen:
+       dataEntry.bytesReceived = 0
+     else:
+-      copyMem(
++      moveMem(
+         dataEntry.recvBuf[0].addr,
+         dataEntry.recvBuf[frameLen].addr,
+         dataEntry.bytesReceived - frameLen
+@@ -1218,7 +1220,7 @@
+       # without having to copy the headers out
+       # Preferring to copy the headers out to avoid the worst case of copying
+       # huge bodies
+-      copyMem(
++      moveMem(
+         dataEntry.recvBuf[0].addr,
+         dataEntry.recvBuf[bodyStart].addr,
+         dataEntry.bytesReceived - bodyStart
+@@ -1260,7 +1262,10 @@
+       except Exception as e:
+         return true # Parsing chunk length failed, close the connection
+ 
+-      if dataEntry.requestState.contentLength + chunkLen > server.maxBodyLen:
++      # Subtract instead of adding: a chunk length near int.high would wrap the
++      # sum to a negative number (range checks are off in a -d:danger build)
++      # and pass, or raise out of the serving thread in any other.
++      if chunkLen > server.maxBodyLen - dataEntry.requestState.contentLength:
+         server.log(DebugLevel, "Dropped connection, body too long")
+         return true # Body is too large, close the connection
+ 
+@@ -1286,7 +1291,7 @@
+       let
+         nextChunkStart = chunkLenEnd + 2 + chunkLen + 2
+         bytesRemaining = dataEntry.bytesReceived - nextChunkStart
+-      copyMem(
++      moveMem(
+         dataEntry.recvBuf[0].addr,
+         dataEntry.recvBuf[nextChunkStart].addr,
+         bytesRemaining
+@@ -1325,7 +1330,7 @@
+         # Remove this request from the receive buffer
+         let bytesRemaining =
+           dataEntry.bytesReceived - dataEntry.requestState.contentLength
+-        copyMem(
++        moveMem(
+           dataEntry.recvBuf[0].addr,
+           dataEntry.recvBuf[dataEntry.requestState.contentLength].addr,
+           bytesRemaining

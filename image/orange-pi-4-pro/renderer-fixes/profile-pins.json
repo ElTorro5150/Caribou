@@ -1,0 +1,326 @@
+{
+ "etc/systemd/system/multi-user.target.wants/steveos-frameos-smoke.service": [
+  "0o120777",
+  0,
+  0,
+  "/etc/systemd/system/steveos-frameos-smoke.service"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service": [
+  "0o100644",
+  0,
+  0,
+  "195cab3cdd9709e272ba84d671d1ea03df772b8ae349b6e483e418fb1d4cdbe2"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/20-console.conf": [
+  "0o100644",
+  0,
+  0,
+  "9a89138a9d19a7b5a63b6857c1089427e0636b5923eeb3345238203b8d971803"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/30-first-run.conf": [
+  "0o100644",
+  0,
+  0,
+  "3311c1ba4be60c024ac3ae8543039a0b53531f1cc6d0d1a06f14d8b33a6427e4"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/45-local-input.conf": [
+  "0o100644",
+  0,
+  0,
+  "7ab210f116da427804660c0742a1b008832cf3c4c0aa65cd4bfc4cf25396f2f9"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/50-portal-display.conf": [
+  "0o100644",
+  0,
+  0,
+  "251a47872ea216fd41cc5984195cc974988d83cf6bbb5a026384e3474e8c20b5"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/55-caribou-restore.conf": [
+  "0o100644",
+  0,
+  0,
+  "7eeb093f3cbb676919c5359fc302b8d29b3147ea44744081bcf1c9a1f20c9d81"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/60-caribou-terminal.conf": [
+  "0o100644",
+  0,
+  0,
+  "746614c34bb5bce714a978073978a926e3654e080f96a4b56423705342889b40"
+ ],
+ "etc/systemd/system/steveos-frameos-smoke.service.d/63-display-ready.conf": [
+  "0o100644",
+  0,
+  0,
+  "6a7bfbce146431ad9a4262f5517bfeb0a15bea397bd2237674df8b50863feadc"
+ ],
+ "etc/systemd/system/steveos-init-frameos-profile.service": [
+  "0o100644",
+  0,
+  0,
+  "f186770dfd9ea2e0277a0209d98d5f396979fb166c5353e8464ba035414dc0be"
+ ],
+ "opt/steveos/frameos-smoke": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/BUILD.json": [
+  "0o100644",
+  0,
+  0,
+  "d90f42736864b42af7a47b043c8ab7c616ac31c0f54ec92f2872fe31f9bf9bf7"
+ ],
+ "opt/steveos/frameos-smoke/FRAMEOS-LICENSE": [
+  "0o100644",
+  0,
+  0,
+  "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+ ],
+ "opt/steveos/frameos-smoke/LICENSE-Mummy": [
+  "0o100644",
+  0,
+  0,
+  "c8783feaa3b34e3497a5bc08ef99d38a287140039714ba25508dbb26175c9d89"
+ ],
+ "opt/steveos/frameos-smoke/LICENSE-Pixie": [
+  "0o100644",
+  0,
+  0,
+  "3407610e363be878f7c4acbcbf98f732d7dc3486d09837ce5028b40537a0571f"
+ ],
+ "opt/steveos/frameos-smoke/LICENSE.quickts": [
+  "0o100644",
+  0,
+  0,
+  "598fd7fc928e4350abce36e337ba5a1346923c5c692f5be92c3d8e29ddd7c18d"
+ ],
+ "opt/steveos/frameos-smoke/assets": [
+  "0o120777",
+  0,
+  0,
+  "/var/lib/steveos-frameos-smoke/assets"
+ ],
+ "opt/steveos/frameos-smoke/deps": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/lib": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/lib/aarch64-linux-gnu": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/lib/aarch64-linux-gnu/libevdev.so.2": [
+  "0o120777",
+  0,
+  0,
+  "libevdev.so.2.3.0"
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/lib/aarch64-linux-gnu/libevdev.so.2.3.0": [
+  "0o100644",
+  0,
+  0,
+  "50bb910da91833854e99cd157aa6d39cbba9ddb5ec59288e80a6487a125ed76a"
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/share": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/share/doc": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/share/doc/libevdev2": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/share/doc/libevdev2/changelog.Debian.gz": [
+  "0o100644",
+  0,
+  0,
+  "013ef68bce7b5b2d153370104b9e4ff21db1ae25b31ad4724d01f262eb84ff84"
+ ],
+ "opt/steveos/frameos-smoke/deps/usr/share/doc/libevdev2/copyright": [
+  "0o100644",
+  0,
+  0,
+  "588d64c855381c4f1638f91840c5cbf0a7e771cab4e6298e5b4cf6a909ea1ac7"
+ ],
+ "opt/steveos/frameos-smoke/drivers": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drivers/evdev.so": [
+  "0o100755",
+  0,
+  0,
+  "6c215151dca1d7b2c4866354bc1141d92d985d78e9b7b630d794d544db5326bc"
+ ],
+ "opt/steveos/frameos-smoke/drivers/frameBuffer.so": [
+  "0o100644",
+  0,
+  0,
+  "18e68be454e492f85f4eb23559e21224f6c264621744e31c2f28e16172c801b0"
+ ],
+ "opt/steveos/frameos-smoke/drm": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/lib": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/lib/aarch64-linux-gnu": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/lib/aarch64-linux-gnu/libdrm.so.2": [
+  "0o120777",
+  0,
+  0,
+  "libdrm.so.2.124.0"
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/lib/aarch64-linux-gnu/libdrm.so.2.124.0": [
+  "0o100644",
+  0,
+  0,
+  "537fa6aaa3f5f9337739aa8719a9aa30b3bd0424524e54c862d732ffe3e24803"
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/share": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/share/doc": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/share/doc/libdrm2": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/share/doc/libdrm2/changelog.Debian.gz": [
+  "0o100644",
+  0,
+  0,
+  "edbc01a284d54d907b1a265ad93b653bcec573822826e2bc4c74168bb8015d42"
+ ],
+ "opt/steveos/frameos-smoke/drm/usr/share/doc/libdrm2/copyright": [
+  "0o100644",
+  0,
+  0,
+  "512c9a57fd8b449aa157351da9df07bf8e19f767e496a72205a4020268ddb2e0"
+ ],
+ "opt/steveos/frameos-smoke/frame.json": [
+  "0o100640",
+  0,
+  1000,
+  "89c29e57d9be72d8528a665dc9ede53b8fbdc79ea214c9d0249efb5d51bd7680"
+ ],
+ "opt/steveos/frameos-smoke/frameos": [
+  "0o100755",
+  0,
+  0,
+  "2f582f97f2b7efdb58a6d839f3896d1713beb7bc13f7f556055b2d71912fe305"
+ ],
+ "opt/steveos/frameos-smoke/scenes.json": [
+  "0o100644",
+  0,
+  0,
+  "b60f9ee05fbbf16365b3b6938b71d39054016fa289616154418cd21a15b8adeb"
+ ],
+ "opt/steveos/frameos-smoke/state": [
+  "0o120777",
+  0,
+  0,
+  "/var/lib/steveos-frameos-smoke"
+ ],
+ "usr/local/libexec/steveos-first-run.py": [
+  "0o100644",
+  0,
+  0,
+  "47b69ed24d1ebd262233a169d8a218a9c7bfea5ab9314c52252a654ea3d08403"
+ ],
+ "usr/local/libexec/steveos-init-frameos-profile.py": [
+  "0o100644",
+  0,
+  0,
+  "d125584d7fad6ee671d66d1d4165f1d8bb065583bedc0bd30e13d0220f7217b2"
+ ],
+ "usr/local/libexec/steveos-smoke-vt": [
+  "0o100755",
+  0,
+  0,
+  "6b86cf4fc69a082102652d01c594aac6119c309bb008ef173a05f4048b42b7f0"
+ ],
+ "var/lib/steveos-frameos-smoke": [
+  "0o40755",
+  0,
+  0,
+  null
+ ],
+ "var/lib/steveos-frameos-smoke/assets": [
+  "0o40700",
+  1000,
+  1000,
+  null
+ ],
+ "var/lib/steveos-frameos-smoke/assets/01.png": [
+  "0o100644",
+  1000,
+  1000,
+  "b7598c975c66a39e015ad3be0ea439273cf6e44a268ce82b92abe0fabdab841d"
+ ],
+ "var/lib/steveos-frameos-smoke/assets/02.png": [
+  "0o100644",
+  1000,
+  1000,
+  "78f87c398a64d482e16b25aa07455b4cafb8ca9b037e5790d970f6fc95175859"
+ ]
+}

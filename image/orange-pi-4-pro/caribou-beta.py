@@ -5,13 +5,17 @@ import io
 import json
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 from zipfile import ZipFile
 
 
-VERSION = "Caribou Beta v1.0"
+RELEASE = runpy.run_path(str(Path(__file__).resolve().with_name("release-version.py")))
+CURRENT = RELEASE["current"]()
+DISPLAY = CURRENT["display"]
+
 NEXT_VERSION = "Caribou Beta v1.1"
 TOUCH_VERSION = "Caribou Beta v1.2"
-NATIVE_CONTROLS_VERSIONS = ("Caribou Beta v1.3", "Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2")
+NATIVE_CONTROLS_VERSIONS = ("Caribou Beta v1.3", "Caribou Beta v1.5", "Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", DISPLAY)
 TOUCH_VERSIONS = (TOUCH_VERSION, *NATIVE_CONTROLS_VERSIONS)
 CURRENT_PANEL_VERSIONS = (NEXT_VERSION, *TOUCH_VERSIONS)
 NATIVE_CONTROL_LEAVES = ("photos-menu", "support-menu", "remote-menu")
@@ -122,7 +126,7 @@ def brand_copy(path, version):
     path.write_bytes(brand_text(data, version))
 
 
-def brand_text(data, version=VERSION):
+def brand_text(data, version=DISPLAY):
     data = re.sub(rb"(?<!-)\bSteve(?:OS)?\b(?!-)", b"Caribou", data)
     if version in CURRENT_PANEL_VERSIONS:
         data = re.sub(rb"\bSSMP\b", b"CSMP", data).replace(LEGACY_PANEL_HOST, PANEL_HOST)
@@ -244,17 +248,22 @@ def stage_touch_controls(root, app, payload, version):
     env.write_bytes(data)
 
 
-def version_weather_script(html):
-    tag = rb"filename='steve5150[.]js'(?:, v='[^']*')?\)"
-    updated, count = re.subn(tag, b"filename='steve5150.js', v='hourly-forecast-1')", html)
-    if count != 1:
-        raise ValueError("Expected one CSMP script reference")
-    return updated
+def version_panel_assets(html, key):
+    """Keep both CSMP resources in sync on same-day corrections too."""
+    for asset in (b"steve5150.js", b"steve5150.css"):
+        tag = rb"filename='" + re.escape(asset) + rb"'(?:, v='[^']*')?\)"
+        stamped = b"filename='" + asset + b"', v='" + key.encode("ascii") + b"')"
+        html, count = re.subn(tag, stamped, html)
+        if count != 1:
+            raise ValueError(f"Expected one CSMP reference to {asset.decode()}")
+    return html
 
 
-def stage(root, boot, payload, version=VERSION):
+def stage(root, boot, payload, version=DISPLAY):
     import shutil
 
+    if version != DISPLAY:
+        raise ValueError("Expected the selected Caribou display version")
     art = root / "usr/share/caribou"
     app = root / "srv/frameos/steve5150/app/steve5150"
     for image in (payload / "art").glob("*.png"):
@@ -265,7 +274,7 @@ def stage(root, boot, payload, version=VERSION):
     shutil.copyfile(payload / "caribou-icon.png", app / "static/caribou-icon.png")
     assert (art / "paper-fjord.png").is_file(), "Missing retained Paper Fjord fallback"
     shutil.copyfile(payload / "startup_splash.py", app / "startup_splash.py")
-    if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
+    if version in {"Caribou Beta v1.7.3", DISPLAY}:
         shutil.copyfile(payload / "storage_status.py", app / "storage_status.py")
         # Keep the header, controls and styles together, including rules outside the fragments.
         for src, target in (("panel-index.html", "templates/index.html"),
@@ -282,7 +291,7 @@ def stage(root, boot, payload, version=VERSION):
         stage_web_fragments(app, payload, CHOOSER_FRAGMENTS)
     if version in TOUCH_VERSIONS:
         stage_touch_controls(root, app, payload, version)
-    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
+    if version in {"Caribou Beta v1.6", "Caribou Beta v1.7", "Caribou Beta v1.7.1", "Caribou Beta v1.7.2", "Caribou Beta v1.7.3", DISPLAY}:
         stage_web_fragments(app, payload, PAIRING_FRAGMENTS)
         (root / "etc/caribou/frame-time-zone").write_text("enabled\n", encoding="ascii")
     for file in (
@@ -301,10 +310,7 @@ def stage(root, boot, payload, version=VERSION):
     html = html.replace(b"filename='steve-icon.svg'", b"filename='caribou-icon.png'")
     html = html.replace(b"filename='steve-icon-180.png'", b"filename='caribou-icon.png'")
     html = html.replace(b'type="image/svg+xml"', b'type="image/png"')
-    if version in {"Caribou Beta v1.7.3", "Caribou Beta v2.0.0-Beta2"}:
-        # Refresh cached CSMP clients when the weather form gains its new checkbox.
-        html = version_weather_script(html)
-        html = html.replace(b"filename='steve5150.css')", b"filename='steve5150.css', v='caribou-icon-1')")
+    html = version_panel_assets(html, CURRENT["cache_key"])
     template.write_bytes(html)
     shutil.copyfile(art / options["fixed"], app / "static/startup-splash.png")
     manifest = app / "static/steve.webmanifest"
@@ -325,7 +331,8 @@ def stage(root, boot, payload, version=VERSION):
         if body.count(old) != 1:
             raise ValueError("Unexpected splash preview markup")
         javascript.write_bytes(body.replace(old, new))
-    (root / "etc/steveos/build-version").write_text(version + "\n", encoding="utf-8")
+    (root / "etc/steveos/build-version").write_bytes((version + "\n").encode("utf-8"))
+    RELEASE["install"](root)
 
 
 if __name__ == "__main__":
@@ -333,6 +340,6 @@ if __name__ == "__main__":
     parser.add_argument("system", type=Path)
     parser.add_argument("boot", type=Path)
     parser.add_argument("payload", type=Path)
-    parser.add_argument("--version", choices=(VERSION, *CURRENT_PANEL_VERSIONS), default=VERSION)
+    parser.add_argument("--version", choices=(DISPLAY,), default=DISPLAY)
     args = parser.parse_args()
     stage(args.system, args.boot, args.payload, args.version)

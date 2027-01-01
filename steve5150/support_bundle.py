@@ -42,6 +42,8 @@ def recent_events(database):
     try:
         uri=Path(database).resolve().as_uri()+'?mode=ro'
         with closing(sqlite3.connect(uri,uri=True,timeout=1)) as connection:
+            connection.setconfig(sqlite3.SQLITE_DBCONFIG_DEFENSIVE, True)
+            connection.setconfig(sqlite3.SQLITE_DBCONFIG_TRUSTED_SCHEMA, False)
             marks=','.join('?' for _ in EVENTS)
             result_marks=','.join('?' for _ in RESULTS)
             rows=connection.execute('SELECT timestamp,event,result FROM audit WHERE event IN ('+marks+') AND result IN ('+result_marks+') ORDER BY id DESC LIMIT 100',EVENTS+RESULTS).fetchall()

@@ -1,0 +1,66 @@
+--- a/node_modules/@matter/nodejs/dist/cjs/storage/sqlite/platform/NodeJsSqlite.js
++++ b/node_modules/@matter/nodejs/dist/cjs/storage/sqlite/platform/NodeJsSqlite.js
+@@ -30,7 +30,18 @@
+  */
+ const logger = import_general.Logger.get("NodeJsSqlite");
+ function createNodeJsDatabase(path) {
+-  const db = new import_node_sqlite.DatabaseSync(path);
++  // Modified by Caribou on 2026-12-29 for Node 24.24.0. Apply before any file-backed SQL.
++  const db = new import_node_sqlite.DatabaseSync(path, { allowExtension: false });
++  try {
++    db.enableDefensive(true);
++    db.exec("PRAGMA trusted_schema = OFF");
++    if (db.prepare("PRAGMA trusted_schema").get()?.trusted_schema !== 0) {
++      throw new Error("Matter database policy unavailable");
++    }
++  } catch (error) {
++    db.close();
++    throw error;
++  }
+   if (path === ":memory:") {
+     return db;
+   }
+--- a/node_modules/@matter/nodejs/dist/esm/storage/sqlite/platform/NodeJsSqlite.js
++++ b/node_modules/@matter/nodejs/dist/esm/storage/sqlite/platform/NodeJsSqlite.js
+@@ -7,7 +7,18 @@
+ import { DatabaseSync } from "node:sqlite";
+ const logger = Logger.get("NodeJsSqlite");
+ function createNodeJsDatabase(path) {
+-  const db = new DatabaseSync(path);
++  // Modified by Caribou on 2026-12-29 for Node 24.24.0. Apply before any file-backed SQL.
++  const db = new DatabaseSync(path, { allowExtension: false });
++  try {
++    db.enableDefensive(true);
++    db.exec("PRAGMA trusted_schema = OFF");
++    if (db.prepare("PRAGMA trusted_schema").get()?.trusted_schema !== 0) {
++      throw new Error("Matter database policy unavailable");
++    }
++  } catch (error) {
++    db.close();
++    throw error;
++  }
+   if (path === ":memory:") {
+     return db;
+   }
+--- a/node_modules/@matter/nodejs/src/storage/sqlite/platform/NodeJsSqlite.ts
++++ b/node_modules/@matter/nodejs/src/storage/sqlite/platform/NodeJsSqlite.ts
+@@ -17,7 +17,18 @@
+  * DO NOT IMPORT DIRECTLY — use {@link SqliteStorageDriver.create} instead.
+  */
+ export function createNodeJsDatabase(path: string): DatabaseLike {
+-    const db = new DatabaseSync(path);
++    // Modified by Caribou on 2026-12-29 for Node 24.24.0. Apply before any file-backed SQL.
++    const db = new DatabaseSync(path, { allowExtension: false });
++    try {
++        db.enableDefensive(true);
++        db.exec("PRAGMA trusted_schema = OFF");
++        if (db.prepare("PRAGMA trusted_schema").get()?.trusted_schema !== 0) {
++            throw new Error("Matter database policy unavailable");
++        }
++    } catch (error) {
++        db.close();
++        throw error;
++    }
+ 
+     // Cast needed: node:sqlite's StatementSync doesn't satisfy DatabaseLike's generic prepare signature
+     if (path === ":memory:") {

@@ -6,7 +6,7 @@ test "$(uname -rm)" = '6.6.98-sun60iw2 aarch64'
 systemctl is-active --quiet steveos-frameos-smoke.service
 test -c /dev/dri/card0
 test -c /dev/input/by-id/usb-MultimediaLink_Inc._SiS_HID_Touch_Controller-event-if00
-home=/home/steve
+home=/home/admin
 runtime=/opt/steveos/frameos-smoke
 libexec=/usr/local/libexec
 units=/etc/systemd/system

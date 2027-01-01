@@ -1,0 +1,74 @@
+--- a/monitor/runtime_upstream.py
++++ b/monitor/runtime_upstream.py
+@@ -194,6 +194,59 @@
+     return dict(result, eol=end.isoformat(), affected=list(affected), review=affected)
+ 
+ 
++def delivery(feeds, node, ssl, today):
++    """Offer release leads only. Never clear a finding or select a download."""
++    current = version(node["installed"])
++    branch = version(ssl["installed"])[:2]
++    if not ssl["review"]:
++        return {"status": "no current version match", "approval": False}
++    goal = max(version(v) for v in ssl["review"].values())
++    require(goal[:2] == branch, "Unexpected OpenSSL advisory branch")
++    # The release feed includes several branches. Require the actual embedded
++    # version to have its own final release, not just a higher version number.
++    final = {version(row["tag_name"][8:]) for row in parse(feeds, "sslrepo", list)
++             if not (row["draft"] or row["prerelease"])
++             and re.fullmatch(rf"openssl-{SEMVER}", row["tag_name"])}
++    fixes = sorted(v for v in final if v[:2] == branch and v >= goal)
++    supported = today < min(date.fromisoformat(i["eol"]) for i in (node, ssl))
++    options = {}
++    unconfirmed = []
++    for row in parse(feeds, "node", list):
++        tag = row["version"]
++        # node_summary has checked release dates, duplicate rows and the installed pair.
++        if not tag.startswith(f"v{current[0]}.") or "-" in tag:
++            continue
++        new = version(tag[1:])
++        if new <= current:
++            continue
++        files = row["files"]
++        require(isinstance(files, list) and files and all(isinstance(a, str) and a for a in files)
++                and len(files) == len(set(files)), "Bad Node release platform list")
++        embedded = version(row["openssl"])
++        if "linux-arm64" not in files or embedded[:2] != branch or embedded < goal:
++            continue
++        if embedded not in final:
++            unconfirmed.append(display(new))
++            continue
++        if supported:
++            options[new] = {"node": display(new), "openssl": display(embedded)}
++    if not supported:
++        state = "lifecycle review required"
++    elif options:
++        state = "runtime candidate for verification"
++    elif unconfirmed:
++        state = "check Node and OpenSSL release evidence"
++    elif fixes:
++        state = "waiting for a matching Linux ARM64 Node build"
++    else:
++        state = "waiting for a listed OpenSSL release"
++    return {"status": state, "approval": False, "advisory_target": display(goal),
++            "first_listed_fix": display(fixes[0]) if fixes else None,
++            "first_node_candidate": options[min(options)] if options else None,
++            "latest_node_candidate": options[max(options)] if options else None,
++            "unconfirmed_node_versions": sorted(unconfirmed, key=version)}
++
++
+ def summarize(feeds: dict[str, bytes], components: dict, today: date) -> dict:
+     """Compare sealed component versions to independent release and advisory feeds."""
+     require(type(today) is date, "Runtime monitor requires a calendar date")
+@@ -201,7 +254,9 @@
+     try:
+         node = version(components["node_version"])
+         ssl = version(components["openssl_version"])
+-        return {"node": node_summary(feeds, node, ssl, today, reasons),
+-                "openssl": ssl_summary(feeds, ssl, today, reasons), "reasons": reasons}
++        report = {"node": node_summary(feeds, node, ssl, today, reasons),
++                  "openssl": ssl_summary(feeds, ssl, today, reasons), "reasons": reasons}
++        report["openssl_delivery"] = delivery(feeds, report["node"], report["openssl"], today)
++        return report
+     except (KeyError, TypeError, AttributeError, IndexError, ValueError, OverflowError) as exc:
+         raise ValueError(f"Incomplete runtime evidence. Review Node and OpenSSL feeds: {exc}") from exc

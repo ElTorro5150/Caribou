@@ -1,0 +1,591 @@
+[
+  {
+    "name": "init",
+    "description": "Once per scene, when it is first loaded and its apps are ready — before its first open and render.",
+    "canListen": true,
+    "fields": []
+  },
+  {
+    "name": "render",
+    "description": "Render the scene. Triggered according to the frame's refresh interval, or when explicitly requested.",
+    "canListen": true,
+    "canDispatch": true,
+    "fields": []
+  },
+  {
+    "name": "open",
+    "description": "Every time the scene becomes the frame's current scene: at boot, and whenever the frame switches to it, including switching back.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "sceneId",
+        "label": "Scene",
+        "type": "scene",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "close",
+    "description": "When the frame switches away from the scene to another one. Carries no payload.",
+    "canListen": true,
+    "fields": []
+  },
+  {
+    "name": "keyDown",
+    "description": "When a key is pressed on a keyboard (or held: `repeat`). `code` is the physical key (`KeyA`, `ArrowLeft`), `key` what it means under the frame's keyboard layout (`a`, `A`, `Enter`).",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": "Code",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "key",
+        "label": "Key",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "shift",
+        "label": "Shift",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "ctrl",
+        "label": "Ctrl",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "alt",
+        "label": "Alt",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "meta",
+        "label": "Meta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "keyUp",
+    "description": "When a key is released on a keyboard",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": "Code",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "key",
+        "label": "Key",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "shift",
+        "label": "Shift",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "ctrl",
+        "label": "Ctrl",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "alt",
+        "label": "Alt",
+        "type": "boolean",
+        "required": true
+      },
+      {
+        "name": "meta",
+        "label": "Meta",
+        "type": "boolean",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "textInput",
+    "description": "Text a key press produced under the frame's keyboard layout, one event per printable key (Ctrl/Alt/Meta chords produce none). Made by the dispatcher from `keyDown`; a preview forwards the browser's `beforeinput`.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "text",
+        "label": "Text",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pointerMove",
+    "description": "When a pointer (a finger, a mouse, a pen) moves (not logged)",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "buttons",
+        "label": "Buttons held",
+        "type": "integer",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pointerDown",
+    "description": "When a pointer button is pressed or a finger touches the panel (not logged). The position is on every pointer event.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "button",
+        "label": "Button",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "buttons",
+        "label": "Buttons held",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pointerUp",
+    "description": "When a pointer button is released or a finger lifts (not logged)",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "button",
+        "label": "Button",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "buttons",
+        "label": "Buttons held",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "pointerCancel",
+    "description": "When a pointer that was down is lost without a release: the queue overflowed, the device went away. A scene holding a drag lets go.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "mouseMove",
+    "description": "When a mouse moves (not logged). An alias of `pointerMove` with its old payload.",
+    "canListen": true,
+    "aliasOf": "pointerMove",
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "mouseDown",
+    "description": "When a mouse button is pressed (not logged). An alias of `pointerDown` with its old payload.",
+    "canListen": true,
+    "aliasOf": "pointerDown",
+    "fields": [
+      {
+        "name": "button",
+        "label": "Button",
+        "type": "integer",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "mouseUp",
+    "description": "When a mouse button is released (not logged). An alias of `pointerUp` with its old payload.",
+    "canListen": true,
+    "aliasOf": "pointerUp",
+    "fields": [
+      {
+        "name": "button",
+        "label": "Button",
+        "type": "integer",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "tap",
+    "description": "A press and release in one place, within `gestures.tapMs`. Made by the dispatcher from `pointerDown` / `pointerUp` on every host.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "doubleTap",
+    "description": "A second `tap` in the same place within `gestures.doubleTapMs` of the first. The first tap is delivered too.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "longPress",
+    "description": "A pointer held in one place for `gestures.longPressMs`. Delivered while it is still held where the host ticks the dispatcher, on release otherwise; no `tap` follows it.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "durationMs",
+        "label": "Held for (ms)",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "swipe",
+    "description": "A press and a release at least `gestures.swipeMinPx` apart, in one of four directions.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "direction",
+        "label": "Direction",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "startX",
+        "label": "Start X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "startY",
+        "label": "Start Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerId",
+        "label": "Pointer",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "pointerType",
+        "label": "Pointer type",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "wheel",
+    "description": "When a mouse wheel is scrolled (not logged). Deltas are wheel notches; deltaY is positive when scrolling down (towards the user), deltaX when scrolling right.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "deltaX",
+        "label": "Delta X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "deltaY",
+        "label": "Delta Y",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "x",
+        "label": "X",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "y",
+        "label": "Y",
+        "type": "integer",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "turnOn",
+    "description": "Turn the screen on",
+    "canListen": true,
+    "canDispatch": true,
+    "fields": []
+  },
+  {
+    "name": "turnOff",
+    "description": "Turn the screen off",
+    "canListen": true,
+    "canDispatch": true,
+    "fields": []
+  },
+  {
+    "name": "button",
+    "description": "When a GPIO button is pressed, held or released. A listener with no `action` filter hears presses only.",
+    "canListen": true,
+    "fields": [
+      {
+        "name": "pin",
+        "label": "Pin",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "name": "label",
+        "label": "Label",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "role",
+        "label": "Role",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "action",
+        "label": "Action",
+        "type": "string",
+        "required": true,
+        "listenDefault": "press"
+      },
+      {
+        "name": "durationMs",
+        "label": "Held for (ms)",
+        "type": "integer",
+        "required": false
+      },
+      {
+        "name": "wake",
+        "label": "Woke the device",
+        "type": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "setSceneState",
+    "description": "Set the scene's public state. This is not used for private state changes.",
+    "canDispatch": true,
+    "fields": []
+  },
+  {
+    "name": "setCurrentScene",
+    "description": "Switch the frame to another scene. An optional `state` object is applied to that scene's public state.",
+    "canDispatch": true,
+    "fields": [
+      {
+        "name": "sceneId",
+        "label": "Scene",
+        "type": "scene",
+        "required": true
+      }
+    ]
+  }
+]

@@ -38,16 +38,10 @@ def backup_status(directory, now=None):
                 'lastResult':None,'count':None,'bytes':0,'retainedLimit':None,'issue':issue}
     timer=unit_properties("steve-backup.timer",["ActiveState","NextElapseUSecRealtime","LastTriggerUSec"])
     service=unit_properties("steve-backup.service",["ActiveState","Result"])
-    emmc_id = os.environ.get("CARIBOU_EMMC_BACKUP_DEVICE_ID")
     archives=[];readable=True
     try:
         root=Path(directory)
         if root.is_symlink():raise OSError("unsafe directory")
-        if emmc_id is not None:
-            dev = root.stat().st_dev
-            if (root.resolve() != root or dev == root.parent.stat().st_dev
-                    or emmc_id != f"{os.major(dev)}:{os.minor(dev)}"):
-                raise OSError("dedicated backup mount unavailable")
         for index,path in enumerate(root.iterdir()):
             if index>=128:raise OSError("unexpected backup inventory")
             match=PATTERN.fullmatch(path.name)
@@ -72,4 +66,4 @@ def backup_status(directory, now=None):
     elif last is None:issue="No backup bundle found"
     elif now-last>36*3600:issue="Last backup is more than 36 hours old"
     elif next_run is None:issue="Next backup time unavailable"
-    return {"available":bool(timer and service and readable),"timerActive":active,"running":running,"lastBackupAt":last,"nextRunAt":next_run,"lastScheduledAt":scheduled,"lastResult":result,"count":len(archives),"bytes":sum(size for stamp,size in archives),"retainedLimit":2 if emmc_id is not None else 7,"issue":issue}
+    return {"available":bool(timer and service and readable),"timerActive":active,"running":running,"lastBackupAt":last,"nextRunAt":next_run,"lastScheduledAt":scheduled,"lastResult":result,"count":len(archives),"bytes":sum(size for stamp,size in archives),"retainedLimit":7,"issue":issue}

@@ -121,6 +121,7 @@ def local_scene(scene_id, name, source, *, tap=None, open_action=None, press_fee
             "edges": edges, "apps": apps}
 
 
+# Escape typographic glyphs in Python so legacy Windows editors cannot corrupt the SVG labels.
 DRAW = """
 const base = "http://127.0.0.1:8788";
 const escape = value => String(value).replace(/[&<>"']/g, char =>
@@ -138,14 +139,14 @@ const fitText = (x,y,width,maxSize,label,color,minSize=19,anchor="start") => {
   const size=Math.max(minSize,Math.min(maxSize,Math.floor(width/Math.max(1,advance))));
   let shown=glyphs.join("");
   if (advance*size>width) {
-    let remaining=width/size-glyphAdvance("…");
+    let remaining=width/size-glyphAdvance("\u2026");
     shown="";
     for (const glyph of glyphs) {
       remaining-=glyphAdvance(glyph);
       if (remaining<0) break;
       shown+=glyph;
     }
-    shown=shown.trimEnd()+"…";
+    shown=shown.trimEnd()+"\u2026";
   }
   return text(x,y,size,shown,color,anchor);
 };
@@ -237,7 +238,7 @@ function keyboardRequest(action, input) {
 }
 """
 
-KEYBOARD_HINT = 'text(32,104,17,"Tab or arrows to move · Enter to choose · Esc to go back","#b8d1e9")'
+KEYBOARD_HINT = 'text(32,104,17,"Tab or arrows to move \u00b7 Enter to choose \u00b7 Esc to go back","#b8d1e9")'
 
 STATUS_VIEW = DRAW + """
 export function get(app) {
@@ -257,7 +258,7 @@ export function get(app) {
     }
   }
   frameos.setNextSleep(10);
-  return page(data?.deviceName ? data.deviceName+" · Status" : "Status",body);
+  return page(data?.deviceName ? data.deviceName+" \u00b7 Status" : "Status",body);
 }
 """
 
@@ -314,7 +315,7 @@ export function get(app) {
       body+=text(32,145,29,"Scan to join the private upload network.") +
         text(32,193,23,"Then open https://steveos.local:5150/") + drawQR(upload.matrix,96,228,10);
     } else {
-      body+=text(32,145,29,upload.state==="starting"?"Starting upload Wi-Fi…":"Reconnecting to saved Wi-Fi…");
+      body+=text(32,145,29,upload.state==="starting"?"Starting upload Wi-Fi\u2026":"Reconnecting to saved Wi-Fi\u2026");
     }
     return page("Upload Wi-Fi",body);
   }
@@ -322,7 +323,7 @@ export function get(app) {
     frameos.setNextSleep(2);
     return page("Wi-Fi",text(32,155,30,"Wi-Fi controls unavailable."));
   }
-  let body=data.portalAvailable ? button(710,25,270,64,"Guest Sign-in") : "";
+  let body="";
   if (upload && upload.state !== "needs-review") body+=button(410,25,280,64,"Start Upload Wi-Fi");
   if (data.network) {
     body+=fitText(32,149,data.secured?746:1216,34,data.network);
@@ -358,7 +359,6 @@ export function run(app, context) {
   }
   else if (x>=410 && x<690 && y>=25 && y<89) request(app.state.directUploadBusy?"upload-stop":"upload-start");
   else if (app.state.directUploadBusy) return;
-  else if (x>=710 && x<980 && y>=25 && y<89) request("portal");
   else {
     const result=request("wifi-tap","?x="+x+"&y="+y+(resumeAfterJoin?"&resume=1":""),15000);
     if (result?.buttons && result.password===undefined) {
@@ -462,13 +462,22 @@ def add_power_options(scenes):
 export function get(app) {{
   beginView(app);
   return page({json.dumps(title)}, text(32,190,34,{json.dumps(title + " Steve?")}) +
-    text(32,246,27,{json.dumps(detail)}) + button(32,335,370,90,"Confirm {title}","#8b3038"));
+    text(32,246,27,{json.dumps(detail)}) + button(32,335,370,90,"Confirm {title}","#8b3038") +
+    (app.state.powerErrorUntil>Date.now()?text(32,488,25,"An update is in progress. Please try again when it finishes.","#ffc271"):""));
 }}
 """
-        tap = REQUEST + f"""
+        tap = f"""
 export function run(app, context) {{
   const x=Number(context.payload.x), y=Number(context.payload.y);
-  if (x>=32 && x<402 && y>=335 && y<425) request({json.dumps(action)});
+  if (x>=32 && x<402 && y>=335 && y<425) {{
+    const action={json.dumps(action)};
+    try {{
+      const result=frameos.httpRequest("http://127.0.0.1:8788/"+action,{{
+        method:"POST",headers:{{"X-SteveOS-Action":action}},timeoutMs:12000
+      }});
+      frameos.setState("powerErrorUntil",result.status===409?Date.now()+10000:0);
+    }} catch (_) {{ frameos.log("Local power request failed",action); }}
+  }}
 }}
 """
         confirmation = local_scene(scene_id, "SteveOS Confirm " + title, view, tap=tap)
@@ -587,7 +596,7 @@ export function get(app) {
     name:s.name, wifi:"Choose a network, use Ethernet, or tap Next to continue offline.",
     timezone:"Local time: "+s.time+(s.clockSynced?"":" (clock has not synchronized)"),
     weather:s.location?s.location.label:(s.city||"Enter a city or tap Next to skip."),
-    review:s.name+"  ·  "+s.timezone+"  ·  "+(s.location?s.location.label:"Weather off")
+    review:s.name+"  \u00b7  "+s.timezone+"  \u00b7  "+(s.location?s.location.label:"Weather off")
   }[s.step];
   let body=KEYBOARD_HINT+fitText(32,174,1216,33,s.title)+fitText(32,221,1216,25,message,"#b8d1e9");
   if (s.message) body+=fitText(32,655,1216,24,s.message,"#fbbf80");
@@ -632,6 +641,38 @@ def add_wizard(scenes):
     scenes.extend((wizard, wifi))
 
 
+# Only the Volume page and its V shortcut use this route. Skip textInput and
+# repeats so that one physical M press can never undo its own mute.
+VOLUME_INPUT = """((p) => {
+  if (context.event!=="keyDown" || !p || p.alt || p.meta || p.ctrl || p.repeat) return null;
+  const key=String(p.key).toLowerCase();
+  if (s.step==="settings")
+    return key==="v" && s.buttons?.some(b=>b[4]==="Volume") ? {text:"v"} : null;
+  if (key==="m") return {text:"m"};
+  return ["Tab","Enter","Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(p.key)
+    ? {key:p.key,shift:Boolean(p.shift)} : null;
+})(context.payload)"""
+
+SETTINGS_KEY_GATE = """((s) => s?.step==="volume" || s?.step==="settings"
+  ? Boolean(VOLUME_INPUT)
+  : ["matter-names","matter-edit"].includes(s?.step) && Boolean(KEYBOARD_INPUT)
+)(state.steveLocalResponse || state.steveLocalView)""".replace("VOLUME_INPUT", VOLUME_INPUT).replace(
+    "KEYBOARD_INPUT", KEYBOARD_INPUT)
+
+SETTINGS_KEY = KEYBOARD_REQUEST + """
+export function run(app, context) {
+  const s=app.state?.steveLocalResponse || app.state?.steveLocalView;
+  const volume=s?.step==="volume" || s?.step==="settings";
+  const input=volume ? VOLUME_INPUT : KEYBOARD_INPUT;
+  if (!input) return;
+  frameos.setState("stevePress",null);
+  frameos.setState("steveLocalView",null);
+  frameos.setState("steveLocalResponse",null);
+  const result=keyboardRequest(volume?"settings-volume-key":"settings-matter-key",input);
+  if (result?.buttons) frameos.setState("steveLocalResponse",result);
+}
+""".replace("VOLUME_INPUT", VOLUME_INPUT).replace("KEYBOARD_INPUT", KEYBOARD_INPUT)
+
 SETTINGS_SCENE = "51505150-5150-4515-8515-534554555032"
 SETTINGS_WIFI = "51505150-5150-4515-8515-534554555033"
 CSMP_SCENE = "51505150-5150-4515-8515-43534d503031"
@@ -643,6 +684,58 @@ function startupPreviewAvailable(data) {
 }
 """
 SETTINGS_VIEW = DRAW + LOCAL_STATUS + STARTUP_PREVIEW_CHECK + """
+function volumePage(s) {
+  const audio=s.audio;
+  const level=audio?.volume ?? 0;
+  const muted=audio?.muted;
+  const accent=!audio?"#8fa4bf":muted?"#f8c17d":"#83e1c4";
+  const output=audio?.available?audio.output:"No output detected";
+  const [left,top,width,height]=s.track;
+  const right=left+width;
+  const center=top+height/2;
+  const knob=left+width*level/100;
+  const preview=audio && visualPress && visualPress[0]>=left && visualPress[0]<right &&
+    visualPress[1]>=top && visualPress[1]<top+height;
+  let body='<rect x="32" y="146" width="1216" height="468" rx="26" fill="#111d33" stroke="#344b67" stroke-width="2"/>';
+  body+='<path d="M74 228 H94 L122 204 V276 L94 252 H74 Z" fill="'+accent+'"/>';
+  if(!audio || muted || !level)
+    body+='<path d="M135 226 L163 254 M163 226 L135 254" stroke="'+accent+'" stroke-width="6"/>';
+  else
+    body+='<path d="M136 222 Q153 240 136 258 M149 209 Q178 240 149 271" fill="none" stroke="'+accent+'" stroke-width="6"/>';
+  body+=text(190,269,82,audio?level+"%":"--",accent);
+  if(muted || (audio && !level))
+    body+=text(460,255,34,muted?"Muted":"Silent",accent);
+  body+=text(1212,212,22,"Audio output","#b8d1e9","end")+
+    fitText(1212,261,540,34,audio?output:"Unavailable",audio?.available?"#f8fafc":"#f8c17d",21,"end");
+  body+=`<rect x="${left}" y="${center-11}" width="${width}" height="22" rx="11" fill="#3c526f"/>`;
+  if(audio) {
+    if(level>0) body+=`<rect x="${left}" y="${center-11}" width="${knob-left}" height="22" rx="11" fill="${accent}"/>`;
+    body+=`<circle cx="${knob}" cy="${center}" r="20" fill="#f8fafc" stroke="${accent}" stroke-width="5"/>`;
+    if(preview) body+=`<circle cx="${visualPress[0]}" cy="${center}" r="23" fill="none" stroke="#f8fafc" stroke-width="3"/>`;
+    body+=text(left,center+56,21,"0%","#b8d1e9")+
+      text(640,center+56,22,"Tap the bar to set volume","#b8d1e9","middle")+
+      text(right,center+56,21,"100%","#b8d1e9","end");
+  }
+  for(const [x,y,w,h,label,selected,disabled] of s.buttons) {
+    const focused=s.keyboardFocus?.[0]===x && s.keyboardFocus?.[1]===y;
+    const fill=disabled?"#28354b":selected?"#764b31":w===110?"#305477":"#213955";
+    const color=disabled?"#9cacc2":"#f8fafc";
+    body+=button(x,y,w,h,w===110?"":label,fill,color,!disabled,focused);
+    if(w===110) {
+      const cx=x+w/2, cy=y+h/2;
+      body+=`<path d="M${cx-19} ${cy} h38${label==="+"?" m-19 -19 v38":""}" stroke="${color}" stroke-width="6"/>`;
+    }
+  }
+  const note=s.message || (!audio?"Volume controls unavailable. Retrying automatically.":
+    !audio.available?"No playback device detected. Your settings will apply when one is available.":
+    muted?"Sound stays muted when you change the level. Select Unmute to hear it.":
+    !level?"Raise the volume to hear sound.":"Changes are saved automatically for the next Caribou sound.");
+  body+=fitText(32,657,1216,24,note,s.message || !audio?.available?"#f8c17d":"#b8d1e9");
+  body+=text(1248,710,22,"Arrow keys adjust the volume  \u00b7  M toggles mute","#b8d1e9","end")+
+    text(1248,744,22,"Tab selects  \u00b7  Enter confirms  \u00b7  Esc returns","#b8d1e9","end");
+  return page("Volume",body,undefined,false,5);
+}
+
 const startupBackdrop='<rect width="1280" height="255" fill="#080f20"/>'+
   '<rect y="649" width="1280" height="151" fill="#080f20"/>'+
   '<rect y="255" width="32" height="394" fill="#080f20"/>'+
@@ -724,7 +817,7 @@ function accessField(s) {
   while(start>0 && width+glyphAdvance(glyphs[start-1])*24<=625) {
     width+=glyphAdvance(glyphs[--start])*24;
   }
-  const tail=(start?"…":"")+glyphs.slice(start).join("").replaceAll(" ", "\u00a0");
+  const tail=(start?"\u2026":"")+glyphs.slice(start).join("").replaceAll(" ", "\u00a0");
   return '<rect x="32" y="305" width="934" height="60" rx="12" fill="#111d33" stroke="#344b67" stroke-width="2"/>'+
     text(287,343,24,tail);
 }
@@ -757,7 +850,7 @@ function wifiPanel(signal) {
   const ink="#92dfc9", track="#425976";
   let body='<rect x="660" y="340" width="588" height="124" rx="18" fill="#111d33" stroke="#344b67" stroke-width="2"/>'+
     text(684,394,29,"Wi-Fi signal")+text(684,432,22,caption,valid?ink:"#fbbf80");
-  if(!valid) return body+text(1096,419,48,"—","#b8d1e9","middle");
+  if(!valid) return body+text(1096,419,48,"\u2014","#b8d1e9","middle");
   if(signal.style==="percent") return body+text(1096,423,58,p+"%",ink,"middle");
   if(signal.style==="bar") {
     body+='<rect x="964" y="387" width="256" height="30" rx="8" fill="'+track+'"/>';
@@ -783,6 +876,7 @@ export function get(app) {
   const panelBox=s && panelImageBoxes[s.step];
   const panelAvailable=panelBox && s.hasPanelImage && last?.step===s.step && last.hasPanelImage;
   if(!s) return page("Settings",text(32,180,29,"Settings unavailable. Try opening the panel again."));
+  if(s.step==="volume") return volumePage(s);
   const motion=bellMotion(app,s,response?.bellCue);
   let body=s.step==="about"?aboutBody(s,motion):s.step==="startup"?startupBody(s,previewAvailable):
     fitText(32,174,s.step==="weather"?608:1216,34,s.title)+fitText(32,222,1216,25,s.description,"#b8d1e9");
@@ -796,7 +890,7 @@ export function get(app) {
       '<circle cx="68" cy="300" r="9" fill="'+color+'"/>'+
       fitText(92,311,680,31,s.matterHeading,color);
     if(s.matterState==="paired")
-      body+=fitText(60,361,1150,27,s.controllers.join("   ·   ") || "Matter network","#ffffff");
+      body+=fitText(60,361,1150,27,s.controllers.join("   \u00b7   ") || "Matter network","#ffffff");
     if(s.matterMatrix) {
       const scale=Math.floor(350/(s.matterMatrix.length+8));
       const side=scale*(s.matterMatrix.length+8);
@@ -854,6 +948,8 @@ export function get(app) {
   }
   if(s.step==="timezone") body+=text(32,594,25,"Local time: "+s.time,"#b8d1e9");
   if(s.step==="settings") {
+    if(s.buttons.some(b=>b[4]==="Volume"))
+      body+=text(965,66,22,"Press V for volume","#b8d1e9","end");
     if(s.organized) body+=text(52,645,23,"Keep photos","#b8d1e9")+text(670,645,23,"Delete all photos","#ffb4aa");
     else body+=text(52,525,23,"Keep Photos","#b8d1e9")+text(470,525,23,"Delete Photos","#ffb4aa");
     body+=text(32,750,24,s.osVersion || "SteveOS version unavailable","#b8d1e9");
@@ -870,7 +966,7 @@ export function get(app) {
   if(s.step==="weather") body+=fitText(32,254,1216,25,s.location?.label || s.city || "Enter a city to search.","#b8d1e9");
   if(s.message && s.step!=="startup") {
     if(s.step==="reset") body+=text(128,550,25,s.message,"#fbbf80");
-    else if(s.organized) body+=fitText(32,707,1216,24,s.message,"#fbbf80");
+    else if(s.organized) body+=fitText(32,707,s.step==="settings"?938:1216,24,s.message,"#fbbf80");
     else if(s.controlMenu || s.step==="weather") body+=fitText(32,792,1216,21,s.message,"#fbbf80");
     else body+=fitText(32,655,1216,24,s.message,"#fbbf80");
   }
@@ -900,6 +996,57 @@ SETTINGS_OPEN = REQUEST + """export function run() {
 
 
 
+UPDATES_SCENE = "51505150-5150-4515-8515-555044415445"
+UPDATES_VIEW = DRAW.replace('"Back to Menu"', '"Close"') + LOCAL_STATUS + """
+function updateSummary(u) {
+  const labels={idle:"Waiting for the first check",checking:"Checking for updates",installing:"Installing updates",
+    queued:"Request queued",pending:"Updates available",current:"Debian security updates current",scheduled:"Update scheduled",
+    review:"Review required",reboot:"Restart required",error:"Update needs attention",unavailable:"Service unavailable"};
+  const color=u.attention || u.rebootRequired || u.state==="unavailable" ? "#ffc271" :
+    u.state==="current" ? "#92dfc9" : "#acd5ff";
+  let out='<rect x="32" y="254" width="1216" height="316" rx="22" fill="#111d33" stroke="#344b67" stroke-width="2"/>'+
+    '<circle cx="69" cy="302" r="9" fill="'+color+'"/>'+
+    fitText(94,313,785,34,labels[u.state] || "Update status",color);
+  if(Number.isInteger(u.available) && (u.lastCheck || u.available>0))
+    out+=fitText(1218,312,320,25,u.available+" available","#f8fafc",18,"end");
+  // Two lines keep the explanation readable even when a source check fails.
+  let words=String(u.message||"").split(" "), line="";
+  while(words.length && (line+" "+words[0]).length<=70) line+=(line?" ":"")+words.shift();
+  out+=fitText(60,368,1158,24,line,"#e2e8f0")+fitText(60,404,1158,24,words.join(" "),"#e2e8f0");
+  out+='<path d="M60 437H1220 M632 466V544" stroke="#344b67" stroke-width="2"/>'+
+    text(60,486,22,"Last check","#92aeca")+text(662,486,22,"Next run","#92aeca")+
+    fitText(60,533,550,29,u.lastCheck || "No check recorded","#f8fafc")+
+    fitText(662,533,554,29,u.nextRun || "No time set","#f8fafc");
+  if(u.rebootRequired) out+=text(32,612,24,"Restart required. Choose Reboot from the Power menu when ready.","#ffc271");
+  return out;
+}
+function updateTime(s) {
+  let out="";
+  for(const [x,w,title,value] of [[32,536,"Date",s.date],[588,320,"Hour (24h)",s.hour],[928,320,"Minute",s.minute]]) {
+    out+=text(x+w/2,309,24,title,"#92dfc9","middle")+
+      '<rect x="'+x+'" y="350" width="'+w+'" height="86" rx="14" fill="#111d33"/>'+
+      fitText(x+w/2,404,w-182,w>400?30:38,value,"#f8fafc",20,"middle");
+  }
+  return out;
+}
+export function get(app) {
+  beginView(app);
+  const s=viewStatus(app,"settings-updates-status");
+  if(!s?.update) return page("Settings",text(32,180,28,"Updates unavailable. Close and reopen this panel."),
+                            undefined,true,5);
+  let body=fitText(32,174,1216,34,s.title)+fitText(32,222,1216,25,s.description,"#b8d1e9")+
+    (s.step==="update-time"?updateTime(s):updateSummary(s.update));
+  if(s.message) body+=fitText(32,653,1216,24,s.message,"#ffc271");
+  for(const [x,y,w,h,label,selected,disabled] of s.buttons) {
+    const focus=s.keyboardFocus?.[0]===x && s.keyboardFocus?.[1]===y;
+    body+=button(x,y,w,h,label,disabled?"#222f42":selected?"#2d7167":undefined,
+                 disabled?"#98a7bb":undefined,!disabled,focus);
+  }
+  return page("Settings",body,undefined,true,s.countdownRefresh);
+}
+"""
+
+
 WEATHER_DETAIL = "51505150-5150-4515-8515-574541544852"
 CALENDAR_SCENE = "51505150-5150-4515-8515-43414c454e44"
 ACCESS_SCENE = "51505150-5150-4515-8515-414343455353"
@@ -924,7 +1071,7 @@ function weatherBody(data) {
   const w=data.weather;
   const unit=data.units==="celsius"?"C":"F";
   const temp=value=>typeof value==="number"&&Number.isFinite(value)
-    ? Math.round(unit==="C"?(value-32)*5/9:value)+"°"+unit : "—";
+    ? Math.round(unit==="C"?(value-32)*5/9:value)+"\u00b0"+unit : "\u2014";
   let body=fitText(32,182,1216,34,data.location)+text(32,228,24,"Current conditions","#b8d1e9");
   const icons=typeof icon==="function";
   body+=text(32,318,65,temp(w.temperatureF));
@@ -968,6 +1115,8 @@ HOURLY_CHECK = HOUR_SLOT + """
 export function run(app) {
   const now=Date.now(), hour=hourStart(now), last=Number(app.state.caribouHour);
   const card=app.state.caribouForecast;
+  if (app.state.navCommand==="hold" && app.state.updateDecision)
+    frameos.setState("updateDecision",{});
   if (card && !app.state.navCommand && card.until>now && card.until<=now+FORECAST_MS) return;
   if (card) frameos.setState("caribouForecast",null);
   if (last===hour) return;
@@ -989,9 +1138,11 @@ HOURLY_WAKE = HOUR_SLOT + """
 export function run(app) {
   // The visible clock already requests a frame at every minute boundary.
   // With the clock hidden a photo can span an hour, so cap just that sleep.
-  if (!app.state.weatherEnabled || app.state.clockBounds) return;
-  const now=Date.now(), boundary=hourStart(now)+3600000;
-  if (boundary < app.state.photoDueAt) frameos.setNextSleep(Math.max(0.2,(boundary-now)/1000));
+  if (app.state.clockBounds) return;
+  const now=Date.now(), boundary=app.state.weatherEnabled ? hourStart(now)+3600000 : Infinity;
+  // Bound the delay for a decision on long slides without advancing the photo.
+  const next=Math.min(boundary,app.state.updateDecision ? now+60000 : Infinity);
+  if (next < app.state.photoDueAt) frameos.setNextSleep(Math.max(0.2,(next-now)/1000));
 }
 """
 HOURLY_VIEW = DRAW.replace('"Back to Menu"', '"Close"') + WEATHER_BODY + """
@@ -999,7 +1150,7 @@ export function get(app) {
   const card=app.state.caribouForecast;
   frameos.setNextSleep(Math.max(0.2,(card.until-Date.now())/1000));
   return page("Weather",weatherBody(card.data)+
-    fitText(398,66,570,22,"Hourly forecast · Resumes after FORECAST_SECONDS seconds","#b8d1e9"));
+    fitText(398,66,570,22,"Hourly forecast \u00b7 Resumes after FORECAST_SECONDS seconds","#b8d1e9"));
 }
 """.replace("FORECAST_SECONDS", str(HOURLY_FORECAST_SECONDS))
 
@@ -1071,6 +1222,18 @@ def add_hourly_weather(scenes, overlay_source=None):
         normal = "weather-detail-"+kind+"-if"
         redirect(edge, normal, "forecast-"+kind)
         branch("forecast-"+kind, active, "forecast-close", normal)
+
+    if '"updateBounds"' in overlay and any(scene["id"] == UPDATES_SCENE for scene in scenes):
+        for key, initial in (("updateDecision", "{}"), ("updateBounds", "null")):
+            slide["fields"].append(dict(name=key, label=key, type="json", access="private",
+                                        persist="memory", value=initial))
+        nodes.append({"id": "updates-open", "type": "dispatch",
+                      "data": {"keyword": "setCurrentScene", "config": {"sceneId": UPDATES_SCENE}}})
+        hit = index["weather-detail-tap-hit"]["data"]["codeJS"].replace("state.weatherHitBounds", "state.updateBounds")
+        for kind in ("tap", "double"):
+            normal = "weather-detail-" + kind + "-if"
+            redirect("forecast-" + kind + "-no", normal, "updates-" + kind)
+            branch("updates-" + kind, hit, "updates-open", normal)
 
     # The existing overlay computes distinct clock and weather hit boxes,
     # even when both widgets share a single panel.
@@ -1257,15 +1420,13 @@ def add_settings(scenes, *, startup_screen=False, native_controls=False, csmp_ti
     configure_main_menu_tiles(menu)
     settings = local_scene(SETTINGS_SCENE, "SteveOS Settings", SETTINGS_VIEW,
                            tap=SETTINGS_TAP, open_action=SETTINGS_OPEN,
-                           keyboard=SETUP_KEY.replace('"setup-key"', '"settings-matter-key"'))
+                           keyboard=SETTINGS_KEY)
     accept = next(node["data"] for node in settings["nodes"] if node["id"] == "accept-key")
-    accept["codeJS"] = ('["matter-names","matter-edit"].includes('
-                        '(state.steveLocalResponse || state.steveLocalView || {}).step) && '
-                        + accept["codeJS"])
+    accept["codeJS"] = SETTINGS_KEY_GATE
     if startup_screen:
         add_startup_preview(settings)
     wifi = wifi_scene(SETTINGS_WIFI, "Settings Wi-Fi", SETTINGS_SCENE)
-    replaced = {SETTINGS_SCENE, SETTINGS_WIFI, CSMP_SCENE, CALENDAR_SCENE, ACCESS_SCENE}
+    replaced = {SETTINGS_SCENE, SETTINGS_WIFI, CSMP_SCENE, CALENDAR_SCENE, ACCESS_SCENE, UPDATES_SCENE}
     views = [settings, wifi]
     if native_controls:
         previous = "startup-preview-skip" if startup_screen else "render-view"
@@ -1289,6 +1450,14 @@ def add_settings(scenes, *, startup_screen=False, native_controls=False, csmp_ti
         )
         next(node for node in calendar["nodes"] if node["id"] == "back")["data"]["config"]["sceneId"] = SLIDESHOW
         views.append(calendar)
+        updates = local_scene(
+            UPDATES_SCENE, "Security & Updates", UPDATES_VIEW,
+            tap=SETTINGS_TAP.replace('"settings-tap"', '"settings-updates-tap"'),
+            keyboard=SETUP_KEY.replace('"setup-key"', '"settings-updates-key"'),
+            open_action=SETTINGS_OPEN.replace('"settings-open"', '"settings-open-updates"'),
+        )
+        next(node for node in updates["nodes"] if node["id"] == "back")["data"]["config"]["sceneId"] = SLIDESHOW
+        views.append(updates)
         views.append(local_scene(
             ACCESS_SCENE, "Access Mode", SETTINGS_VIEW,
             tap=SETTINGS_TAP, keyboard=SETUP_KEY.replace('"setup-key"', '"settings-access-key"'),
@@ -1544,7 +1713,7 @@ def build(runtime, shared_menu):
         link("opi-menu-refresh", "menu-power-if", "menu-tap-refresh", "field/elseNode"),
     ])
     for index, name, label, description, scene_id in (
-        (1, "wifi", "WI-FI", "Choose a network", WIFI),
+        (1, "wifi", "Wi-Fi", "Choose a network", WIFI),
         (2, "shutdown", "POWER", "Shut down or reboot", SHUTDOWN),
     ):
         for kind in ("bg", "text", "hit", "if", "go"):

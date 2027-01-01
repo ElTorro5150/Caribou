@@ -25,7 +25,7 @@ def main():
     check(output("findmnt", "-nro", "PARTUUID", "/") == identity["root"], "Incorrect system partition")
     check(Path("/sys/class/block/mmcblk0/device/cid").read_text().strip() == identity["emmc"], "Wrong host")
     top = n["volume"](identity, base)
-    uid = pwd.getpwnam("steve").pw_uid
+    uid = pwd.getpwnam("admin").pw_uid
     expected = {unit(str(base))}
     separate = Path("/sys/class/block/mmcblk0p4").is_dir()
     backup = n["BACKUP_BASE"]

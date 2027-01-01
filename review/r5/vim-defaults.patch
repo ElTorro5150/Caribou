@@ -1,0 +1,18 @@
+--- a/etc/vim/vimrc
++++ b/etc/vim/vimrc
+@@ -62,3 +62,6 @@
+   source /etc/vim/vimrc.local
+ endif
+ 
++
++" Caribou factory default. Ignore editor instructions embedded in files.
++set nomodeline modelines=0 noexrc
+--- a/etc/vim/vimrc.tiny
++++ b/etc/vim/vimrc.tiny
+@@ -11,3 +11,6 @@
+ set compatible
+ 
+ " vim: set ft=vim:
++
++" Caribou factory default. Ignore editor instructions embedded in files.
++set nomodeline modelines=0 noexrc

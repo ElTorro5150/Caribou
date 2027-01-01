@@ -15,36 +15,36 @@ class PromptColor(unittest.TestCase):
 
     def test_password_prompt_after_unflushed_redraw_controls(self):
         prefix = b'\x1b[?25l\x1b(B\x1b[m\x1b[1B\x1b[2K'
-        self.stream.feed(prefix + b'[sudo] password for steve: ')
+        self.stream.feed(prefix + b'[sudo] password for admin: ')
         self.stream.flush()
         self.assertEqual(b''.join(self.output), prefix + self.highlight["PURPLE"] +
-                         b'[sudo]' + self.highlight["MINT"] + b' password for steve: ')
+                         b'[sudo]' + self.highlight["MINT"] + b' password for admin: ')
 
     def test_render_controls_flushed_before_password_prompt(self):
         prefix = b'\x1b[1A\x1b[2K\x1b[?2004l'
         self.stream.feed(prefix)
         self.stream.flush()
-        self.stream.feed(b'[sudo] password for steve: ')
+        self.stream.feed(b'[sudo] password for admin: ')
         self.stream.flush()
         self.assertEqual(b''.join(self.output), prefix + self.highlight["PURPLE"] +
-                         b'[sudo]' + self.highlight["MINT"] + b' password for steve: ')
+                         b'[sudo]' + self.highlight["MINT"] + b' password for admin: ')
 
     def test_clearing_a_partial_row_recovers_prompt_coloring(self):
         self.stream.feed(b'> previous input')
         self.stream.flush()
         self.stream.feed(b'\r\x1b[2K')
         self.stream.flush()
-        self.stream.feed(b'[sudo] password for steve: ')
+        self.stream.feed(b'[sudo] password for admin: ')
         self.stream.flush()
         self.assertIn(self.highlight["PURPLE"] + b'[sudo]' + self.highlight["MINT"], b''.join(self.output))
 
     def test_printed_prompt_token_and_full_screen_application_are_untouched(self):
         self.stream.feed(b"echo '")
         self.stream.flush()
-        self.stream.feed(b"[sudo] password for steve: '\r\n")
+        self.stream.feed(b"[sudo] password for admin: '\r\n")
         fullscreen = b'\x1b[?1049h\x1b[2K[sudo] application text\x1b[?1049l'
         self.stream.feed(fullscreen)
-        self.assertEqual(b''.join(self.output), b"echo '[sudo] password for steve: '\r\n" + fullscreen)
+        self.assertEqual(b''.join(self.output), b"echo '[sudo] password for admin: '\r\n" + fullscreen)
 
     def test_sudo_error_keeps_the_marker_purple_and_error_red(self):
         self.stream.feed(b'[sudo] error loading configuration\r\n')
@@ -147,19 +147,19 @@ class Session(unittest.TestCase):
                 self.assertIn(b'All_OK\r\n',command("echo All_OK"))
                 tty_check=command('test -t 0 && test -t 1 && test -t 2 && echo TTY_OK')
                 self.assertIn(b'TTY_OK\r\n',tty_check,repr(transcript[-4000:]))
-                prompt=command("read -rs -p '[sudo] password for steve: ' synthetic; echo; test ${#synthetic} = 16 && echo HIDDEN_OK")
-                self.assertIn(purple+b'[sudo]'+green+b' password for steve: ',prompt)
+                prompt=command("read -rs -p '[sudo] password for admin: ' synthetic; echo; test ${#synthetic} = 16 && echo HIDDEN_OK")
+                self.assertIn(purple+b'[sudo]'+green+b' password for admin: ',prompt)
                 secret=command('synthetic-secret')
                 self.assertNotIn(b'synthetic-secret',secret)
                 self.assertIn(b'HIDDEN_OK\r\n',secret)
-                command("sudo() { read -rs -p '[sudo] password for steve: ' input </dev/tty; "
+                command("sudo() { read -rs -p '[sudo] password for admin: ' input </dev/tty; "
                         "echo; IFS= read -r payload; [[ $input == synthetic-secret && "
                         "$payload == heredoc-body ]] && echo HEREDOC_OK; }")
                 os.write(master, b"\x1b[200~sudo sh -eu <<'SH'\nheredoc-body\nSH\x1b[201~")
                 read_for(.8)
                 os.write(master, b'\x0a')
                 heredoc_prompt = read_for(2)
-                self.assertIn(purple+b'[sudo]'+green+b' password for steve: ', heredoc_prompt,
+                self.assertIn(purple+b'[sudo]'+green+b' password for admin: ', heredoc_prompt,
                               repr(transcript[-4000:]))
                 secret = command('synthetic-secret')
                 self.assertNotIn(b'synthetic-secret', secret)

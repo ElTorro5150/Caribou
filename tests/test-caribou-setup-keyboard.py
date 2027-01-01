@@ -9,11 +9,15 @@ from io import BytesIO
 import json
 from pathlib import Path
 import runpy
+import shutil
+import socket
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from types import SimpleNamespace
 import unittest
+from xml.etree import ElementTree
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -32,6 +36,41 @@ def stub_modules(**modules):
                 sys.modules.pop(name, None)
             else:
                 sys.modules[name] = original
+
+
+class SetupTextTest(unittest.TestCase):
+    def test_generated_punctuation_survives_scene_serialization(self):
+        builder = runpy.run_path(str(PROFILE / "build-touch-menu.py"))
+        scenes = []
+        builder["add_wizard"](scenes)
+        wizard, wifi = [scene["apps"]["steveLocalView"]["sources"]["app.js"]
+                        for scene in json.loads(json.dumps(scenes))]
+        hint = "Tab or arrows to move \u00b7 Enter to choose \u00b7 Esc to go back"
+        for view in (wizard, wifi):
+            self.assertIn(hint, view)
+            self.assertIn('shown.trimEnd()+"\u2026"', view)
+        self.assertIn('s.name+"  \u00b7  "+s.timezone+"  \u00b7  "', wizard)
+        self.assertIn('"\u00b0"+unit', builder["WEATHER_BODY"])
+        self.assertIn('"\u2014"', builder["WEATHER_BODY"])
+        # UTF-8 punctuation misread as Windows-1252 produced stray letters in SVG text.
+        for name in ("SETUP_VIEW", "WIFI_VIEW", "STATUS_VIEW", "SETTINGS_VIEW", "HOURLY_VIEW"):
+            with self.subTest(view=name):
+                self.assertNotRegex(builder[name], r"[\u00c2\u00c3][\u0080-\u00bf]|\u00e2\u20ac|\ufffd")
+
+
+class LoopbackServer(HTTPServer):
+    def shutdown_request(self, request):
+        # A header rejection can finish before the test client sends its body.
+        # Closing with unread bytes can discard the 403 on Windows (10053).
+        # Half-close first and drain one small test payload with a time limit.
+        try:
+            request.shutdown(socket.SHUT_WR)
+            request.settimeout(0.25)
+            request.recv(4096)
+        except OSError:
+            pass
+        finally:
+            self.close_request(request)
 
 
 class SetupKeyboardTest(unittest.TestCase):
@@ -70,7 +109,7 @@ class SetupKeyboardTest(unittest.TestCase):
                     runpy=SimpleNamespace(run_path=lambda _: self.setup))
         self.menu["picker_scan"]()
 
-        self.server = HTTPServer(("127.0.0.1", 0), self.menu["Handler"])
+        self.server = LoopbackServer(("127.0.0.1", 0), self.menu["Handler"])
         worker = Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
         worker.start()
         self.addCleanup(self.server.server_close)
@@ -115,6 +154,95 @@ class SetupKeyboardTest(unittest.TestCase):
         self.assertEqual(self.key("Enter")["step"], "review")
         self.assertTrue(self.key("Enter")["complete"])
         self.assertEqual(self.commits[0]["name"], "Kitchen 2")
+
+    def portal_fixture(self):
+        menu = self.menu["picker_state"].__globals__
+        root = self.pending.parent
+        ready = root / "ready"
+        ready.touch()
+        files = tuple(root / p for p in ("unit", "browser", "binary", "policy", "alternate"))
+        for f in files:
+            f.touch()
+        calls = []
+        menu.update(OWNER_READY=ready, PORTAL_INPUTS=files, PORTAL_BUSY=(self.pending, root / "claim"),
+                    command=lambda *args: calls.append(args),
+                    nm=lambda *args: "100 (connected)", touch_upload=lambda _: {"state": "idle"})
+        self.setup.update(update_interlock=lambda: nullcontext(True), UPDATE_BUSY="Busy")
+        self.network["active"] = True
+        self.menu["picker_scan"]()
+        return menu, calls
+
+    def test_wifi_recovery_footer_fits_and_wide_save_target_works(self):
+        menu, calls = self.portal_fixture()
+        menu.update(RECOVERY_READY=menu["OWNER_READY"], RECOVERY_BASELINE=menu["OWNER_READY"],
+                    RECOVERY_STATUS=self.pending.parent / "recovery-status.json")
+        # A middle page with a saved profile shows all five controls together.
+        state = menu["picker_state"]()
+        state["networks"].extend(dict(self.network, active=False, ssid=f"AP {i}") for i in range(14))
+        state["page"] = 1
+        menu["save_picker"](state)
+        payload = menu["picker_payload"](state)
+        footer = sorted(b for b in payload["buttons"] if b[1] == 700)
+        self.assertEqual([b[4] for b in footer],
+                         ["Save Current Wi-Fi", "Previous", "Next", "Restore Saved Wi-Fi", "Scan again"])
+        right = 16
+        for x, _, w, _, label in footer:
+            self.assertGreaterEqual(x - right, 16, label)
+            right = x + w
+        self.assertLessEqual(right, 1248)
+        if shutil.which("node"):
+            view = runpy.run_path(str(PROFILE / "build-touch-menu.py"))["WIFI_VIEW"]
+            script = (view + "\nconst frameos={svg:v=>v,setState(){},setNextSleep(){}};\n"
+                      "process.stdout.write(get({state:{steveWifiResponse:" + json.dumps(payload) + "}}));")
+            svg = subprocess.check_output(["node", "--input-type=module", "-"], input=script,
+                                          encoding="utf-8", timeout=10)
+            labels = {node.text: node.attrib["font-size"] for node in ElementTree.fromstring(svg).iter()
+                      if node.tag.endswith("text") and node.text}
+            for button in footer:
+                self.assertIn(button[4], labels)
+            self.assertEqual(labels["Save Current Wi-Fi"], labels["Restore Saved Wi-Fi"])
+        # This point used to turn the page instead of saving the active network.
+        self.request("wifi-tap?x=320&y=730")
+        self.assertEqual(calls, [("/usr/bin/systemctl", "--no-block", "start",
+                                  "caribou-wifi-recovery@capture.service")])
+
+    def test_guest_browser_requires_ready_connected_frame_and_local_tap(self):
+        menu, calls = self.portal_fixture()
+        url = "wifi-tap?x=780&y=50"
+        buttons = lambda: [b[4] for b in self.menu["picker_payload"](self.menu["picker_state"]())["buttons"]]
+        self.assertNotIn("Guest Sign-in", buttons())
+        self.request(url)
+        self.pending.unlink()
+        self.assertIn("Guest Sign-in", buttons())
+        self.request(url, headers={"Origin": "https://other.invalid"}, expected=403)
+        self.request(url, headers={"Host": "other.invalid"}, expected=403)
+        self.request("portal", expected=403)
+        self.assertFalse(calls)
+        self.assertIn("Opening", self.request(url)["message"])
+        self.assertEqual(calls, [("/usr/bin/systemctl", "--no-block", "start", "steveos-portal.service")])
+        self.network["active"] = False
+        self.menu["picker_scan"]()
+        self.assertNotIn("Guest Sign-in", buttons())
+
+    def test_guest_browser_interlocks(self):
+        menu, calls = self.portal_fixture()
+        self.pending.unlink()
+        state = self.menu["picker_state"]()
+        can = self.menu["guest_available"]
+        for extra in ({"selected": 0}, {"joinStarted": 1}, {"confirmRecovery": True},
+                      {"recoveryStarted": menu["time"].time(), "recoveryRequest": "capture"}):
+            self.assertFalse(can({**state, **extra}))
+        self.setup["update_interlock"] = lambda: nullcontext(False)
+        self.assertEqual(self.menu["open_guest"](state), "Busy")
+        self.setup["update_interlock"] = lambda: nullcontext(True)
+        menu["touch_upload"] = lambda _: {"state": "active"}
+        self.assertIn("Upload", self.menu["open_guest"](state))
+        menu["touch_upload"] = lambda _: {"state": "idle"}
+        menu["nm"] = lambda *args: "30 (disconnected)"
+        self.assertIn("disconnected", self.menu["open_guest"](state))
+        menu["PORTAL_INPUTS"][-1].unlink()
+        self.assertFalse(can(state))
+        self.assertFalse(calls)
 
     def test_wifi_secret_round_trip_join_and_escape(self):
         self.key("Enter")

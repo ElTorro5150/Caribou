@@ -18,8 +18,8 @@ CA = "/var/lib/steveos-caddy/caddy/pki/authorities/local"
 sys.path.insert(0, str(HERE))
 
 
-def read_private(name, owners):
-    fd = os.open(ROOT / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+def read_private(path, owners):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as handle:
         info = os.fstat(handle.fileno())
         if (not stat.S_ISREG(info.st_mode) or info.st_uid not in owners or info.st_nlink != 1
@@ -31,15 +31,15 @@ def read_private(name, owners):
 def archive(root, output):
     identity = runpy.run_path(str(HERE / "restore-ssh-identity.py"))
     enrollment = runpy.run_path(str(HERE / "caribou-identity-enrollment.py"))
-    owner = pwd.getpwnam("steve")
+    owner = pwd.getpwnam("admin")
     caddy = pwd.getpwnam("caddy")
-    records = {name: read_private(name, {0, owner.pw_uid}) for name in identity["MEMBERS"]
+    records = {name: read_private(root / name, {0, owner.pw_uid}) for name in identity["MEMBERS"]
                if name != identity["AUTHORIZED"]}
-    authorized = root / identity["AUTHORIZED"]
-    records[identity["AUTHORIZED"]] = (read_private(identity["AUTHORIZED"], {owner.pw_uid, 0})
+    authorized = identity["owner_authorized"](root, owner.pw_uid, owner.pw_gid)
+    records[identity["AUTHORIZED"]] = (read_private(authorized, {owner.pw_uid, 0})
                                         if authorized.exists() or authorized.is_symlink() else b"\n")
     for name in identity["CA_MEMBERS"]:
-        records[name] = read_private(name, {caddy.pw_uid})
+        records[name] = read_private(root / name, {caddy.pw_uid})
     records[enrollment["ENROLLMENT"]] = enrollment["export_enrollments"](root)
     with tarfile.open(output, "w", format=tarfile.USTAR_FORMAT) as bundle:
         for name, data in sorted(records.items()):
@@ -56,7 +56,7 @@ def main():
     parser.add_argument("ssh_fingerprint")
     parser.add_argument("ca_sha256")
     args = parser.parse_args()
-    if os.geteuid() != 0 or os.environ.get("SUDO_USER") != "steve":
+    if os.geteuid() != 0 or os.environ.get("SUDO_USER") != "admin":
         raise SystemExit("Run with owner sudo on Caribou")
     host = subprocess.check_output(["/usr/bin/ssh-keygen", "-lf", "/etc/ssh/ssh_host_ed25519_key.pub"],
                                    text=True, timeout=10).split()[1]
